@@ -34,11 +34,11 @@ export function IntroShowreelSection({
       <div className="flex items-center justify-between gap-4 mb-4">
         <div className="glass-nav-pill px-5 py-2 inline-flex items-center gap-2.5 text-xs font-bold tracking-widest uppercase text-[var(--dark)]">
           <RotateCw
-            className="w-3.5 h-3.5 text-[#7c3aed] animate-spin"
+            className="w-3.5 h-3.5 text-[#10b981] animate-spin"
             style={{ animationDuration: '5s' }}
           />
           <span>{showreel.title || 'INTRO SHOWREEL'}</span>
-          <span className="px-2 py-0.5 rounded-full bg-[#7c3aed]/20 text-[#a78bfa] text-[10px]">
+          <span className="px-2 py-0.5 rounded-full bg-[#10b981]/20 text-[#4ade80] text-[10px]">
             16:9
           </span>
         </div>
@@ -47,7 +47,7 @@ export function IntroShowreelSection({
       {/* 16:9 Widescreen Showcase Frame */}
       <div
         onClick={() => setModalOpen(true)}
-        className="group cursor-pointer relative w-full aspect-video rounded-[28px] overflow-hidden bg-black border border-[var(--border)] hover:border-[#7c3aed]/75 shadow-[0_18px_50px_rgba(0,0,0,0.35)] hover:shadow-[0_20px_55px_rgba(124,58,237,0.22)] transition-all duration-300"
+        className="group cursor-pointer relative w-full aspect-video rounded-[28px] overflow-hidden bg-black border border-[var(--border)] hover:border-[#10b981]/80 shadow-[0_18px_50px_rgba(0,0,0,0.35)] hover:shadow-[0_20px_55px_rgba(16,185,129,0.3)] transition-all duration-300"
       >
         {parsed.embedUrl && parsed.type === 'mp4' ? (
           <video
@@ -77,14 +77,14 @@ export function IntroShowreelSection({
           />
         ) : parsed.embedUrl ? (
           <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center">
-            <ExternalLink className="w-8 h-8 text-[#a78bfa]" />
+            <ExternalLink className="w-8 h-8 text-[#4ade80]" />
             <span className="font-display font-bold text-lg text-white">
               {showreel.title}
             </span>
           </div>
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center">
-            <Film className="w-10 h-10 text-[#7c3aed]" />
+            <Film className="w-10 h-10 text-[#10b981]" />
             <span className="text-xs text-slate-400">
               Add your 16:9 Intro Showreel link in /admin
             </span>
@@ -93,7 +93,7 @@ export function IntroShowreelSection({
 
         {/* Top Left Pill */}
         <div className="absolute top-4 left-4 z-20 flex items-center gap-2">
-          <span className="px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-[#c4b5fd] text-[10px] sm:text-xs font-bold tracking-wider uppercase">
+          <span className="px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-[#86efac] text-[10px] sm:text-xs font-bold tracking-wider uppercase">
             {showreel.badge || '16:9 SHOWCASE REEL'}
           </span>
         </div>
@@ -108,7 +108,7 @@ export function IntroShowreelSection({
                 setIsMuted((prev) => !prev);
               }}
               aria-label={isMuted ? 'Unmute showreel' : 'Mute showreel'}
-              className="w-9 h-9 rounded-full bg-black/70 backdrop-blur-md border border-white/20 hover:bg-[#7c3aed] text-white flex items-center justify-center transition-colors"
+              className="w-9 h-9 rounded-full bg-black/70 backdrop-blur-md border border-white/20 hover:bg-[#10b981] text-white flex items-center justify-center transition-colors"
             >
               {isMuted ? (
                 <VolumeX className="w-4 h-4" />
@@ -125,7 +125,7 @@ export function IntroShowreelSection({
               setModalOpen(true);
             }}
             aria-label="Expand 16:9 showreel"
-            className="w-9 h-9 rounded-full bg-black/70 backdrop-blur-md border border-white/20 hover:bg-[#7c3aed] text-white flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-full bg-black/70 backdrop-blur-md border border-white/20 hover:bg-[#10b981] text-white flex items-center justify-center transition-colors"
           >
             <Maximize2 className="w-4 h-4" />
           </button>
@@ -146,13 +146,13 @@ export function IntroShowreelSection({
               type="button"
               onClick={() => setModalOpen(false)}
               aria-label="Close showreel modal"
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-[#7c3aed] text-white flex items-center justify-center transition-colors z-10"
+              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-[#10b981] text-white flex items-center justify-center transition-colors z-10"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div className="mb-4 pr-10">
-              <span className="text-[11px] font-bold tracking-widest uppercase text-[#a78bfa]">
+              <span className="text-[11px] font-bold tracking-widest uppercase text-[#4ade80]">
                 {showreel.badge || '16:9 SHOWCASE REEL'}
               </span>
               <h2 className="font-display font-black text-2xl text-white uppercase mt-0.5">

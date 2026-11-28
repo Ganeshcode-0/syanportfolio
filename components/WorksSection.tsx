@@ -27,10 +27,10 @@ export function WorksSection({
     >
       <div className="flex items-center mb-6 sm:mb-8">
         <div className="glass-nav-pill px-5 py-2.5 inline-flex items-center gap-3 text-xs sm:text-sm font-bold tracking-widest uppercase text-[var(--dark)]">
-          <FolderKanban className="w-4 h-4 text-[#7c3aed]" />
+          <FolderKanban className="w-4 h-4 text-[#10b981]" />
           <span>EXPLORE MY WORKS</span>
-          <span className="w-5 h-5 rounded-full bg-[#7c3aed]/20 border border-[#7c3aed]/40 flex items-center justify-center">
-            <ArrowRight className="w-3 h-3 text-[#7c3aed]" />
+          <span className="w-5 h-5 rounded-full bg-[#10b981]/20 border border-[#10b981]/40 flex items-center justify-center">
+            <ArrowRight className="w-3 h-3 text-[#10b981]" />
           </span>
         </div>
       </div>

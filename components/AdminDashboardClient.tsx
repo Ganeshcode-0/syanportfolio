@@ -197,7 +197,7 @@ export function AdminDashboardClient({
       <header className="sticky top-0 z-30 bg-[#0b0b12]/90 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="px-3 py-1 rounded-lg bg-[#7c3aed] font-display font-black text-xs tracking-wider">
+            <span className="px-3 py-1 rounded-lg bg-[#10b981] font-display font-black text-xs tracking-wider">
               {data.profile.monogram}
             </span>
             <div>
@@ -214,9 +214,9 @@ export function AdminDashboardClient({
             <Link
               href="/"
               target="_blank"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 hover:border-[#7c3aed] text-xs font-bold text-slate-200 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 hover:border-[#10b981] text-xs font-bold text-slate-200 transition-colors"
             >
-              <ExternalLink className="w-3.5 h-3.5 text-[#a78bfa]" />
+              <ExternalLink className="w-3.5 h-3.5 text-[#4ade80]" />
               <span className="hidden sm:inline">View Live Site</span>
             </Link>
 
@@ -224,7 +224,7 @@ export function AdminDashboardClient({
               type="button"
               onClick={() => savePortfolio()}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-xs font-bold transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#10b981] hover:bg-[#059669] text-white text-xs font-bold transition-colors disabled:opacity-60"
             >
               {saving ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -311,8 +311,8 @@ export function AdminDashboardClient({
               onClick={() => setTab(item.key)}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold tracking-wide transition-colors border ${
                 tab === item.key
-                  ? 'bg-[#7c3aed] text-white border-[#7c3aed]'
-                  : 'bg-[#111118] text-slate-300 border-white/10 hover:border-[#7c3aed]/50'
+                  ? 'bg-[#10b981] text-white border-[#10b981]'
+                  : 'bg-[#111118] text-slate-300 border-white/10 hover:border-[#10b981]/50'
               }`}
             >
               {item.icon}
@@ -330,10 +330,10 @@ export function AdminDashboardClient({
         {tab === 'videos' && (
           <div className="space-y-6">
             {/* 16:9 Intro Showreel Editor */}
-            <div className="rounded-2xl bg-[#111118] border border-[#7c3aed]/40 p-5 space-y-4">
+            <div className="rounded-2xl bg-[#111118] border border-[#10b981]/40 p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#a78bfa]">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#4ade80]">
                     HOMEPAGE FEATURED PLAYER
                   </span>
                   <h2 className="font-display font-bold text-lg text-white">
@@ -354,7 +354,7 @@ export function AdminDashboardClient({
                           },
                         })
                       }
-                      className="accent-[#7c3aed]"
+                      className="accent-[#10b981]"
                     />
                     <span>Show 16:9 Showreel</span>
                   </label>
@@ -366,7 +366,7 @@ export function AdminDashboardClient({
                         previewWorkId === '__showreel__' ? null : '__showreel__'
                       )
                     }
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-[#7c3aed] text-xs font-bold"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-[#10b981] text-xs font-bold"
                   >
                     <Play className="w-3 h-3" />
                     <span>
@@ -421,7 +421,7 @@ export function AdminDashboardClient({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#c4b5fd] mb-1">
+                  <label className="block text-[11px] font-bold text-[#86efac] mb-1">
                     16:9 Video Link (YouTube, Vimeo, Drive, MP4)
                   </label>
                   <input
@@ -433,7 +433,7 @@ export function AdminDashboardClient({
                         showreel: { ...data.showreel, videoUrl: e.target.value },
                       })
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-[#7c3aed]/40 text-xs text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-[#10b981]/40 text-xs text-white"
                   />
                 </div>
                 <div>
@@ -502,7 +502,7 @@ export function AdminDashboardClient({
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-black text-[#a78bfa]">
+                      <span className="text-xs font-black text-[#4ade80]">
                         ID {work.indexLabel}
                       </span>
                       {work.isPlaceholder && (
@@ -518,7 +518,7 @@ export function AdminDashboardClient({
                         onClick={() =>
                           setPreviewWorkId(previewWorkId === work.id ? null : work.id)
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-[#7c3aed] text-[11px] font-bold"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-[#10b981] text-[11px] font-bold"
                       >
                         <Play className="w-3 h-3" />
                         <span>{previewWorkId === work.id ? 'Hide' : 'Preview'}</span>
@@ -578,7 +578,7 @@ export function AdminDashboardClient({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#c4b5fd] mb-1">
+                    <label className="block text-[11px] font-bold text-[#86efac] mb-1">
                       Video Link (YouTube, Shorts, Instagram Reel, Vimeo, Drive, or MP4)
                     </label>
                     <input
@@ -593,7 +593,7 @@ export function AdminDashboardClient({
                         })
                       }
                       placeholder="https://www.instagram.com/reel/... or https://youtu.be/..."
-                      className="w-full px-3 py-2 rounded-lg bg-black/50 border border-[#7c3aed]/40 focus:border-[#7c3aed] text-xs text-white focus:outline-none"
+                      className="w-full px-3 py-2 rounded-lg bg-black/50 border border-[#10b981]/40 focus:border-[#10b981] text-xs text-white focus:outline-none"
                     />
                   </div>
 
@@ -680,7 +680,7 @@ export function AdminDashboardClient({
                         onChange={(e) =>
                           updateWork(work.id, { published: e.target.checked })
                         }
-                        className="accent-[#7c3aed]"
+                        className="accent-[#10b981]"
                       />
                       <span>Published on Site</span>
                     </label>
@@ -692,7 +692,7 @@ export function AdminDashboardClient({
                         onChange={(e) =>
                           updateWork(work.id, { isPlaceholder: e.target.checked })
                         }
-                        className="accent-[#7c3aed]"
+                        className="accent-[#10b981]"
                       />
                       <span>Mark as Sample Reel</span>
                     </label>
@@ -827,7 +827,7 @@ export function AdminDashboardClient({
                         profile: { ...data.profile, showPhoto: e.target.checked },
                       })
                     }
-                    className="accent-[#7c3aed]"
+                    className="accent-[#10b981]"
                   />
                   <span>Show Face / Portrait Photo</span>
                 </label>
@@ -872,7 +872,7 @@ export function AdminDashboardClient({
                 </label>
                 {data.categories.map((cat, idx) => (
                   <div key={cat.id} className="space-y-1">
-                    <span className="text-[11px] font-bold text-[#a78bfa]">
+                    <span className="text-[11px] font-bold text-[#4ade80]">
                       {cat.shortTitle}
                     </span>
                     <input
@@ -901,7 +901,7 @@ export function AdminDashboardClient({
               </h2>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#c4b5fd] mb-1">
+                <label className="block text-[11px] font-bold text-[#86efac] mb-1">
                   WhatsApp Link / QR URL (e.g. https://wa.me/qr/...)
                 </label>
                 <input
@@ -935,7 +935,7 @@ export function AdminDashboardClient({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#c4b5fd] mb-1">
+                <label className="block text-[11px] font-bold text-[#86efac] mb-1">
                   Instagram Profile URL
                 </label>
                 <input
@@ -999,7 +999,7 @@ export function AdminDashboardClient({
                           },
                         })
                       }
-                      className="accent-[#7c3aed]"
+                      className="accent-[#10b981]"
                     />
                     <span>Show Email in Footer Bar</span>
                   </label>
@@ -1019,7 +1019,7 @@ export function AdminDashboardClient({
                     onChange={(e) =>
                       setData({ ...data, showClientsSection: e.target.checked })
                     }
-                    className="accent-[#7c3aed]"
+                    className="accent-[#10b981]"
                   />
                   <span>Show Section</span>
                 </label>
@@ -1080,7 +1080,7 @@ export function AdminDashboardClient({
                     ],
                   })
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/15 hover:border-[#7c3aed] text-xs font-bold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/15 hover:border-[#10b981] text-xs font-bold"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Client</span>
@@ -1107,13 +1107,13 @@ export function AdminDashboardClient({
                     className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                       inq.read
                         ? 'bg-black/30 border-white/10'
-                        : 'bg-[#7c3aed]/10 border-[#7c3aed]/40'
+                        : 'bg-[#10b981]/10 border-[#10b981]/40'
                     }`}
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-sm">{inq.name}</span>
-                        <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-[#c4b5fd]">
+                        <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-[#86efac]">
                           {inq.category}
                         </span>
                       </div>
@@ -1197,7 +1197,7 @@ export function AdminDashboardClient({
             <button
               type="submit"
               disabled={updatingAuth}
-              className="px-6 py-3 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-xs font-bold uppercase tracking-wider"
+              className="px-6 py-3 rounded-xl bg-[#10b981] hover:bg-[#059669] text-white text-xs font-bold uppercase tracking-wider"
             >
               {updatingAuth ? 'Updating...' : 'Update Login'}
             </button>

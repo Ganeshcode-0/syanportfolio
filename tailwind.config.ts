@@ -14,9 +14,14 @@ const config: Config = {
       },
       colors: {
         brand: {
-          purple: '#7c3aed',
-          purpleDark: '#6d28d9',
-          purpleLight: '#a78bfa',
+          green: '#10b981',
+          greenDark: '#059669',
+          greenLight: '#4ade80',
+          lime: '#86efac',
+          // Aliased for full backwards compatibility
+          purple: '#10b981',
+          purpleDark: '#059669',
+          purpleLight: '#4ade80',
         },
       },
     },

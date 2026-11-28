@@ -88,13 +88,13 @@ export function CategoryVideosModal({
         role="dialog"
         aria-modal="true"
         aria-label={`${currentCategory.shortTitle} videos`}
-        className="w-full max-w-6xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#0c0c12] border border-white/15 p-5 sm:p-8 shadow-[0_24px_80px_rgba(124,58,237,0.3)] text-white relative"
+        className="w-full max-w-6xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#0c0c12] border border-white/15 p-5 sm:p-8 shadow-[0_24px_80px_rgba(16,185,129,0.35)] text-white relative"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-white/10 pr-10">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#7c3aed]/20 border border-[#7c3aed]/45 text-[#c4b5fd] text-[10px] font-bold tracking-widest uppercase mb-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#10b981]/20 border border-[#10b981]/45 text-[#86efac] text-[10px] font-bold tracking-widest uppercase mb-2">
               <Sparkles className="w-3 h-3" />
               <span>LIVE AUTO-LOOP</span>
             </div>
@@ -113,8 +113,8 @@ export function CategoryVideosModal({
                   onClick={() => onSelectCategory(cat.id)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border transition-all ${
                     active
-                      ? 'bg-[#7c3aed] text-white border-[#7c3aed]'
-                      : 'bg-white/5 text-slate-300 border-white/10 hover:border-[#7c3aed]/60'
+                      ? 'bg-[#10b981] text-black font-extrabold border-[#10b981]'
+                      : 'bg-white/5 text-slate-300 border-white/10 hover:border-[#10b981]/60'
                   }`}
                 >
                   {cat.shortTitle}
@@ -124,7 +124,7 @@ export function CategoryVideosModal({
 
             <Link
               href={`/works/${currentCategory.slug}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/15 hover:border-[#7c3aed] text-xs font-bold text-[#c4b5fd]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/15 hover:border-[#10b981] text-xs font-bold text-[#86efac]"
             >
               <span>Full Page</span>
               <ExternalLink className="w-3 h-3" />
@@ -136,7 +136,7 @@ export function CategoryVideosModal({
           type="button"
           onClick={onClose}
           aria-label="Close category videos"
-          className="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 hover:bg-[#7c3aed] text-white flex items-center justify-center transition-colors"
+          className="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 hover:bg-[#10b981] hover:text-black text-white flex items-center justify-center transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
@@ -156,7 +156,7 @@ export function CategoryVideosModal({
               <button
                 type="button"
                 onClick={() => setExpandedWork(null)}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#c4b5fd] hover:text-white"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#86efac] hover:text-white"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Back to {currentCategory.shortTitle} Videos</span>
@@ -177,7 +177,7 @@ export function CategoryVideosModal({
                 <button
                   type="button"
                   onClick={() => cycleExpanded(-1)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-white hover:border-[#7c3aed]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-white hover:border-[#10b981]"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Previous</span>
@@ -185,7 +185,7 @@ export function CategoryVideosModal({
                 <button
                   type="button"
                   onClick={() => cycleExpanded(1)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-xs font-bold text-white"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#10b981] hover:bg-[#059669] text-xs font-extrabold text-black"
                 >
                   <span>Next</span>
                   <ChevronRight className="w-4 h-4" />
@@ -212,7 +212,7 @@ export function CategoryVideosModal({
           </div>
         ) : (
           <div className="py-16 text-center">
-            <Film className="w-10 h-10 text-[#7c3aed] mx-auto mb-3" />
+            <Film className="w-10 h-10 text-[#10b981] mx-auto mb-3" />
             <p className="text-sm text-slate-300">
               No videos in {currentCategory.shortTitle} yet. Add links in /admin.
             </p>

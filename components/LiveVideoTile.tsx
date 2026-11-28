@@ -65,22 +65,22 @@ export function LiveVideoTile({
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-[#151024]">
-            <Film className="w-5 h-5 text-[#a78bfa]" />
+          <div className="w-full h-full flex items-center justify-center bg-[#072418]">
+            <Film className="w-5 h-5 text-[#4ade80]" />
           </div>
         )}
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20 pointer-events-none" />
 
-        <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-black/75 border border-[#7c3aed]/60 flex items-center gap-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#a855f7] animate-pulse" />
+        <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-black/75 border border-[#10b981]/60 flex items-center gap-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80] animate-pulse" />
           <span className="text-[8px] font-bold tracking-wider uppercase text-white">
             PLAY
           </span>
         </div>
 
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-          <span className="w-8 h-8 rounded-full bg-[#7c3aed]/90 text-white flex items-center justify-center shadow-lg">
+          <span className="w-8 h-8 rounded-full bg-[#10b981] text-black flex items-center justify-center shadow-lg">
             <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
           </span>
         </div>
@@ -91,7 +91,7 @@ export function LiveVideoTile({
   return (
     <div
       onClick={() => onExpand?.(work)}
-      className="group cursor-pointer rounded-3xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#7c3aed]/80 p-3 sm:p-3.5 transition-all duration-300 hover:-translate-y-1 shadow-sm hover:shadow-[0_14px_35px_rgba(124,58,237,0.2)] flex flex-col justify-between"
+      className="group cursor-pointer rounded-3xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/80 p-3 sm:p-3.5 transition-all duration-300 hover:-translate-y-1 shadow-sm hover:shadow-[0_14px_35px_rgba(16,185,129,0.25)] flex flex-col justify-between"
     >
       <div
         className={`relative w-full rounded-2xl overflow-hidden bg-black ${
@@ -126,12 +126,12 @@ export function LiveVideoTile({
           />
         ) : parsed.embedUrl ? (
           <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
-            <ExternalLink className="w-6 h-6 text-[#a78bfa] mb-2" />
+            <ExternalLink className="w-6 h-6 text-[#4ade80] mb-2" />
             <span className="text-xs font-semibold text-white">{work.title}</span>
           </div>
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
-            <Film className="w-8 h-8 text-[#7c3aed] mb-2" />
+            <Film className="w-8 h-8 text-[#10b981] mb-2" />
             <span className="text-xs text-slate-400">
               Add video link in /admin
             </span>
@@ -140,7 +140,7 @@ export function LiveVideoTile({
 
         {/* Top Left: Loop + Sample Badge */}
         <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5">
-          <span className="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-[#c4b5fd] text-[10px] font-bold flex items-center gap-1">
+          <span className="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-[#86efac] text-[10px] font-bold flex items-center gap-1">
             <RotateCw
               className="w-2.5 h-2.5 animate-spin"
               style={{ animationDuration: '4s' }}
@@ -148,7 +148,7 @@ export function LiveVideoTile({
             <span>Loop</span>
           </span>
           {work.isPlaceholder && (
-            <span className="px-2 py-1 rounded-full bg-[#7c3aed]/85 text-white text-[10px] font-bold uppercase">
+            <span className="px-2 py-1 rounded-full bg-[#10b981] text-black text-[10px] font-black uppercase">
               Sample
             </span>
           )}
@@ -164,7 +164,7 @@ export function LiveVideoTile({
                 setIsMuted((prev) => !prev);
               }}
               aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-              className="w-8 h-8 rounded-full bg-black/70 backdrop-blur-md border border-white/20 hover:bg-[#7c3aed] text-white flex items-center justify-center transition-colors"
+              className="w-8 h-8 rounded-full bg-black/70 backdrop-blur-md border border-white/20 hover:bg-[#10b981] text-white flex items-center justify-center transition-colors"
             >
               {isMuted ? (
                 <VolumeX className="w-3.5 h-3.5" />
@@ -181,7 +181,7 @@ export function LiveVideoTile({
                 onExpand(work);
               }}
               aria-label="Expand video"
-              className="w-8 h-8 rounded-full bg-black/70 backdrop-blur-md border border-white/20 hover:bg-[#7c3aed] text-white flex items-center justify-center transition-colors"
+              className="w-8 h-8 rounded-full bg-black/70 backdrop-blur-md border border-white/20 hover:bg-[#10b981] text-white flex items-center justify-center transition-colors"
             >
               <Maximize2 className="w-3.5 h-3.5" />
             </button>
@@ -190,7 +190,7 @@ export function LiveVideoTile({
       </div>
 
       <div className="pt-3 px-1.5 pb-1 flex items-center justify-between gap-2">
-        <h3 className="font-display font-bold text-sm text-[var(--dark)] group-hover:text-[#7c3aed] transition-colors truncate">
+        <h3 className="font-display font-bold text-sm text-[var(--dark)] group-hover:text-[#10b981] transition-colors truncate">
           {work.title}
         </h3>
         <span className="text-[11px] font-semibold text-[var(--muted)] shrink-0">

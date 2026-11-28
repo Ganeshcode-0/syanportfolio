@@ -27,7 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`dark ${inter.variable} ${poppins.variable}`}>
-      <body className="antialiased selection:bg-[#7c3aed] selection:text-white">
+      <body className="antialiased selection:bg-[#10b981] selection:text-black">
         {children}
       </body>
     </html>

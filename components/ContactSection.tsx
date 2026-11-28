@@ -97,9 +97,9 @@ export function ContactSection({
               <button
                 type="button"
                 onClick={() => setModalOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#a855f7] text-white text-xs font-bold shadow-[0_4px_16px_rgba(124,58,237,0.4)] hover:scale-105 transition-transform"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#10b981] to-[#22c55e] text-black text-xs font-black shadow-[0_4px_16px_rgba(16,185,129,0.45)] hover:scale-105 transition-transform"
               >
-                <Send className="w-3.5 h-3.5" />
+                <Send className="w-3.5 h-3.5 text-black" />
                 <span>Get in Touch</span>
               </button>
             )}
@@ -130,7 +130,7 @@ export function ContactSection({
               href="/admin/login"
               aria-label="Admin Login"
               title="Portfolio Management Login"
-              className="w-8 h-8 rounded-full border border-[var(--border)] flex items-center justify-center text-[var(--muted)] hover:text-[#7c3aed] hover:border-[#7c3aed]/60 transition-colors"
+              className="w-8 h-8 rounded-full border border-[var(--border)] flex items-center justify-center text-[var(--muted)] hover:text-[#10b981] hover:border-[#10b981]/60 transition-colors"
             >
               <Lock className="w-3.5 h-3.5" />
             </Link>
@@ -152,7 +152,7 @@ export function ContactSection({
               type="button"
               onClick={() => setModalOpen(false)}
               aria-label="Close contact dialog"
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-[#7c3aed] flex items-center justify-center text-slate-300 hover:text-white transition-colors"
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-[#10b981] hover:text-black flex items-center justify-center text-slate-300 transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -190,26 +190,26 @@ export function ContactSection({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your Name"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-[#7c3aed] text-sm text-white focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-[#10b981] text-sm text-white focus:outline-none"
               />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-[#7c3aed] text-sm text-white focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-[#10b981] text-sm text-white focus:outline-none"
               />
               <input
                 type="tel"
                 value={contactNumber}
                 onChange={(e) => setContactNumber(e.target.value)}
                 placeholder="WhatsApp / Phone"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-[#7c3aed] text-sm text-white focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-[#10b981] text-sm text-white focus:outline-none"
               />
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-[#7c3aed] text-sm text-white focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-[#10b981] text-sm text-white focus:outline-none"
               >
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.shortTitle} className="bg-[#111]">
@@ -222,7 +222,7 @@ export function ContactSection({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Project notes or footage link (optional)"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-[#7c3aed] text-sm text-white focus:outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 focus:border-[#10b981] text-sm text-white focus:outline-none"
               />
 
               {statusMsg && (
@@ -241,9 +241,9 @@ export function ContactSection({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-xs font-bold tracking-wider uppercase flex items-center justify-center gap-2 disabled:opacity-60"
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-[#10b981] to-[#22c55e] text-black text-xs font-black tracking-wider uppercase flex items-center justify-center gap-2 disabled:opacity-60 shadow-[0_4px_16px_rgba(16,185,129,0.35)]"
               >
-                {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                {submitting && <Loader2 className="w-4 h-4 animate-spin text-black" />}
                 <span>{submitting ? 'Sending...' : 'Send Message'}</span>
               </button>
             </form>

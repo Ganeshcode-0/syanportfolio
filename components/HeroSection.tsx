@@ -29,7 +29,7 @@ interface HeroSectionProps {
 }
 
 function StatIcon({ icon }: { icon: HeroStat['icon'] }) {
-  const cls = 'w-4 h-4 text-[#7c3aed]';
+  const cls = 'w-4 h-4 text-[#10b981]';
   switch (icon) {
     case 'sparkles':
       return <Sparkles className={cls} />;
@@ -62,12 +62,12 @@ export function HeroSection({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 w-[540px] h-[540px] rounded-full bg-[#7c3aed]/12 blur-[120px]"
+        className="pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 w-[540px] h-[540px] rounded-full bg-[#10b981]/15 blur-[120px]"
       />
 
       {/* DESKTOP HERO (>= 1280px) */}
       <div className="hidden xl:grid max-w-[1380px] mx-auto grid-cols-[380px_1fr_405px] items-center gap-5 relative min-h-[580px]">
-        {/* Animated Purple SVG Bezier Connector Overlay */}
+        {/* Animated Green SVG Bezier Connector Overlay */}
         <svg
           aria-hidden="true"
           viewBox="0 0 1380 580"
@@ -76,8 +76,8 @@ export function HeroSection({
           preserveAspectRatio="none"
         >
           <defs>
-            <filter id="purple-glow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="0" stdDeviation="3.5" floodColor="#7c3aed" floodOpacity="0.7" />
+            <filter id="green-glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="0" stdDeviation="3.5" floodColor="#22c55e" floodOpacity="0.85" />
             </filter>
           </defs>
           {[
@@ -86,17 +86,17 @@ export function HeroSection({
             { d: 'M 765 335 C 845 348, 905 358, 975 362', ex: 975, ey: 362 },
             { d: 'M 740 420 C 825 468, 895 496, 975 506', ex: 975, ey: 506 },
           ].slice(0, activeCategories.length).map((curve, idx) => (
-            <g key={idx} filter="url(#purple-glow)">
+            <g key={idx} filter="url(#green-glow)">
               <path
                 d={curve.d}
-                stroke="#7c3aed"
-                strokeOpacity="0.6"
+                stroke="#10b981"
+                strokeOpacity="0.65"
                 strokeWidth="1.75"
               />
               <path
                 d={curve.d}
-                stroke="#a78bfa"
-                strokeWidth="2"
+                stroke="#4ade80"
+                strokeWidth="2.25"
                 className="svg-connector-path"
               />
               <circle
@@ -104,7 +104,7 @@ export function HeroSection({
                 cy={curve.ey}
                 r="4.5"
                 fill="var(--bg)"
-                stroke="#7c3aed"
+                stroke="#22c55e"
                 strokeWidth="2.5"
               />
             </g>
@@ -119,17 +119,17 @@ export function HeroSection({
 
           <h1 className="font-display font-black uppercase leading-[0.94] tracking-[-3px] text-[3.85rem]">
             <span className="block text-[var(--dark)]">{profile.line1}</span>
-            <span className="block text-[#7c3aed]">{profile.line2}</span>
+            <span className="block text-[#10b981]">{profile.line2}</span>
           </h1>
 
-          <div className="w-14 h-1 bg-[#7c3aed] rounded-full my-3.5" />
+          <div className="w-14 h-1 bg-[#10b981] rounded-full my-3.5" />
 
           <p className="text-[11px] font-bold tracking-[0.15em] uppercase text-[var(--dark)] mb-2.5">
             {profile.roles.map((role, idx) => (
               <React.Fragment key={role}>
                 <span>{role}</span>
                 {idx < profile.roles.length - 1 && (
-                  <span className="mx-2 text-[#7c3aed]">•</span>
+                  <span className="mx-2 text-[#10b981]">•</span>
                 )}
               </React.Fragment>
             ))}
@@ -144,32 +144,32 @@ export function HeroSection({
               href={contact.whatsappUrl || 'https://wa.me/'}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-bold text-xs tracking-wider px-5 py-3 rounded-full shadow-[0_8px_24px_rgba(124,58,237,0.38)] transition-all hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2.5 bg-gradient-to-r from-[#10b981] to-[#22c55e] hover:from-[#059669] hover:to-[#16a34a] text-black font-extrabold text-xs tracking-wider px-5 py-3 rounded-full shadow-[0_8px_24px_rgba(16,185,129,0.45)] transition-all hover:-translate-y-0.5"
             >
               <span>HIRE ME</span>
-              <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center">
-                <MessageCircle className="w-3 h-3" />
+              <span className="w-5 h-5 rounded-full bg-black/20 flex items-center justify-center">
+                <MessageCircle className="w-3 h-3 text-black" />
               </span>
             </a>
 
             <button
               type="button"
               onClick={() => activeCategories[0] && onOpenCategory(activeCategories[0].id)}
-              className="inline-flex items-center gap-2 border border-[var(--border)] hover:border-[#7c3aed] bg-[var(--surface)] text-[var(--dark)] font-bold text-xs tracking-wider px-5 py-3 rounded-full transition-all hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 border border-[var(--border)] hover:border-[#10b981] bg-[var(--surface)] text-[var(--dark)] font-bold text-xs tracking-wider px-5 py-3 rounded-full transition-all hover:-translate-y-0.5"
             >
               <span>VIEW WORK</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#7c3aed]" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#10b981]" />
             </button>
           </div>
 
           <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 mb-4 max-w-[325px] shadow-sm">
-            <div className="text-[#7c3aed] font-display font-black text-xl leading-none mb-1.5">
+            <div className="text-[#10b981] font-display font-black text-xl leading-none mb-1.5">
               “
             </div>
             <p className="text-xs font-semibold leading-snug text-[var(--dark)]">
               {profile.quote}
             </p>
-            <div className="w-9 h-[3px] bg-[#7c3aed] rounded-full mt-2.5" />
+            <div className="w-9 h-[3px] bg-[#10b981] rounded-full mt-2.5" />
           </div>
 
           <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3.5 w-[500px] shadow-[0_14px_35px_rgba(0,0,0,0.22)] grid grid-cols-4 gap-3 relative z-30">
@@ -180,7 +180,7 @@ export function HeroSection({
                   idx > 0 ? 'pl-2.5 border-l border-[var(--border)]' : ''
                 }`}
               >
-                <div className="w-7 h-7 rounded-lg bg-[#7c3aed]/15 flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-7 h-7 rounded-lg bg-[#10b981]/15 flex items-center justify-center shrink-0 mt-0.5">
                   <StatIcon icon={st.icon} />
                 </div>
                 <div>
@@ -202,7 +202,7 @@ export function HeroSection({
             <div className="relative w-full max-w-[460px] h-full flex items-end justify-center">
               <div
                 aria-hidden="true"
-                className="absolute bottom-20 w-[300px] h-[300px] rounded-full bg-[#7c3aed]/10 dark:bg-[#7c3aed]/25 blur-[85px]"
+                className="absolute bottom-20 w-[300px] h-[300px] rounded-full bg-[#10b981]/15 dark:bg-[#10b981]/30 blur-[85px]"
               />
               <img
                 src={profile.portraitUrl}
@@ -218,7 +218,7 @@ export function HeroSection({
             </div>
           ) : (
             <div className="w-[340px] h-[440px] rounded-3xl bg-[var(--surface)] border border-[var(--border)] flex flex-col items-center justify-center p-8 text-center">
-              <Play className="w-12 h-12 text-[#7c3aed] mb-4" />
+              <Play className="w-12 h-12 text-[#10b981] mb-4" />
               <p className="font-display font-black text-2xl text-[var(--dark)]">
                 {profile.line1} {profile.line2}
               </p>
@@ -240,11 +240,11 @@ export function HeroSection({
                 key={cat.id}
                 type="button"
                 onClick={() => onOpenCategory(cat.id)}
-                className="group text-left rounded-2xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#7c3aed]/80 p-3.5 flex items-center justify-between gap-3.5 transition-all duration-200 hover:-translate-x-1 shadow-[0_8px_24px_rgba(0,0,0,0.14)]"
+                className="group text-left rounded-2xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/80 p-3.5 flex items-center justify-between gap-3.5 transition-all duration-200 hover:-translate-x-1 shadow-[0_8px_24px_rgba(0,0,0,0.14)]"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 mb-0.5">
-                    <span className="font-display text-xs font-bold text-[#7c3aed]">
+                    <span className="font-display text-xs font-bold text-[#10b981]">
                       0{idx + 1}
                     </span>
                     <span className="text-[10px] font-semibold text-[var(--muted)]">
@@ -252,20 +252,20 @@ export function HeroSection({
                       {catWorks.length === 1 ? 'Video' : 'Videos'}
                     </span>
                   </div>
-                  <h2 className="font-display font-extrabold text-[15px] tracking-wide uppercase text-[var(--dark)] group-hover:text-[#7c3aed] transition-colors">
+                  <h2 className="font-display font-extrabold text-[15px] tracking-wide uppercase text-[var(--dark)] group-hover:text-[#10b981] transition-colors">
                     {cat.name}
                   </h2>
                   <p className="text-[11px] text-[var(--muted)] leading-snug mt-0.5 line-clamp-2">
                     {cat.tagline}
                   </p>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#a78bfa] mt-1.5">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#4ade80] mt-1.5">
                     <span>Click to watch</span>
-                    <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                    <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform text-[#4ade80]" />
                   </span>
                 </div>
 
                 {/* Live Auto-Playing Video Thumbnail Box */}
-                <div className="w-[122px] h-[82px] shrink-0 rounded-xl overflow-hidden border border-[#7c3aed]/45 group-hover:border-[#a78bfa] shadow-[0_4px_16px_rgba(124,58,237,0.22)]">
+                <div className="w-[122px] h-[82px] shrink-0 rounded-xl overflow-hidden border border-[#10b981]/45 group-hover:border-[#4ade80] shadow-[0_4px_16px_rgba(16,185,129,0.25)]">
                   {leadWork ? (
                     <LiveVideoTile work={leadWork} compact />
                   ) : (
@@ -288,7 +288,7 @@ export function HeroSection({
           <div className="absolute top-2 left-0 right-0 z-0 pointer-events-none select-none">
             <div className="font-display font-black uppercase text-[2.85rem] sm:text-[3.5rem] leading-[0.9] tracking-[-2px]">
               <span className="text-[var(--dark)]">{profile.line1} </span>
-              <span className="text-[#7c3aed]">{profile.line2}</span>
+              <span className="text-[#10b981]">{profile.line2}</span>
             </div>
           </div>
 
@@ -298,8 +298,8 @@ export function HeroSection({
             style={{ clipPath: 'polygon(0 0, 100% 0, 100% 54%, 0 54%)' }}
           >
             <div className="w-[330px] h-[330px] sm:w-[370px] sm:h-[370px] orbit-ring-3d">
-              <div className="w-full h-full rounded-full border-[14px] border-[#7c3aed]/25 dark:border-white/15 shadow-[0_0_24px_rgba(124,58,237,0.35)] orbit-spinner relative">
-                <div className="w-5 h-5 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 shadow-[0_0_18px_#f59e0b] absolute -top-3 left-1/2 -translate-x-1/2" />
+              <div className="w-full h-full rounded-full border-[14px] border-[#10b981]/25 dark:border-emerald-400/20 shadow-[0_0_24px_rgba(16,185,129,0.4)] orbit-spinner relative">
+                <div className="w-5 h-5 rounded-full bg-gradient-to-br from-emerald-300 to-lime-400 shadow-[0_0_18px_#4ade80] absolute -top-3 left-1/2 -translate-x-1/2" />
               </div>
             </div>
           </div>
@@ -324,8 +324,8 @@ export function HeroSection({
             style={{ zIndex: 15, clipPath: 'polygon(0 54%, 100% 54%, 100% 100%, 0 100%)' }}
           >
             <div className="w-[330px] h-[330px] sm:w-[370px] sm:h-[370px] orbit-ring-3d">
-              <div className="w-full h-full rounded-full border-[14px] border-[#7c3aed]/35 dark:border-white/25 shadow-[0_0_24px_rgba(124,58,237,0.45)] orbit-spinner relative">
-                <div className="w-5 h-5 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 shadow-[0_0_18px_#f59e0b] absolute -top-3 left-1/2 -translate-x-1/2" />
+              <div className="w-full h-full rounded-full border-[14px] border-[#10b981]/35 dark:border-emerald-400/30 shadow-[0_0_24px_rgba(16,185,129,0.5)] orbit-spinner relative">
+                <div className="w-5 h-5 rounded-full bg-gradient-to-br from-emerald-300 to-lime-400 shadow-[0_0_18px_#4ade80] absolute -top-3 left-1/2 -translate-x-1/2" />
               </div>
             </div>
           </div>
@@ -342,7 +342,7 @@ export function HeroSection({
             {[...profile.roles, ...profile.roles, ...profile.roles].map((role, i) => (
               <React.Fragment key={i}>
                 <span>{role}</span>
-                <span className="text-[#7c3aed]">❋</span>
+                <span className="text-[#10b981]">❋</span>
               </React.Fragment>
             ))}
           </div>
@@ -366,19 +366,19 @@ export function HeroSection({
             href={contact.whatsappUrl || 'https://wa.me/'}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-[#7c3aed] text-white font-bold text-xs tracking-wider px-6 py-3.5 rounded-full shadow-[0_8px_24px_rgba(124,58,237,0.4)]"
+            className="inline-flex items-center gap-2 bg-gradient-to-r from-[#10b981] to-[#22c55e] text-black font-extrabold text-xs tracking-wider px-6 py-3.5 rounded-full shadow-[0_8px_24px_rgba(16,185,129,0.45)]"
           >
             <span>HIRE ME</span>
-            <MessageCircle className="w-3.5 h-3.5" />
+            <MessageCircle className="w-3.5 h-3.5 text-black" />
           </a>
 
           <button
             type="button"
             onClick={() => activeCategories[0] && onOpenCategory(activeCategories[0].id)}
-            className="inline-flex items-center gap-2 border border-[var(--border)] bg-[var(--surface)] text-[var(--dark)] font-bold text-xs tracking-wider px-6 py-3.5 rounded-full"
+            className="inline-flex items-center gap-2 border border-[var(--border)] hover:border-[#10b981] bg-[var(--surface)] text-[var(--dark)] font-bold text-xs tracking-wider px-6 py-3.5 rounded-full"
           >
             <span>VIEW WORK</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#7c3aed]" />
+            <ArrowRight className="w-3.5 h-3.5 text-[#10b981]" />
           </button>
         </div>
       </div>

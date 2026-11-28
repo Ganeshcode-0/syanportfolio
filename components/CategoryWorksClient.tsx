@@ -62,9 +62,9 @@ export function CategoryWorksClient({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <Link
             href="/#works"
-            className="inline-flex items-center gap-2 self-start px-4 py-2 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:border-[#7c3aed] text-xs font-bold tracking-wider uppercase text-[var(--dark)] transition-colors"
+            className="inline-flex items-center gap-2 self-start px-4 py-2 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981] text-xs font-bold tracking-wider uppercase text-[var(--dark)] transition-colors"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#7c3aed]" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#10b981]" />
             <span>All Categories</span>
           </Link>
 
@@ -79,8 +79,8 @@ export function CategoryWorksClient({
                     href={`/works/${cat.slug}`}
                     className={`px-4 py-2 rounded-full text-xs font-bold tracking-wider uppercase border transition-all ${
                       active
-                        ? 'bg-[#7c3aed] text-white border-[#7c3aed] shadow-[0_4px_16px_rgba(124,58,237,0.35)]'
-                        : 'bg-[var(--surface)] text-[var(--body)] border-[var(--border)] hover:border-[#7c3aed]'
+                        ? 'bg-[#10b981] text-black font-extrabold border-[#10b981] shadow-[0_4px_16px_rgba(16,185,129,0.4)]'
+                        : 'bg-[var(--surface)] text-[var(--body)] border-[var(--border)] hover:border-[#10b981]'
                     }`}
                   >
                     {cat.shortTitle}
@@ -93,11 +93,11 @@ export function CategoryWorksClient({
         <div className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-9 mb-8 relative overflow-hidden">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#7c3aed]/15 blur-[90px]"
+            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#10b981]/15 blur-[90px]"
           />
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#7c3aed]/15 border border-[#7c3aed]/35 text-[#a78bfa] text-[11px] font-bold tracking-widest uppercase mb-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#10b981]/15 border border-[#10b981]/35 text-[#4ade80] text-[11px] font-bold tracking-widest uppercase mb-3">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>LIVE AUTO-LOOP</span>
               </div>
@@ -132,13 +132,13 @@ export function CategoryWorksClient({
           </div>
         ) : (
           <div className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-12 text-center">
-            <Film className="w-10 h-10 text-[#7c3aed] mx-auto mb-3" />
+            <Film className="w-10 h-10 text-[#10b981] mx-auto mb-3" />
             <p className="font-display font-bold text-lg text-[var(--dark)]">
               No videos in {category.shortTitle} yet.
             </p>
             <p className="text-xs text-[var(--muted)] mt-1">
               Add videos in{' '}
-              <Link href="/admin/login" className="text-[#7c3aed] underline">
+              <Link href="/admin/login" className="text-[#10b981] underline">
                 /admin
               </Link>
               .
@@ -160,7 +160,7 @@ export function CategoryWorksClient({
               type="button"
               onClick={() => setModalWorkId(null)}
               aria-label="Close Video Player"
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-[#7c3aed] text-white flex items-center justify-center transition-colors z-10"
+              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-[#10b981] hover:text-black text-white flex items-center justify-center transition-colors z-10"
             >
               <X className="w-4 h-4" />
             </button>
@@ -175,7 +175,7 @@ export function CategoryWorksClient({
               />
 
               <div className="flex flex-col gap-4 pr-2">
-                <span className="text-xs font-bold tracking-wider uppercase text-[#a78bfa]">
+                <span className="text-xs font-bold tracking-wider uppercase text-[#4ade80]">
                   {category.shortTitle} • {modalWork.aspectRatio}
                 </span>
                 <h3 className="font-display font-black text-2xl text-white">
@@ -191,7 +191,7 @@ export function CategoryWorksClient({
                   <button
                     type="button"
                     onClick={() => cycleModal(-1)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-white hover:border-[#7c3aed]"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-white hover:border-[#10b981]"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Previous</span>
@@ -199,7 +199,7 @@ export function CategoryWorksClient({
                   <button
                     type="button"
                     onClick={() => cycleModal(1)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-xs font-bold text-white"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#10b981] hover:bg-[#059669] text-xs font-extrabold text-black"
                   >
                     <span>Next</span>
                     <ChevronRight className="w-4 h-4" />

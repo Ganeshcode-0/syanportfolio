@@ -31,7 +31,7 @@ export function VideoEmbed({
     >
       {!parsed.embedUrl && (
         <div className="flex flex-col items-center justify-center p-6 text-center text-slate-400">
-          <Play className="w-8 h-8 text-[#7c3aed] mb-2" />
+          <Play className="w-8 h-8 text-[#10b981] mb-2" />
           <p className="text-xs">No video link set yet. Add one in /admin.</p>
         </div>
       )}
@@ -73,7 +73,7 @@ export function VideoEmbed({
             href={parsed.embedUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#7c3aed] text-white text-xs font-bold"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#10b981] text-black font-extrabold text-xs"
           >
             <span>Open External Video</span>
             <ExternalLink className="w-3.5 h-3.5" />

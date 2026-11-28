@@ -72,7 +72,7 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
                   />
                   <path
                     d="M25 6H37C41.4183 6 44 8.58172 44 13C44 16.4 41.8 18.8 38.5 19.6L44 30H35L30 20H25V6Z"
-                    fill="#7c3aed"
+                    fill="#10b981"
                   />
                 </svg>
                 <span className="sr-only">{monogram}</span>
@@ -90,7 +90,7 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
               <Link
                 key={item.id}
                 href={item.href}
-                className="text-[12px] font-semibold tracking-[0.08em] text-[var(--body)] hover:text-[#7c3aed] transition-colors whitespace-nowrap"
+                className="text-[12px] font-semibold tracking-[0.08em] text-[var(--body)] hover:text-[#10b981] transition-colors whitespace-nowrap"
               >
                 {item.label}
               </Link>
@@ -102,7 +102,7 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
               href="/admin/login"
               title="Portfolio Management Login"
               aria-label="Portfolio Management Login"
-              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full border border-[var(--border)] text-[var(--muted)] hover:text-[#7c3aed] hover:border-[#7c3aed]/50 transition-colors"
+              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full border border-[var(--border)] text-[var(--muted)] hover:text-[#10b981] hover:border-[#10b981]/50 transition-colors"
             >
               <Lock className="w-4 h-4" />
             </Link>
@@ -111,14 +111,14 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle Dark Mode"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[var(--border)] text-[var(--dark)] hover:border-[#7c3aed]/60 hover:text-[#7c3aed] transition-colors"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[var(--border)] text-[var(--dark)] hover:border-[#10b981]/60 hover:text-[#10b981] transition-colors"
             >
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
             <a
               href="#works"
-              className="hidden xl:inline-flex items-center gap-2 hire-gradient-btn text-white font-semibold text-xs tracking-wider px-5 py-2.5 rounded-full"
+              className="hidden xl:inline-flex items-center gap-2 hire-gradient-btn text-black font-extrabold text-xs tracking-wider px-5 py-2.5 rounded-full"
             >
               <span>EXPLORE</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -128,7 +128,7 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? 'Close Mobile Menu' : 'Toggle Mobile Menu'}
-              className="xl:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-[var(--border)] text-[var(--dark)] hover:text-[#7c3aed] transition-colors"
+              className="xl:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-[var(--border)] text-[var(--dark)] hover:text-[#10b981] transition-colors"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -151,7 +151,7 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
                   key={item.id}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="font-display text-xl font-extrabold tracking-tight text-white hover:text-[#a78bfa] transition-colors"
+                  className="font-display text-xl font-extrabold tracking-tight text-white hover:text-[#4ade80] transition-colors"
                 >
                   {item.label}
                 </Link>
@@ -160,9 +160,9 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
               <Link
                 href="/admin/login"
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-[#a78bfa] pt-3 border-t border-white/10"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-[#4ade80] pt-3 border-t border-white/10"
               >
-                <Lock className="w-4 h-4 text-[#7c3aed]" />
+                <Lock className="w-4 h-4 text-[#10b981]" />
                 <span>Portfolio Management Login</span>
               </Link>
             </div>
