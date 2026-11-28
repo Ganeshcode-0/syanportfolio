@@ -29,7 +29,7 @@ export function IntroShowreelSection({
   return (
     <section
       id="showreel"
-      className="relative w-full max-w-[1380px] mx-auto px-4 sm:px-8 pt-2 pb-10"
+      className="relative w-full max-w-[1380px] mx-auto px-4 sm:px-8 pt-6 pb-12 scroll-mt-24"
     >
       <div className="flex items-center justify-between gap-4 mb-4">
         <div className="glass-nav-pill px-5 py-2 inline-flex items-center gap-2.5 text-xs font-bold tracking-widest uppercase text-[var(--dark)]">
