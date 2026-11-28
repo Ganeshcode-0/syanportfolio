@@ -1,0 +1,10 @@
+node_modules
+.next
+.env
+.env.local
+.env*.local
+data/auth.json
+data/inquiries.json
+data/session-secret.txt
+
+tsconfig.tsbuildinfo

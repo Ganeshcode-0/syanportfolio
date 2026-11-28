@@ -1,0 +1,1192 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  Film,
+  User,
+  Phone,
+  Inbox,
+  Shield,
+  Save,
+  Plus,
+  Trash2,
+  LogOut,
+  ExternalLink,
+  CheckCircle2,
+  AlertTriangle,
+  Loader2,
+  Play,
+} from 'lucide-react';
+import {
+  AspectRatio,
+  InquirySubmission,
+  PortfolioData,
+  VideoWork,
+} from '@/types/portfolio';
+import { VideoEmbed } from './VideoEmbed';
+
+type TabKey = 'videos' | 'profile' | 'contact' | 'inquiries' | 'security';
+
+interface AdminDashboardClientProps {
+  initialData: PortfolioData;
+  initialInquiries: InquirySubmission[];
+  adminEmail: string;
+}
+
+export function AdminDashboardClient({
+  initialData,
+  initialInquiries,
+  adminEmail,
+}: AdminDashboardClientProps) {
+  const router = useRouter();
+  const [data, setData] = useState<PortfolioData>(initialData);
+  const [inquiries, setInquiries] = useState<InquirySubmission[]>(initialInquiries);
+  const [tab, setTab] = useState<TabKey>('videos');
+  const [catFilter, setCatFilter] = useState<string>('all');
+  const [previewWorkId, setPreviewWorkId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  // Security state
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newEmail, setNewEmail] = useState(adminEmail);
+  const [newPassword, setNewPassword] = useState('');
+  const [updatingAuth, setUpdatingAuth] = useState(false);
+
+  const placeholderCount = data.works.filter((w) => w.isPlaceholder).length;
+  const needsContactSetup =
+    data.contact.whatsappUrl === 'https://wa.me/' ||
+    data.contact.instagramUrl === 'https://www.instagram.com/';
+
+  async function savePortfolio(nextData: PortfolioData = data) {
+    setSaving(true);
+    setToast(null);
+    try {
+      const res = await fetch('/api/portfolio', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(nextData),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setToast({ type: 'err', text: json.error || 'Failed to save changes.' });
+      } else {
+        setData(json as PortfolioData);
+        setToast({ type: 'ok', text: 'Portfolio saved and published live!' });
+      }
+    } catch {
+      setToast({ type: 'err', text: 'Network error saving portfolio.' });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleLogout() {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    router.push('/admin/login');
+    router.refresh();
+  }
+
+  function addNewWork() {
+    const nextNum = String(data.works.length + 1).padStart(3, '0');
+    const targetCat =
+      catFilter !== 'all' ? catFilter : data.categories[0]?.id || 'cat-head-talking';
+    const isVert =
+      targetCat === 'cat-head-talking' || targetCat === 'cat-real-estate';
+    const created: VideoWork = {
+      id: `work-${Date.now()}`,
+      indexLabel: nextNum,
+      categoryId: targetCat,
+      title: 'New Video Project',
+      year: String(new Date().getFullYear()),
+      description: 'Add a short editing breakdown here.',
+      videoUrl: '',
+      posterUrl: '',
+      aspectRatio: isVert ? '9:16' : '16:9',
+      durationLabel: '0:45 REEL',
+      isPlaceholder: false,
+      published: true,
+      displayOrder: data.works.length + 1,
+    };
+    setData((prev) => ({ ...prev, works: [...prev.works, created] }));
+  }
+
+  function updateWork(id: string, patch: Partial<VideoWork>) {
+    setData((prev) => ({
+      ...prev,
+      works: prev.works.map((w) => (w.id === id ? { ...w, ...patch } : w)),
+    }));
+  }
+
+  function removeWork(id: string) {
+    setData((prev) => ({
+      ...prev,
+      works: prev.works.filter((w) => w.id !== id),
+    }));
+  }
+
+  async function toggleInquiryRead(id: string, read: boolean) {
+    const res = await fetch('/api/inquiries', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, read }),
+    });
+    if (res.ok) setInquiries(await res.json());
+  }
+
+  async function deleteInquiry(id: string) {
+    const res = await fetch('/api/inquiries', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    });
+    if (res.ok) setInquiries(await res.json());
+  }
+
+  async function handleSecurityUpdate(e: React.FormEvent) {
+    e.preventDefault();
+    setUpdatingAuth(true);
+    setToast(null);
+    try {
+      const res = await fetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword, newEmail, newPassword }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok) {
+        setToast({ type: 'err', text: json.error || 'Could not update login.' });
+      } else {
+        setCurrentPassword('');
+        setNewPassword('');
+        setToast({ type: 'ok', text: 'Admin login credentials updated!' });
+      }
+    } catch {
+      setToast({ type: 'err', text: 'Error updating credentials.' });
+    } finally {
+      setUpdatingAuth(false);
+    }
+  }
+
+  const tabs: { key: TabKey; label: string; icon: React.ReactNode; badge?: number }[] = [
+    { key: 'videos', label: 'Videos', icon: <Film className="w-4 h-4" />, badge: data.works.length },
+    { key: 'profile', label: 'Profile & Hero', icon: <User className="w-4 h-4" /> },
+    { key: 'contact', label: 'Contact & Clients', icon: <Phone className="w-4 h-4" /> },
+    {
+      key: 'inquiries',
+      label: 'Inquiries',
+      icon: <Inbox className="w-4 h-4" />,
+      badge: inquiries.filter((i) => !i.read).length || undefined,
+    },
+    { key: 'security', label: 'Security', icon: <Shield className="w-4 h-4" /> },
+  ];
+
+  const visibleWorks = data.works.filter((w) =>
+    catFilter === 'all' ? true : w.categoryId === catFilter
+  );
+
+  return (
+    <div className="min-h-screen bg-[#06060a] text-[#f8fafc] pb-20">
+      {/* Top Bar */}
+      <header className="sticky top-0 z-30 bg-[#0b0b12]/90 backdrop-blur-xl border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="px-3 py-1 rounded-lg bg-[#7c3aed] font-display font-black text-xs tracking-wider">
+              {data.profile.monogram}
+            </span>
+            <div>
+              <h1 className="font-display font-extrabold text-sm sm:text-base uppercase tracking-tight">
+                Portfolio Management
+              </h1>
+              <p className="text-[11px] text-slate-400 hidden sm:block">
+                Signed in as {adminEmail}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/"
+              target="_blank"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 hover:border-[#7c3aed] text-xs font-bold text-slate-200 transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5 text-[#a78bfa]" />
+              <span className="hidden sm:inline">View Live Site</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => savePortfolio()}
+              disabled={saving}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-xs font-bold transition-colors disabled:opacity-60"
+            >
+              {saving ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Save className="w-3.5 h-3.5" />
+              )}
+              <span>{saving ? 'Saving...' : 'Save Changes'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Sign Out"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-white/15 hover:border-rose-500/60 text-slate-300 hover:text-rose-400 transition-colors"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-6">
+        {/* Toast Feedback */}
+        {toast && (
+          <div
+            className={`mb-5 flex items-center gap-2 px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium ${
+              toast.type === 'ok'
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35'
+                : 'bg-rose-500/15 text-rose-300 border border-rose-500/35'
+            }`}
+          >
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{toast.text}</span>
+          </div>
+        )}
+
+        {/* Helpful Setup Reminder Banner */}
+        {(placeholderCount > 0 || needsContactSetup) && (
+          <div className="mb-6 rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+              <div className="text-xs sm:text-sm text-amber-100">
+                <strong className="font-bold">Ready for your real links:</strong>{' '}
+                {placeholderCount > 0 && (
+                  <span>{placeholderCount} sample placeholder reels active. </span>
+                )}
+                {needsContactSetup && (
+                  <span>
+                    Paste your exact WhatsApp QR URL and Instagram handle in the{' '}
+                    <strong>Contact &amp; Clients</strong> tab.
+                  </span>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setTab(needsContactSetup ? 'contact' : 'videos')}
+              className="self-start sm:self-auto px-3.5 py-1.5 rounded-lg bg-amber-400 text-black text-xs font-bold shrink-0"
+            >
+              Update Now
+            </button>
+          </div>
+        )}
+
+        {/* Navigation Tabs */}
+        <div className="flex flex-wrap gap-2 mb-7">
+          {tabs.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setTab(item.key)}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold tracking-wide transition-colors border ${
+                tab === item.key
+                  ? 'bg-[#7c3aed] text-white border-[#7c3aed]'
+                  : 'bg-[#111118] text-slate-300 border-white/10 hover:border-[#7c3aed]/50'
+              }`}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+              {item.badge !== undefined && (
+                <span className="px-1.5 py-0.5 rounded-full bg-black/30 text-[10px]">
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* TAB 1: VIDEOS */}
+        {tab === 'videos' && (
+          <div className="space-y-6">
+            {/* 16:9 Intro Showreel Editor */}
+            <div className="rounded-2xl bg-[#111118] border border-[#7c3aed]/40 p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#a78bfa]">
+                    HOMEPAGE FEATURED PLAYER
+                  </span>
+                  <h2 className="font-display font-bold text-lg text-white">
+                    Intro Showreel (16:9)
+                  </h2>
+                </div>
+                <div className="flex items-center gap-3">
+                  <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={data.showreel?.enabled ?? true}
+                      onChange={(e) =>
+                        setData({
+                          ...data,
+                          showreel: {
+                            ...data.showreel,
+                            enabled: e.target.checked,
+                          },
+                        })
+                      }
+                      className="accent-[#7c3aed]"
+                    />
+                    <span>Show 16:9 Showreel</span>
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPreviewWorkId(
+                        previewWorkId === '__showreel__' ? null : '__showreel__'
+                      )
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-[#7c3aed] text-xs font-bold"
+                  >
+                    <Play className="w-3 h-3" />
+                    <span>
+                      {previewWorkId === '__showreel__' ? 'Hide Preview' : 'Preview 16:9'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {previewWorkId === '__showreel__' && (
+                <div className="max-w-xl">
+                  <VideoEmbed
+                    videoUrl={data.showreel.videoUrl}
+                    posterUrl={data.showreel.posterUrl}
+                    title={data.showreel.title}
+                    aspectRatio="16:9"
+                  />
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                    Showreel Title
+                  </label>
+                  <input
+                    type="text"
+                    value={data.showreel?.title || ''}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        showreel: { ...data.showreel, title: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                    Badge Text
+                  </label>
+                  <input
+                    type="text"
+                    value={data.showreel?.badge || ''}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        showreel: { ...data.showreel, badge: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#c4b5fd] mb-1">
+                    16:9 Video Link (YouTube, Vimeo, Drive, MP4)
+                  </label>
+                  <input
+                    type="text"
+                    value={data.showreel?.videoUrl || ''}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        showreel: { ...data.showreel, videoUrl: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-[#7c3aed]/40 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                    Poster Image URL (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={data.showreel?.posterUrl || ''}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        showreel: { ...data.showreel, posterUrl: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCatFilter('all')}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border ${
+                    catFilter === 'all'
+                      ? 'bg-white text-black border-white'
+                      : 'border-white/15 text-slate-300'
+                  }`}
+                >
+                  All Categories
+                </button>
+                {data.categories.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setCatFilter(cat.id)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold border ${
+                      catFilter === cat.id
+                        ? 'bg-white text-black border-white'
+                        : 'border-white/15 text-slate-300'
+                    }`}
+                  >
+                    {cat.shortTitle}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={addNewWork}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-black font-bold text-xs self-start sm:self-auto"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Video Project</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {visibleWorks.map((work) => (
+                <div
+                  key={work.id}
+                  className="rounded-2xl bg-[#111118] border border-white/10 p-5 space-y-4"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-black text-[#a78bfa]">
+                        ID {work.indexLabel}
+                      </span>
+                      {work.isPlaceholder && (
+                        <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">
+                          PLACEHOLDER
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPreviewWorkId(previewWorkId === work.id ? null : work.id)
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-[#7c3aed] text-[11px] font-bold"
+                      >
+                        <Play className="w-3 h-3" />
+                        <span>{previewWorkId === work.id ? 'Hide' : 'Preview'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => removeWork(work.id)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10"
+                        title="Delete video"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {previewWorkId === work.id && (
+                    <VideoEmbed
+                      videoUrl={work.videoUrl}
+                      posterUrl={work.posterUrl}
+                      title={work.title}
+                      aspectRatio={work.aspectRatio}
+                    />
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                        Title
+                      </label>
+                      <input
+                        type="text"
+                        value={work.title}
+                        onChange={(e) => updateWork(work.id, { title: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                        Category
+                      </label>
+                      <select
+                        value={work.categoryId}
+                        onChange={(e) =>
+                          updateWork(work.id, { categoryId: e.target.value })
+                        }
+                        className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                      >
+                        {data.categories.map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.shortTitle}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#c4b5fd] mb-1">
+                      Video Link (YouTube, Shorts, Instagram Reel, Vimeo, Drive, or MP4)
+                    </label>
+                    <input
+                      type="text"
+                      value={work.videoUrl}
+                      onChange={(e) =>
+                        updateWork(work.id, {
+                          videoUrl: e.target.value,
+                          isPlaceholder: e.target.value.startsWith('/videos/')
+                            ? work.isPlaceholder
+                            : false,
+                        })
+                      }
+                      placeholder="https://www.instagram.com/reel/... or https://youtu.be/..."
+                      className="w-full px-3 py-2 rounded-lg bg-black/50 border border-[#7c3aed]/40 focus:border-[#7c3aed] text-xs text-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                      Thumbnail / Poster URL (Recommended for Instagram &amp; Drive links)
+                    </label>
+                    <input
+                      type="text"
+                      value={work.posterUrl}
+                      onChange={(e) =>
+                        updateWork(work.id, { posterUrl: e.target.value })
+                      }
+                      placeholder="https://... or /posters/head-talking.jpg"
+                      className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                        Ratio
+                      </label>
+                      <select
+                        value={work.aspectRatio}
+                        onChange={(e) =>
+                          updateWork(work.id, {
+                            aspectRatio: e.target.value as AspectRatio,
+                          })
+                        }
+                        className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                      >
+                        <option value="9:16">9:16 Vertical</option>
+                        <option value="16:9">16:9 Widescreen</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                        Year
+                      </label>
+                      <input
+                        type="text"
+                        value={work.year}
+                        onChange={(e) => updateWork(work.id, { year: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                        Badge Label
+                      </label>
+                      <input
+                        type="text"
+                        value={work.durationLabel}
+                        onChange={(e) =>
+                          updateWork(work.id, { durationLabel: e.target.value })
+                        }
+                        className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                      Description
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={work.description}
+                      onChange={(e) =>
+                        updateWork(work.id, { description: e.target.value })
+                      }
+                      className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-5 pt-1 text-xs">
+                    <label className="inline-flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={work.published}
+                        onChange={(e) =>
+                          updateWork(work.id, { published: e.target.checked })
+                        }
+                        className="accent-[#7c3aed]"
+                      />
+                      <span>Published on Site</span>
+                    </label>
+
+                    <label className="inline-flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={work.isPlaceholder}
+                        onChange={(e) =>
+                          updateWork(work.id, { isPlaceholder: e.target.checked })
+                        }
+                        className="accent-[#7c3aed]"
+                      />
+                      <span>Mark as Sample Reel</span>
+                    </label>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: PROFILE & HERO */}
+        {tab === 'profile' && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="rounded-2xl bg-[#111118] border border-white/10 p-6 space-y-4">
+              <h2 className="font-display font-bold text-lg">Hero Identity</h2>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">
+                    Line 1 (White)
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.line1}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, line1: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">
+                    Line 2 (Purple)
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.line2}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, line2: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">
+                    Monogram
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.monogram}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, monogram: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">
+                  Roles (comma separated)
+                </label>
+                <input
+                  type="text"
+                  value={data.profile.roles.join(', ')}
+                  onChange={(e) =>
+                    setData({
+                      ...data,
+                      profile: {
+                        ...data.profile,
+                        roles: e.target.value
+                          .split(',')
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      },
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">
+                  Hero Bio
+                </label>
+                <textarea
+                  rows={3}
+                  value={data.profile.bio}
+                  onChange={(e) =>
+                    setData({
+                      ...data,
+                      profile: { ...data.profile, bio: e.target.value },
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">
+                  Quote Card Text
+                </label>
+                <input
+                  type="text"
+                  value={data.profile.quote}
+                  onChange={(e) =>
+                    setData({
+                      ...data,
+                      profile: { ...data.profile, quote: e.target.value },
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-sm"
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={data.profile.showPhoto}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, showPhoto: e.target.checked },
+                      })
+                    }
+                    className="accent-[#7c3aed]"
+                  />
+                  <span>Show Face / Portrait Photo</span>
+                </label>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-[#111118] border border-white/10 p-6 space-y-4">
+              <h2 className="font-display font-bold text-lg">Hero Stats &amp; Category Taglines</h2>
+              <div className="grid grid-cols-2 gap-3">
+                {data.profile.stats.map((st, idx) => (
+                  <div
+                    key={st.id}
+                    className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-2"
+                  >
+                    <input
+                      type="text"
+                      value={st.value}
+                      onChange={(e) => {
+                        const stats = [...data.profile.stats];
+                        stats[idx] = { ...st, value: e.target.value };
+                        setData({ ...data, profile: { ...data.profile, stats } });
+                      }}
+                      className="w-full px-2.5 py-1.5 rounded bg-black/60 border border-white/15 text-sm font-bold"
+                    />
+                    <input
+                      type="text"
+                      value={st.label}
+                      onChange={(e) => {
+                        const stats = [...data.profile.stats];
+                        stats[idx] = { ...st, label: e.target.value };
+                        setData({ ...data, profile: { ...data.profile, stats } });
+                      }}
+                      className="w-full px-2.5 py-1.5 rounded bg-black/60 border border-white/15 text-xs text-slate-300"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-3 pt-2">
+                <label className="block text-[11px] font-bold text-slate-400">
+                  Category Taglines (Shown in Hero Cards)
+                </label>
+                {data.categories.map((cat, idx) => (
+                  <div key={cat.id} className="space-y-1">
+                    <span className="text-[11px] font-bold text-[#a78bfa]">
+                      {cat.shortTitle}
+                    </span>
+                    <input
+                      type="text"
+                      value={cat.tagline}
+                      onChange={(e) => {
+                        const categories = [...data.categories];
+                        categories[idx] = { ...cat, tagline: e.target.value };
+                        setData({ ...data, categories });
+                      }}
+                      className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: CONTACT & CLIENTS */}
+        {tab === 'contact' && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="rounded-2xl bg-[#111118] border border-white/10 p-6 space-y-4">
+              <h2 className="font-display font-bold text-lg">
+                WhatsApp &amp; Instagram Contact Links
+              </h2>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#c4b5fd] mb-1">
+                  WhatsApp Link / QR URL (e.g. https://wa.me/qr/...)
+                </label>
+                <input
+                  type="url"
+                  value={data.contact.whatsappUrl}
+                  onChange={(e) =>
+                    setData({
+                      ...data,
+                      contact: { ...data.contact, whatsappUrl: e.target.value },
+                    })
+                  }
+                  className="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-white/15 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">
+                  WhatsApp Button Text
+                </label>
+                <input
+                  type="text"
+                  value={data.contact.whatsappLabel}
+                  onChange={(e) =>
+                    setData({
+                      ...data,
+                      contact: { ...data.contact, whatsappLabel: e.target.value },
+                    })
+                  }
+                  className="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-white/15 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#c4b5fd] mb-1">
+                  Instagram Profile URL
+                </label>
+                <input
+                  type="url"
+                  value={data.contact.instagramUrl}
+                  onChange={(e) =>
+                    setData({
+                      ...data,
+                      contact: { ...data.contact, instagramUrl: e.target.value },
+                    })
+                  }
+                  className="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-white/15 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">
+                  Instagram Handle / Button Label
+                </label>
+                <input
+                  type="text"
+                  value={data.contact.instagramHandle}
+                  onChange={(e) =>
+                    setData({
+                      ...data,
+                      contact: { ...data.contact, instagramHandle: e.target.value },
+                    })
+                  }
+                  className="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-white/15 text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">
+                    Optional Email
+                  </label>
+                  <input
+                    type="email"
+                    value={data.contact.email}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        contact: { ...data.contact, email: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-sm"
+                  />
+                </div>
+                <div className="flex items-end pb-2">
+                  <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={data.contact.showEmail}
+                      onChange={(e) =>
+                        setData({
+                          ...data,
+                          contact: {
+                            ...data.contact,
+                            showEmail: e.target.checked,
+                          },
+                        })
+                      }
+                      className="accent-[#7c3aed]"
+                    />
+                    <span>Show Email in Footer Bar</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-[#111118] border border-white/10 p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display font-bold text-lg">
+                  Previous Clients (Optional)
+                </h2>
+                <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={data.showClientsSection}
+                    onChange={(e) =>
+                      setData({ ...data, showClientsSection: e.target.checked })
+                    }
+                    className="accent-[#7c3aed]"
+                  />
+                  <span>Show Section</span>
+                </label>
+              </div>
+              <p className="text-xs text-slate-400">
+                Disabled by default because you selected no prior famous brands on the form. Add clients anytime when ready.
+              </p>
+
+              <div className="space-y-3">
+                {data.clients.map((client, idx) => (
+                  <div key={client.id} className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={client.name}
+                      placeholder="Creator / Brand Name"
+                      onChange={(e) => {
+                        const clients = [...data.clients];
+                        clients[idx] = { ...client, name: e.target.value };
+                        setData({ ...data, clients });
+                      }}
+                      className="flex-1 px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs"
+                    />
+                    <input
+                      type="text"
+                      value={client.link}
+                      placeholder="Profile URL (optional)"
+                      onChange={(e) => {
+                        const clients = [...data.clients];
+                        clients[idx] = { ...client, link: e.target.value };
+                        setData({ ...data, clients });
+                      }}
+                      className="flex-1 px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setData({
+                          ...data,
+                          clients: data.clients.filter((c) => c.id !== client.id),
+                        })
+                      }
+                      className="p-2 text-slate-400 hover:text-rose-400"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setData({
+                    ...data,
+                    clients: [
+                      ...data.clients,
+                      { id: `cl-${Date.now()}`, name: '', link: '' },
+                    ],
+                  })
+                }
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/15 hover:border-[#7c3aed] text-xs font-bold"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Client</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 5: INQUIRIES */}
+        {tab === 'inquiries' && (
+          <div className="rounded-2xl bg-[#111118] border border-white/10 p-6">
+            <h2 className="font-display font-bold text-lg mb-4">
+              Client Inquiries ({inquiries.length})
+            </h2>
+            {inquiries.length === 0 ? (
+              <p className="text-sm text-slate-400">
+                No inquiries submitted from the contact form yet.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {inquiries.map((inq) => (
+                  <div
+                    key={inq.id}
+                    className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                      inq.read
+                        ? 'bg-black/30 border-white/10'
+                        : 'bg-[#7c3aed]/10 border-[#7c3aed]/40'
+                    }`}
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-sm">{inq.name}</span>
+                        <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-[#c4b5fd]">
+                          {inq.category}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-300">
+                        {inq.email} {inq.contactNumber && `• ${inq.contactNumber}`}
+                      </p>
+                      {inq.message && (
+                        <p className="text-xs text-slate-400">{inq.message}</p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleInquiryRead(inq.id, !inq.read)}
+                        className="px-3 py-1.5 rounded-lg border border-white/15 text-xs font-semibold"
+                      >
+                        {inq.read ? 'Mark Unread' : 'Mark Read'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteInquiry(inq.id)}
+                        className="p-2 rounded-lg text-slate-400 hover:text-rose-400"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 6: SECURITY */}
+        {tab === 'security' && (
+          <form
+            onSubmit={handleSecurityUpdate}
+            className="max-w-lg rounded-2xl bg-[#111118] border border-white/10 p-6 space-y-4"
+          >
+            <h2 className="font-display font-bold text-lg">
+              Update Admin Credentials
+            </h2>
+            <div>
+              <label className="block text-[11px] text-slate-400 mb-1">
+                Admin Email
+              </label>
+              <input
+                type="email"
+                required
+                value={newEmail}
+                onChange={(e) => setNewEmail(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-white/15 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] text-slate-400 mb-1">
+                Current Password
+              </label>
+              <input
+                type="password"
+                required
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-white/15 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] text-slate-400 mb-1">
+                New Password (min 6 characters)
+              </label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-white/15 text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={updatingAuth}
+              className="px-6 py-3 rounded-xl bg-[#7c3aed] hover:bg-[#6d28d9] text-white text-xs font-bold uppercase tracking-wider"
+            >
+              {updatingAuth ? 'Updating...' : 'Update Login'}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

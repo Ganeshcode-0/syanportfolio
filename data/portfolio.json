@@ -1,0 +1,444 @@
+{
+  "profile": {
+    "line1": "SYAN",
+    "line2": "EDITS",
+    "monogram": "RE",
+    "greeting": "Hi, I'm",
+    "roles": [
+      "VIDEO EDITOR",
+      "MOTION DESIGNER",
+      "REELS SPECIALIST"
+    ],
+    "bio": "Video editor crafting high-retention Head Talking reels, sharp Motion Graphics, cinematic Real Estate tours, and modern SaaS Animations that make brands stand out.",
+    "quote": "Retention is engineered in the first three seconds.",
+    "portraitUrl": "/images/portrait.png",
+    "showPhoto": true,
+    "aboutHeadline": "I CUT FOR RETENTION, ANIMATE WITH PRECISION, TURN FOOTAGE INTO IMPACT.",
+    "aboutItems": [
+      {
+        "id": "about-1",
+        "number": "01",
+        "title": "01. Editing Philosophy",
+        "content": "Every cut, sound hit, and visual cue has one job: keep the viewer locked in. I combine tight pacing, clean typography, and intentional audio design so short-form reels and brand videos never lose momentum."
+      },
+      {
+        "id": "about-2",
+        "number": "02",
+        "title": "02. Craft & Toolset",
+        "content": "Built across Adobe Premiere Pro, After Effects, and DaVinci Resolve. From keyframed motion graphics and SaaS UI zooms to color-graded real estate walkthroughs, every timeline is organized for fast revisions and crisp 4K delivery."
+      },
+      {
+        "id": "about-3",
+        "number": "03",
+        "title": "03. Specialized Niches",
+        "content": "Focused on four high-impact formats: Head Talking creator edits, dynamic Motion Graphics, luxury Real Estate showcases, and high-converting SaaS Animations — delivered ready for Instagram Reels, YouTube, and product launches."
+      }
+    ],
+    "marqueeItems": [
+      "HEAD TALKING",
+      "MOTION GRAPHICS",
+      "REAL ESTATE",
+      "SAAS ANIMATIONS",
+      "COLOR GRADING",
+      "SOUND DESIGN"
+    ],
+    "stats": [
+      {
+        "id": "st-1",
+        "value": "04",
+        "label": "Core Editing Niches",
+        "icon": "film"
+      },
+      {
+        "id": "st-2",
+        "value": "4K",
+        "label": "Color & Audio Master",
+        "icon": "sparkles"
+      },
+      {
+        "id": "st-3",
+        "value": "60fps",
+        "label": "Motion Precision",
+        "icon": "layers"
+      },
+      {
+        "id": "st-4",
+        "value": "48h",
+        "label": "Rapid Turnaround",
+        "icon": "clock"
+      }
+    ],
+    "footerCopyright": "RYAN EDITS"
+  },
+  "showreel": {
+    "enabled": true,
+    "title": "INTRO SHOWREEL",
+    "badge": "16:9 SHOWCASE REEL",
+    "videoUrl": "/videos/intro-showreel.mp4",
+    "posterUrl": "/posters/intro-showreel.jpg"
+  },
+  "categories": [
+    {
+      "id": "cat-head-talking",
+      "slug": "head-talking",
+      "name": "HEAD TALKING",
+      "shortTitle": "Head Talking",
+      "tagline": "High-retention talking head reels with snappy jump cuts, kinetic captions & immersive SFX.",
+      "iconKey": "head-talking",
+      "displayOrder": 1,
+      "published": true,
+      "packages": [
+        {
+          "id": "pkg-ht-basic",
+          "name": "Single Reel Edit",
+          "badge": "ESSENTIAL",
+          "priceLabel": "Per Reel",
+          "subLabel": "Clean retention cut & dynamic captions",
+          "popular": false,
+          "ctaLabel": "Book Single Edit",
+          "features": [
+            "Tight Jump Cuts & Hook Pacing",
+            "Animated Word-by-Word Captions",
+            "Clean Audio Mastering & SFX",
+            "9:16 Vertical Export (4K / 1080p)"
+          ]
+        },
+        {
+          "id": "pkg-ht-pro",
+          "name": "Creator Growth Pack",
+          "badge": "POPULAR",
+          "priceLabel": "Monthly / Batch",
+          "subLabel": "Consistent high-retention Instagram Reels",
+          "popular": true,
+          "ctaLabel": "Start Monthly Batch",
+          "features": [
+            "Everything in Essential",
+            "B-Roll Overlays & Motion Callouts",
+            "Custom Color Grade & LUT Matching",
+            "Priority Revisions & Fast Turnaround"
+          ]
+        },
+        {
+          "id": "pkg-ht-custom",
+          "name": "Full Content Retainer",
+          "badge": "STUDIO",
+          "priceLabel": "Custom Quote",
+          "subLabel": "End-to-end post-production for creators",
+          "popular": false,
+          "ctaLabel": "Request Custom Quote",
+          "features": [
+            "Dedicated Editing Workflow",
+            "Hook Variations & A/B Intros",
+            "Custom Brand Caption System",
+            "Direct WhatsApp Collaboration"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-motion-graphics",
+      "slug": "motion-graphics",
+      "name": "MOTION GRAPHICS",
+      "shortTitle": "Motion Graphics",
+      "tagline": "Kinetic typography, 3D layer compositing, custom transitions & high-energy visual storytelling.",
+      "iconKey": "motion-graphics",
+      "displayOrder": 2,
+      "published": true,
+      "packages": [
+        {
+          "id": "pkg-mg-basic",
+          "name": "Kinetic Sequence",
+          "badge": "ESSENTIAL",
+          "priceLabel": "Per Project",
+          "subLabel": "Sharp 2D motion & typography bursts",
+          "popular": false,
+          "ctaLabel": "Book Motion Cut",
+          "features": [
+            "Custom After Effects Keyframing",
+            "Kinetic Typography & Shape Reveals",
+            "Synced Whoosh & Foley Sound Design",
+            "16:9 or 9:16 Master Delivery"
+          ]
+        },
+        {
+          "id": "pkg-mg-pro",
+          "name": "3D Motion Showcase",
+          "badge": "POPULAR",
+          "priceLabel": "Signature Edit",
+          "subLabel": "Deep parallax, 3D cameras & compositing",
+          "popular": true,
+          "ctaLabel": "Book 3D Motion",
+          "features": [
+            "Everything in Essential",
+            "3D Camera Moves & Depth Compositing",
+            "Custom Iconography & HUD Overlays",
+            "Frame-Accurate Beat Syncing"
+          ]
+        },
+        {
+          "id": "pkg-mg-custom",
+          "name": "Campaign Motion Suite",
+          "badge": "STUDIO",
+          "priceLabel": "Custom Quote",
+          "subLabel": "Multi-aspect motion package for launches",
+          "popular": false,
+          "ctaLabel": "Request Custom Quote",
+          "features": [
+            "Hero Film + Social Cutdowns",
+            "Reusable Motion Graphics Templates",
+            "Full Project Source Files Option",
+            "Dedicated Revision Rounds"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-real-estate",
+      "slug": "real-estate",
+      "name": "REAL ESTATE",
+      "shortTitle": "Real Estate",
+      "tagline": "Luxury property walkthroughs, speed ramps, drone stabilization & architectural color grading.",
+      "iconKey": "real-estate",
+      "displayOrder": 3,
+      "published": true,
+      "packages": [
+        {
+          "id": "pkg-re-basic",
+          "name": "Property Reel Cut",
+          "badge": "ESSENTIAL",
+          "priceLabel": "Per Property",
+          "subLabel": "Crisp vertical tour for Instagram & Shorts",
+          "popular": false,
+          "ctaLabel": "Book Property Reel",
+          "features": [
+            "Beat-Synced Speed Ramps",
+            "Optical Flow & Warp Stabilization",
+            "Warm Architectural Color Grading",
+            "Clean Spec Callouts (Sq Ft / Beds)"
+          ]
+        },
+        {
+          "id": "pkg-re-pro",
+          "name": "Luxury Listing Film",
+          "badge": "POPULAR",
+          "priceLabel": "Signature Tour",
+          "subLabel": "Cinematic walkthrough + drone integration",
+          "popular": true,
+          "ctaLabel": "Book Luxury Film",
+          "features": [
+            "Everything in Essential",
+            "3D Tracked Map & Location Pins",
+            "Day-to-Twilight Mood Transitions",
+            "Ambient Soundscape & Licensed Music"
+          ]
+        },
+        {
+          "id": "pkg-re-custom",
+          "name": "Agency Listing Partner",
+          "badge": "STUDIO",
+          "priceLabel": "Custom Quote",
+          "subLabel": "Ongoing edits for brokerages & builders",
+          "popular": false,
+          "ctaLabel": "Request Custom Quote",
+          "features": [
+            "48h Turnaround Per Listing",
+            "Consistent Brokerage Brand Pack",
+            "9:16 Reels + 16:9 YouTube Exports",
+            "Priority Queue Access"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-saas-animations",
+      "slug": "saas-animations",
+      "name": "SAAS ANIMATIONS",
+      "shortTitle": "SaaS Animations",
+      "tagline": "Sleek UI product demos, smooth cursor choreography, feature explainers & launch promos.",
+      "iconKey": "saas-animations",
+      "displayOrder": 4,
+      "published": true,
+      "packages": [
+        {
+          "id": "pkg-sa-basic",
+          "name": "Feature Spotlight",
+          "badge": "ESSENTIAL",
+          "priceLabel": "30–45s Demo",
+          "subLabel": "Clean UI zoom & feature highlight clip",
+          "popular": false,
+          "ctaLabel": "Book Feature Clip",
+          "features": [
+            "Crisp Vector/UI Recreations",
+            "Smooth 3D Tilt & Camera Zooms",
+            "Custom Cursor & Click Micro-FX",
+            "Dark & Light Mode Polished Exports"
+          ]
+        },
+        {
+          "id": "pkg-sa-pro",
+          "name": "Product Launch Video",
+          "badge": "POPULAR",
+          "priceLabel": "60–90s Explainer",
+          "subLabel": "High-converting hero animation for landing pages",
+          "popular": true,
+          "ctaLabel": "Book Launch Promo",
+          "features": [
+            "Everything in Essential",
+            "Storyboarding & Pacing Structure",
+            "Custom UI Card Motion & Data Pops",
+            "Crisp Tech SFX & Background Score"
+          ]
+        },
+        {
+          "id": "pkg-sa-custom",
+          "name": "Full SaaS Motion Kit",
+          "badge": "STUDIO",
+          "priceLabel": "Custom Quote",
+          "subLabel": "Launch film + social teasers + docs loops",
+          "popular": false,
+          "ctaLabel": "Request Custom Quote",
+          "features": [
+            "Landing Hero + Product Hunt Cut",
+            "Feature Loop GIFs / MP4s for Docs",
+            "Multi-Ratio Social Teasers",
+            "Direct Slack / WhatsApp Iterations"
+          ]
+        }
+      ]
+    }
+  ],
+  "works": [
+    {
+      "id": "work-001",
+      "indexLabel": "001",
+      "categoryId": "cat-head-talking",
+      "title": "Founder Hook & Retention Reel",
+      "year": "2026",
+      "description": "Sample Head Talking placeholder reel — crisp jump cuts, kinetic captions, and punchy SFX. Replace this video link anytime inside Portfolio Management (/admin).",
+      "videoUrl": "/videos/head-talking.mp4",
+      "posterUrl": "/posters/head-talking.jpg",
+      "aspectRatio": "9:16",
+      "durationLabel": "0:45 REEL",
+      "isPlaceholder": true,
+      "published": true,
+      "displayOrder": 1
+    },
+    {
+      "id": "work-002",
+      "indexLabel": "002",
+      "categoryId": "cat-head-talking",
+      "title": "Creator Storytelling & Caption Cut",
+      "year": "2026",
+      "description": "Sample talking-head showcase demonstrating dynamic B-roll layering and rhythm pacing. Swap with your live Instagram Reel or YouTube Shorts link in /admin.",
+      "videoUrl": "/videos/head-talking.mp4",
+      "posterUrl": "/posters/head-talking.jpg",
+      "aspectRatio": "9:16",
+      "durationLabel": "0:52 REEL",
+      "isPlaceholder": true,
+      "published": true,
+      "displayOrder": 2
+    },
+    {
+      "id": "work-003",
+      "indexLabel": "003",
+      "categoryId": "cat-motion-graphics",
+      "title": "Kinetic Brand Title Sequence",
+      "year": "2026",
+      "description": "Sample Motion Graphics placeholder — layered keyframes, geometric reveals, and synchronized audio risers. Replace via /admin whenever your links are ready.",
+      "videoUrl": "/videos/motion-graphics.mp4",
+      "posterUrl": "/posters/motion-graphics.jpg",
+      "aspectRatio": "16:9",
+      "durationLabel": "0:38 MOTION",
+      "isPlaceholder": true,
+      "published": true,
+      "displayOrder": 3
+    },
+    {
+      "id": "work-004",
+      "indexLabel": "004",
+      "categoryId": "cat-motion-graphics",
+      "title": "3D Layer & Visual Explainer Cut",
+      "year": "2026",
+      "description": "Sample visual motion edit featuring 3D spatial typography and high-contrast transitions. Editable in one click from the Portfolio Management dashboard.",
+      "videoUrl": "/videos/motion-graphics.mp4",
+      "posterUrl": "/posters/motion-graphics.jpg",
+      "aspectRatio": "16:9",
+      "durationLabel": "1:05 SHOWREEL",
+      "isPlaceholder": true,
+      "published": true,
+      "displayOrder": 4
+    },
+    {
+      "id": "work-005",
+      "indexLabel": "005",
+      "categoryId": "cat-real-estate",
+      "title": "Modern Villa Architectural Tour",
+      "year": "2026",
+      "description": "Sample Real Estate vertical tour placeholder — smooth speed ramps, architectural color grading, and tracked spec callouts. Replace with your property video in /admin.",
+      "videoUrl": "/videos/real-estate.mp4",
+      "posterUrl": "/posters/real-estate.jpg",
+      "aspectRatio": "9:16",
+      "durationLabel": "0:48 TOUR",
+      "isPlaceholder": true,
+      "published": true,
+      "displayOrder": 5
+    },
+    {
+      "id": "work-006",
+      "indexLabel": "006",
+      "categoryId": "cat-real-estate",
+      "title": "Penthouse Aerial & Interior Cut",
+      "year": "2026",
+      "description": "Sample luxury real estate showcase built for Instagram Reels & property listings. Swap the video URL directly in /admin.",
+      "videoUrl": "/videos/real-estate.mp4",
+      "posterUrl": "/posters/real-estate.jpg",
+      "aspectRatio": "9:16",
+      "durationLabel": "0:55 REEL",
+      "isPlaceholder": true,
+      "published": true,
+      "displayOrder": 6
+    },
+    {
+      "id": "work-007",
+      "indexLabel": "007",
+      "categoryId": "cat-saas-animations",
+      "title": "SaaS Dashboard Launch Promo",
+      "year": "2026",
+      "description": "Sample SaaS Animation placeholder — crisp 3D UI cards, smooth cursor paths, and launch pacing. Paste your YouTube, Vimeo, or MP4 link in /admin anytime.",
+      "videoUrl": "/videos/saas-animations.mp4",
+      "posterUrl": "/posters/saas-animations.jpg",
+      "aspectRatio": "16:9",
+      "durationLabel": "0:60 LAUNCH",
+      "isPlaceholder": true,
+      "published": true,
+      "displayOrder": 7
+    },
+    {
+      "id": "work-008",
+      "indexLabel": "008",
+      "categoryId": "cat-saas-animations",
+      "title": "App Feature UI Walkthrough",
+      "year": "2026",
+      "description": "Sample SaaS product explainer designed for landing pages and social launch campaigns. Replace anytime from Portfolio Management.",
+      "videoUrl": "/videos/saas-animations.mp4",
+      "posterUrl": "/posters/saas-animations.jpg",
+      "aspectRatio": "16:9",
+      "durationLabel": "0:42 UI DEMO",
+      "isPlaceholder": true,
+      "published": true,
+      "displayOrder": 8
+    }
+  ],
+  "contact": {
+    "whatsappUrl": "https://wa.me/",
+    "whatsappLabel": "Chat on WhatsApp",
+    "instagramUrl": "https://www.instagram.com/",
+    "instagramHandle": "DM on Instagram",
+    "email": "",
+    "showEmail": false,
+    "contactFormEnabled": true
+  },
+  "showClientsSection": false,
+  "clients": [],
+  "updatedAt": "2026-11-28T14:17:22.741Z"
+}

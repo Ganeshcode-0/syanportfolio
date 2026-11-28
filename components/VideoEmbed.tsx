@@ -1,0 +1,85 @@
+'use client';
+
+import React from 'react';
+import { ExternalLink, Play } from 'lucide-react';
+import { AspectRatio } from '@/types/portfolio';
+import { parseVideoUrl } from '@/lib/video-url';
+
+interface VideoEmbedProps {
+  videoUrl: string;
+  posterUrl?: string;
+  title: string;
+  aspectRatio: AspectRatio;
+  autoPlay?: boolean;
+}
+
+export function VideoEmbed({
+  videoUrl,
+  posterUrl,
+  title,
+  aspectRatio,
+  autoPlay = false,
+}: VideoEmbedProps) {
+  const parsed = parseVideoUrl(videoUrl);
+  const isVertical = aspectRatio === '9:16' || parsed.isVerticalHint;
+
+  return (
+    <div
+      className={`relative w-full mx-auto overflow-hidden rounded-2xl bg-black border border-[var(--border)] flex items-center justify-center ${
+        isVertical ? 'max-w-[330px] aspect-[9/16]' : 'aspect-video'
+      }`}
+    >
+      {!parsed.embedUrl && (
+        <div className="flex flex-col items-center justify-center p-6 text-center text-slate-400">
+          <Play className="w-8 h-8 text-[#7c3aed] mb-2" />
+          <p className="text-xs">No video link set yet. Add one in /admin.</p>
+        </div>
+      )}
+
+      {parsed.embedUrl && parsed.type === 'mp4' && (
+        <video
+          key={parsed.embedUrl}
+          src={parsed.embedUrl}
+          poster={posterUrl || undefined}
+          controls
+          playsInline
+          loop
+          autoPlay={autoPlay}
+          muted={autoPlay}
+          preload="metadata"
+          className="w-full h-full object-cover"
+        />
+      )}
+
+      {parsed.embedUrl &&
+        (parsed.type === 'youtube' ||
+          parsed.type === 'vimeo' ||
+          parsed.type === 'instagram' ||
+          parsed.type === 'gdrive') && (
+          <iframe
+            key={parsed.embedUrl}
+            src={parsed.embedUrl}
+            title={title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowFullScreen
+            className="w-full h-full border-0"
+          />
+        )}
+
+      {parsed.embedUrl && parsed.type === 'external' && (
+        <div className="flex flex-col items-center justify-center gap-3 p-6 text-center">
+          <p className="text-sm font-semibold text-white">{title}</p>
+          <a
+            href={parsed.embedUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#7c3aed] text-white text-xs font-bold"
+          >
+            <span>Open External Video</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
