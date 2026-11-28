@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Volume2, VolumeX, Play, Film } from 'lucide-react';
+import { Volume2, VolumeX, Play, RotateCcw, Film } from 'lucide-react';
 import { IntroShowreelConfig } from '@/types/portfolio';
 import { parseVideoUrl } from '@/lib/video-url';
 
@@ -10,7 +10,8 @@ export function IntroShowreelSection({
 }: {
   showreel: IntroShowreelConfig;
 }) {
-  const [isMuted, setIsMuted] = useState(true);
+  // Voice on by default as requested
+  const [isMuted, setIsMuted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [userPaused, setUserPaused] = useState(false);
 
@@ -19,7 +20,43 @@ export function IntroShowreelSection({
 
   const parsed = parseVideoUrl(showreel?.videoUrl || '');
 
-  // IntersectionObserver: auto-play when in view, auto-pause when scrolled out of view
+  // Autoplay with voice on initial load, falling back to muted if browser policy blocks unmuted autoplay
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    // Attempt unmuted voice playback first
+    video.muted = false;
+    video
+      .play()
+      .then(() => {
+        setIsMuted(false);
+        setIsPlaying(true);
+      })
+      .catch(() => {
+        // Browser autoplay restriction: start muted, unmute on first user click/touch
+        video.muted = true;
+        setIsMuted(true);
+        video
+          .play()
+          .then(() => setIsPlaying(true))
+          .catch(() => {});
+
+        const handleFirstInteraction = () => {
+          if (video && !userPaused) {
+            video.muted = false;
+            setIsMuted(false);
+          }
+          window.removeEventListener('click', handleFirstInteraction);
+          window.removeEventListener('touchstart', handleFirstInteraction);
+        };
+
+        window.addEventListener('click', handleFirstInteraction, { once: true });
+        window.addEventListener('touchstart', handleFirstInteraction, { once: true });
+      });
+  }, [userPaused]);
+
+  // IntersectionObserver: auto-pause when scrolled out of view, auto-resume when scrolled in
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -28,7 +65,6 @@ export function IntroShowreelSection({
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            // Only resume if the user didn't explicitly pause it
             if (!userPaused) {
               video.play().then(() => setIsPlaying(true)).catch(() => {});
             }
@@ -38,7 +74,7 @@ export function IntroShowreelSection({
           }
         });
       },
-      { threshold: 0.35 }
+      { threshold: 0.3 }
     );
 
     observer.observe(video);
@@ -47,7 +83,8 @@ export function IntroShowreelSection({
 
   if (!showreel?.enabled) return null;
 
-  const togglePlay = () => {
+  // Clicking the middle toggles playback (pause / switch on)
+  const handleMiddleClick = () => {
     const video = videoRef.current;
     if (!video) return;
 
@@ -63,7 +100,20 @@ export function IntroShowreelSection({
     }
   };
 
-  const toggleMute = (e: React.MouseEvent) => {
+  // Replay from start if user wants to watch from the beginning
+  const handleRestart = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const video = videoRef.current;
+    if (!video) return;
+    video.currentTime = 0;
+    video.play().then(() => {
+      setIsPlaying(true);
+      setUserPaused(false);
+    }).catch(() => {});
+  };
+
+  // Speaker button in top right: toggle voice on / off
+  const toggleSpeaker = (e: React.MouseEvent) => {
     e.stopPropagation();
     const video = videoRef.current;
     const nextMuted = !isMuted;
@@ -81,7 +131,7 @@ export function IntroShowreelSection({
       {/* Sleek, Proportional 16:9 Showcase Frame */}
       <div
         ref={containerRef}
-        onClick={togglePlay}
+        onClick={handleMiddleClick}
         className="group cursor-pointer relative w-full aspect-video rounded-3xl overflow-hidden bg-black border border-[var(--border)] hover:border-[#10b981]/80 shadow-[0_16px_45px_rgba(0,0,0,0.35)] hover:shadow-[0_20px_50px_rgba(16,185,129,0.25)] transition-all duration-300 select-none"
       >
         {parsed.embedUrl && parsed.type === 'mp4' ? (
@@ -101,16 +151,19 @@ export function IntroShowreelSection({
             parsed.type === 'vimeo' ||
             parsed.type === 'instagram' ||
             parsed.type === 'gdrive') ? (
-          <iframe
-            src={
-              parsed.type === 'youtube'
-                ? `${parsed.embedUrl}&autoplay=1&mute=1&loop=1&controls=0&modestbranding=1&rel=0`
-                : parsed.embedUrl
-            }
-            title={showreel.title || 'Showcase Reel'}
-            className="w-full h-full border-0 pointer-events-none"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          />
+          /* Cropped YouTube iframe wrapper: clips out YouTube title, channel name, and top controls */
+          <div className="relative w-full h-full overflow-hidden pointer-events-none">
+            <iframe
+              src={
+                parsed.type === 'youtube'
+                  ? `${parsed.embedUrl}&autoplay=1&mute=${isMuted ? '1' : '0'}&loop=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1`
+                  : parsed.embedUrl
+              }
+              title={showreel.title || 'Showcase Reel'}
+              className="w-full h-[124%] -mt-[6.2%] border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            />
+          </div>
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center bg-[#071d13]">
             <Film className="w-9 h-9 text-[#10b981]" />
@@ -120,29 +173,56 @@ export function IntroShowreelSection({
           </div>
         )}
 
-        {/* Center Play/Pause Feedback (Only visible when paused) */}
-        {!isPlaying && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/35 backdrop-blur-[2px] transition-opacity duration-200">
-            <div className="w-16 h-16 rounded-full bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.7)] group-hover:scale-110 transition-transform">
-              <Play className="w-7 h-7 fill-current ml-1" />
-            </div>
-          </div>
-        )}
+        {/* TOP RIGHT SIDE: Speaker button to toggle voice on/off */}
+        <button
+          type="button"
+          onClick={toggleSpeaker}
+          aria-label={isMuted ? 'Turn Sound ON' : 'Turn Sound OFF'}
+          className="absolute top-3.5 right-3.5 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#10b981]/50 hover:border-[#10b981] hover:bg-black/95 text-white transition-all shadow-xl hover:scale-105"
+        >
+          {isMuted ? (
+            <>
+              <VolumeX className="w-4 h-4 text-slate-400" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                Voice OFF
+              </span>
+            </>
+          ) : (
+            <>
+              <Volume2 className="w-4 h-4 text-[#4ade80] animate-pulse" />
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#86efac]">
+                Voice ON
+              </span>
+            </>
+          )}
+        </button>
 
-        {/* Clean Speaker (Mute/Unmute) Button ONLY */}
-        {parsed.type === 'mp4' && (
-          <button
-            type="button"
-            onClick={toggleMute}
-            aria-label={isMuted ? 'Unmute' : 'Mute'}
-            className="absolute bottom-3.5 right-3.5 z-20 w-9 h-9 rounded-full bg-black/75 backdrop-blur-md border border-white/20 hover:border-[#10b981] hover:bg-[#10b981] text-white hover:text-black flex items-center justify-center transition-all shadow-lg hover:scale-105"
-          >
-            {isMuted ? (
-              <VolumeX className="w-4 h-4" />
-            ) : (
-              <Volume2 className="w-4 h-4" />
-            )}
-          </button>
+        {/* MIDDLE OF THE VIDEO: Switch On / Play / Replay Controls */}
+        {!isPlaying && (
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/45 backdrop-blur-[3px] transition-all">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleMiddleClick}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#10b981] hover:bg-[#059669] text-black font-extrabold text-xs tracking-wider uppercase shadow-[0_0_30px_rgba(16,185,129,0.7)] hover:scale-105 transition-all"
+              >
+                <Play className="w-4 h-4 fill-current" />
+                <span>SWITCH ON</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleRestart}
+                title="Watch from beginning"
+                className="w-10 h-10 rounded-full bg-black/70 border border-white/20 hover:border-[#10b981] text-white flex items-center justify-center hover:scale-105 transition-all"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </button>
+            </div>
+            <span className="text-[11px] font-medium text-slate-300 mt-2.5">
+              Click to resume playback
+            </span>
+          </div>
         )}
       </div>
     </section>
