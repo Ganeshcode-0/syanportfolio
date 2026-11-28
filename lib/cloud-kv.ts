@@ -6,11 +6,36 @@ const DATA_DIR = path.join(process.cwd(), 'data');
 type StorageMode = 'upstash' | 'supabase' | 'local';
 
 export function getUpstashCredentials(): { url: string; token: string } | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  if (url && token) {
-    return { url, token };
+  const directUrl =
+    process.env.UPSTASH_REDIS_REST_URL ||
+    process.env.KV_REST_API_URL ||
+    process.env.UPSTASH_REST_API_URL ||
+    process.env.REDIS_REST_URL ||
+    process.env.UPSTASH_URL;
+
+  const directToken =
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    process.env.KV_REST_API_TOKEN ||
+    process.env.UPSTASH_REST_API_TOKEN ||
+    process.env.REDIS_REST_TOKEN ||
+    process.env.UPSTASH_TOKEN;
+
+  if (directUrl && directToken) {
+    return { url: directUrl.trim(), token: directToken.trim() };
   }
+
+  // Auto-detect any prefixed Upstash / KV keys injected by Vercel integrations
+  for (const [k, v] of Object.entries(process.env)) {
+    if (!v) continue;
+    if (k.endsWith('_REST_URL') || k.endsWith('_REST_API_URL')) {
+      const tokenKey = k.replace(/_URL$/, '_TOKEN');
+      const tokenVal = process.env[tokenKey];
+      if (tokenVal) {
+        return { url: v.trim(), token: tokenVal.trim() };
+      }
+    }
+  }
+
   return null;
 }
 

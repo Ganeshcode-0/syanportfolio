@@ -268,8 +268,20 @@ export function AdminDashboardClient({
               <AlertTriangle className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" />
               <div className="text-xs sm:text-sm text-indigo-100">
                 <strong className="font-bold">Vercel Read-Only Notice:</strong>{' '}
-                Vercel serverless file system is read-only, so changes cannot be written to disk. To save changes live from this dashboard, connect free <strong>Upstash Redis</strong> (or Supabase) in Vercel Storage / Environment Variables.
+                Vercel serverless file system is read-only, so changes cannot be written to disk. To save changes live from this dashboard, connect free <strong>Upstash Redis</strong> (or Supabase) in Vercel Storage / Environment Variables, then click <strong>Redeploy</strong>.
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Cloud Storage Active Badge */}
+        {storageMode !== 'local' && (
+          <div className="mb-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 flex items-center justify-between gap-3 text-xs sm:text-sm text-emerald-200">
+            <div className="flex items-center gap-2.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#10b981] animate-pulse" />
+              <span>
+                <strong>Cloud Storage Active:</strong> {storageMode === 'upstash' ? 'Upstash Redis' : 'Supabase'} is live. All video edits and link updates save globally in real-time!
+              </span>
             </div>
           </div>
         )}
