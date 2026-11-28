@@ -1,18 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
-import {
-  Film,
-  Maximize2,
-  RotateCw,
-  Volume2,
-  VolumeX,
-  X,
-  ExternalLink,
-} from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Volume2, VolumeX, Play, Film } from 'lucide-react';
 import { IntroShowreelConfig } from '@/types/portfolio';
 import { parseVideoUrl } from '@/lib/video-url';
-import { VideoEmbed } from './VideoEmbed';
 
 export function IntroShowreelSection({
   showreel,
@@ -20,44 +11,89 @@ export function IntroShowreelSection({
   showreel: IntroShowreelConfig;
 }) {
   const [isMuted, setIsMuted] = useState(true);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [userPaused, setUserPaused] = useState(false);
+
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  const parsed = parseVideoUrl(showreel?.videoUrl || '');
+
+  // IntersectionObserver: auto-play when in view, auto-pause when scrolled out of view
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            // Only resume if the user didn't explicitly pause it
+            if (!userPaused) {
+              video.play().then(() => setIsPlaying(true)).catch(() => {});
+            }
+          } else {
+            video.pause();
+            setIsPlaying(false);
+          }
+        });
+      },
+      { threshold: 0.35 }
+    );
+
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [userPaused]);
 
   if (!showreel?.enabled) return null;
 
-  const parsed = parseVideoUrl(showreel.videoUrl);
+  const togglePlay = () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (video.paused) {
+      video.play().then(() => {
+        setIsPlaying(true);
+        setUserPaused(false);
+      }).catch(() => {});
+    } else {
+      video.pause();
+      setIsPlaying(false);
+      setUserPaused(true);
+    }
+  };
+
+  const toggleMute = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const video = videoRef.current;
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    if (video) {
+      video.muted = nextMuted;
+    }
+  };
 
   return (
     <section
       id="showreel"
-      className="relative w-full max-w-[1380px] mx-auto px-4 sm:px-8 pt-6 pb-12 scroll-mt-24"
+      className="relative w-full max-w-[860px] mx-auto px-4 sm:px-6 pt-2 pb-10 scroll-mt-24"
     >
-      <div className="flex items-center justify-between gap-4 mb-4">
-        <div className="glass-nav-pill px-5 py-2 inline-flex items-center gap-2.5 text-xs font-bold tracking-widest uppercase text-[var(--dark)]">
-          <RotateCw
-            className="w-3.5 h-3.5 text-[#10b981] animate-spin"
-            style={{ animationDuration: '5s' }}
-          />
-          <span>{showreel.title || 'INTRO SHOWREEL'}</span>
-          <span className="px-2 py-0.5 rounded-full bg-[#10b981]/20 text-[#4ade80] text-[10px]">
-            16:9
-          </span>
-        </div>
-      </div>
-
-      {/* 16:9 Widescreen Showcase Frame */}
+      {/* Sleek, Proportional 16:9 Showcase Frame */}
       <div
-        onClick={() => setModalOpen(true)}
-        className="group cursor-pointer relative w-full aspect-video rounded-[28px] overflow-hidden bg-black border border-[var(--border)] hover:border-[#10b981]/80 shadow-[0_18px_50px_rgba(0,0,0,0.35)] hover:shadow-[0_20px_55px_rgba(16,185,129,0.3)] transition-all duration-300"
+        ref={containerRef}
+        onClick={togglePlay}
+        className="group cursor-pointer relative w-full aspect-video rounded-3xl overflow-hidden bg-black border border-[var(--border)] hover:border-[#10b981]/80 shadow-[0_16px_45px_rgba(0,0,0,0.35)] hover:shadow-[0_20px_50px_rgba(16,185,129,0.25)] transition-all duration-300 select-none"
       >
         {parsed.embedUrl && parsed.type === 'mp4' ? (
           <video
+            ref={videoRef}
             src={parsed.embedUrl}
             poster={showreel.posterUrl || undefined}
             autoPlay
             loop
             muted={isMuted}
             playsInline
-            preload="auto"
+            preload="metadata"
             className="w-full h-full object-cover"
           />
         ) : parsed.embedUrl &&
@@ -68,108 +104,47 @@ export function IntroShowreelSection({
           <iframe
             src={
               parsed.type === 'youtube'
-                ? `${parsed.embedUrl}&autoplay=1&mute=1&loop=1`
+                ? `${parsed.embedUrl}&autoplay=1&mute=1&loop=1&controls=0&modestbranding=1&rel=0`
                 : parsed.embedUrl
             }
-            title={showreel.title || 'Intro Showreel'}
+            title={showreel.title || 'Showcase Reel'}
             className="w-full h-full border-0 pointer-events-none"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           />
-        ) : parsed.embedUrl ? (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center">
-            <ExternalLink className="w-8 h-8 text-[#4ade80]" />
-            <span className="font-display font-bold text-lg text-white">
-              {showreel.title}
-            </span>
-          </div>
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center">
-            <Film className="w-10 h-10 text-[#10b981]" />
-            <span className="text-xs text-slate-400">
-              Add your 16:9 Intro Showreel link in /admin
+          <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center bg-[#071d13]">
+            <Film className="w-9 h-9 text-[#10b981]" />
+            <span className="text-xs text-slate-300">
+              Add your 16:9 Showcase Reel link in /admin
             </span>
           </div>
         )}
 
-        {/* Top Left Pill */}
-        <div className="absolute top-4 left-4 z-20 flex items-center gap-2">
-          <span className="px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-[#86efac] text-[10px] sm:text-xs font-bold tracking-wider uppercase">
-            {showreel.badge || '16:9 SHOWCASE REEL'}
-          </span>
-        </div>
+        {/* Center Play/Pause Feedback (Only visible when paused) */}
+        {!isPlaying && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/35 backdrop-blur-[2px] transition-opacity duration-200">
+            <div className="w-16 h-16 rounded-full bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.7)] group-hover:scale-110 transition-transform">
+              <Play className="w-7 h-7 fill-current ml-1" />
+            </div>
+          </div>
+        )}
 
-        {/* Top Right Mute & Fullscreen Controls */}
-        <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-          {parsed.type === 'mp4' && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsMuted((prev) => !prev);
-              }}
-              aria-label={isMuted ? 'Unmute showreel' : 'Mute showreel'}
-              className="w-9 h-9 rounded-full bg-black/70 backdrop-blur-md border border-white/20 hover:bg-[#10b981] text-white flex items-center justify-center transition-colors"
-            >
-              {isMuted ? (
-                <VolumeX className="w-4 h-4" />
-              ) : (
-                <Volume2 className="w-4 h-4" />
-              )}
-            </button>
-          )}
-
+        {/* Clean Speaker (Mute/Unmute) Button ONLY */}
+        {parsed.type === 'mp4' && (
           <button
             type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setModalOpen(true);
-            }}
-            aria-label="Expand 16:9 showreel"
-            className="w-9 h-9 rounded-full bg-black/70 backdrop-blur-md border border-white/20 hover:bg-[#10b981] text-white flex items-center justify-center transition-colors"
+            onClick={toggleMute}
+            aria-label={isMuted ? 'Unmute' : 'Mute'}
+            className="absolute bottom-3.5 right-3.5 z-20 w-9 h-9 rounded-full bg-black/75 backdrop-blur-md border border-white/20 hover:border-[#10b981] hover:bg-[#10b981] text-white hover:text-black flex items-center justify-center transition-all shadow-lg hover:scale-105"
           >
-            <Maximize2 className="w-4 h-4" />
+            {isMuted ? (
+              <VolumeX className="w-4 h-4" />
+            ) : (
+              <Volume2 className="w-4 h-4" />
+            )}
           </button>
-        </div>
+        )}
       </div>
-
-      {/* Fullscreen 16:9 Showreel Modal */}
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
-          onClick={() => setModalOpen(false)}
-        >
-          <div
-            className="w-full max-w-5xl rounded-3xl bg-[#111116] border border-white/15 p-5 sm:p-7 relative shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setModalOpen(false)}
-              aria-label="Close showreel modal"
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-[#10b981] text-white flex items-center justify-center transition-colors z-10"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="mb-4 pr-10">
-              <span className="text-[11px] font-bold tracking-widest uppercase text-[#4ade80]">
-                {showreel.badge || '16:9 SHOWCASE REEL'}
-              </span>
-              <h2 className="font-display font-black text-2xl text-white uppercase mt-0.5">
-                {showreel.title || 'INTRO SHOWREEL'}
-              </h2>
-            </div>
-
-            <VideoEmbed
-              videoUrl={showreel.videoUrl}
-              posterUrl={showreel.posterUrl}
-              title={showreel.title || 'Intro Showreel'}
-              aspectRatio="16:9"
-              autoPlay
-            />
-          </div>
-        </div>
-      )}
     </section>
   );
 }

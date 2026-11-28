@@ -98,15 +98,6 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
           </nav>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <Link
-              href="/admin/login"
-              title="Portfolio Management Login"
-              aria-label="Portfolio Management Login"
-              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full border border-[var(--border)] text-[var(--muted)] hover:text-[#10b981] hover:border-[#10b981]/50 transition-colors"
-            >
-              <Lock className="w-4 h-4" />
-            </Link>
-
             <button
               type="button"
               onClick={toggleTheme}
@@ -156,15 +147,6 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
                   {item.label}
                 </Link>
               ))}
-
-              <Link
-                href="/admin/login"
-                onClick={() => setMobileOpen(false)}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-[#4ade80] pt-3 border-t border-white/10"
-              >
-                <Lock className="w-4 h-4 text-[#10b981]" />
-                <span>Portfolio Management Login</span>
-              </Link>
             </div>
           </div>
         </div>

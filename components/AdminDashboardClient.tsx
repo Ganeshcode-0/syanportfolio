@@ -274,18 +274,6 @@ export function AdminDashboardClient({
           </div>
         )}
 
-        {/* Cloud Storage Active Badge */}
-        {storageMode !== 'local' && (
-          <div className="mb-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 flex items-center justify-between gap-3 text-xs sm:text-sm text-emerald-200">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#10b981] animate-pulse" />
-              <span>
-                <strong>Cloud Storage Active:</strong> {storageMode === 'upstash' ? 'Upstash Redis' : 'Supabase'} is live. All video edits and link updates save globally in real-time!
-              </span>
-            </div>
-          </div>
-        )}
-
         {/* Helpful Setup Reminder Banner */}
         {(placeholderCount > 0 || needsContactSetup) && (
           <div className="mb-6 rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
