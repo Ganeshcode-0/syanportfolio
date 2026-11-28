@@ -48,8 +48,8 @@ export function LiveVideoTile({
             loop
             muted
             playsInline
-            preload="auto"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            preload="metadata"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
         ) : parsed.embedUrl && parsed.type === 'youtube' ? (
           <iframe
@@ -58,10 +58,24 @@ export function LiveVideoTile({
             className="w-full h-full border-0 pointer-events-none scale-125"
             allow="accelerometer; autoplay; encrypted-media"
           />
+        ) : parsed.type === 'instagram' ? (
+          <div className="w-full h-full relative bg-gradient-to-br from-[#120a1a] to-[#0a1f14] flex flex-col items-center justify-center p-2 text-center">
+            {work.posterUrl ? (
+              <img src={work.posterUrl} alt={work.title} loading="lazy" className="w-full h-full object-cover" />
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-1">
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 flex items-center justify-center shadow-md">
+                  <Play className="w-4 h-4 text-white fill-current ml-0.5" />
+                </div>
+                <span className="text-[9px] font-extrabold text-white uppercase tracking-wider">IG REEL</span>
+              </div>
+            )}
+          </div>
         ) : work.posterUrl ? (
           <img
             src={work.posterUrl}
             alt={work.title}
+            loading="lazy"
             className="w-full h-full object-cover"
           />
         ) : (
@@ -106,13 +120,31 @@ export function LiveVideoTile({
             loop
             muted={isMuted}
             playsInline
-            preload="auto"
+            preload="metadata"
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
+        ) : parsed.type === 'instagram' ? (
+          <div className="w-full h-full relative bg-gradient-to-br from-[#120a1a] to-[#072418] flex flex-col items-center justify-center p-4 text-center">
+            {work.posterUrl ? (
+              <img
+                src={work.posterUrl}
+                alt={work.title}
+                loading="lazy"
+                className="w-full h-full object-cover"
+              />
+            ) : null}
+            <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center gap-2 group-hover:bg-black/20 transition-colors">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                <Play className="w-6 h-6 text-white fill-current ml-0.5" />
+              </div>
+              <span className="text-xs font-black tracking-wider uppercase text-white bg-black/60 px-3 py-1 rounded-full border border-white/20">
+                Play Reel
+              </span>
+            </div>
+          </div>
         ) : parsed.embedUrl &&
           (parsed.type === 'youtube' ||
             parsed.type === 'vimeo' ||
-            parsed.type === 'instagram' ||
             parsed.type === 'gdrive') ? (
           <iframe
             src={

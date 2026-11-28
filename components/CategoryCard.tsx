@@ -54,16 +54,37 @@ export function CategoryCard({
         </div>
       </div>
 
-      {/* Live Auto-Playing Mini Video Preview Strip */}
+      {/* Clean Optimized Video Preview Strip (Instant 60fps Scrolling) */}
       <div className="pt-3.5 border-t border-[var(--border)]">
         {publishedWorks.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {publishedWorks.slice(0, 3).map((work) => (
               <div
                 key={work.id}
-                className="aspect-video relative rounded-xl overflow-hidden border border-[var(--border)] group-hover:border-[#10b981]/50 bg-black"
+                className="aspect-video relative rounded-xl overflow-hidden border border-[var(--border)] group-hover:border-[#10b981]/60 bg-black shadow-sm"
               >
-                <LiveVideoTile work={work} compact />
+                {work.posterUrl ? (
+                  <img
+                    src={work.posterUrl}
+                    alt={work.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-[#072418]">
+                    <Film className="w-4 h-4 text-[#4ade80]" />
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none" />
+                <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-black/75 border border-[#10b981]/60 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80]" />
+                  <span className="text-[8px] font-bold tracking-wider uppercase text-white">
+                    {work.aspectRatio}
+                  </span>
+                </div>
+                <div className="absolute bottom-1.5 left-2 right-2 text-[9px] font-bold text-white truncate drop-shadow-sm">
+                  {work.title}
+                </div>
               </div>
             ))}
           </div>

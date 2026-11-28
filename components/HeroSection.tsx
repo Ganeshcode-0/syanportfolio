@@ -67,11 +67,12 @@ export function HeroSection({
 
       {/* DESKTOP HERO (>= 1280px) */}
       <div className="hidden xl:grid max-w-[1380px] mx-auto grid-cols-[380px_1fr_405px] items-center gap-5 relative min-h-[580px]">
-        {/* Animated Green SVG Bezier Connector Overlay */}
+        {/* Animated Green SVG Bezier Connector Overlay (GPU Isolated for Silky Scroll) */}
         <svg
           aria-hidden="true"
           viewBox="0 0 1380 580"
           className="pointer-events-none absolute inset-0 w-full h-full z-10"
+          style={{ transform: 'translateZ(0)', willChange: 'transform' }}
           fill="none"
           preserveAspectRatio="none"
         >

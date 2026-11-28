@@ -51,10 +51,32 @@ export function VideoEmbed({
         />
       )}
 
+      {parsed.embedUrl && parsed.type === 'instagram' && (
+        <div className="w-full h-full min-h-[480px] sm:min-h-[580px] flex flex-col items-center justify-center relative bg-black">
+          <iframe
+            key={parsed.embedUrl}
+            src={parsed.embedUrl}
+            title={title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowFullScreen
+            scrolling="no"
+            className="w-full h-full min-h-[480px] sm:min-h-[580px] border-0 rounded-2xl"
+          />
+          <a
+            href={videoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="absolute top-3 right-3 z-30 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-purple-600 via-rose-500 to-amber-500 text-white text-[11px] font-bold shadow-xl hover:scale-105 transition-transform"
+          >
+            <span>Watch on Instagram</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      )}
+
       {parsed.embedUrl &&
         (parsed.type === 'youtube' ||
           parsed.type === 'vimeo' ||
-          parsed.type === 'instagram' ||
           parsed.type === 'gdrive') && (
           <iframe
             key={parsed.embedUrl}

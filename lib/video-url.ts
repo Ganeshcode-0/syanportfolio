@@ -76,16 +76,30 @@ export function parseVideoUrl(rawUrl: string): ParsedVideoSource {
       }
     }
 
-    // Instagram Reels / Posts
-    if (host === 'instagram.com') {
-      const parts = parsed.pathname.split('/').filter(Boolean);
-      if (parts.length >= 2 && (parts[0] === 'reel' || parts[0] === 'reels' || parts[0] === 'p')) {
-        const kind = parts[0] === 'reels' ? 'reel' : parts[0];
-        const code = parts[1];
+    // Instagram Reels / Posts / Shares
+    if (host === 'instagram.com' || host === 'instagr.am') {
+      const pathClean = parsed.pathname;
+      const match = pathClean.match(/\/(reel|reels|p|tv|share\/reel)\/([A-Za-z0-9_-]+)/);
+      if (match && match[2]) {
+        const code = match[2];
+        const kind = match[1].includes('p') ? 'p' : 'reel';
         return {
           type: 'instagram',
-          embedUrl: `https://www.instagram.com/${kind}/${code}/embed/`,
+          embedUrl: `https://www.instagram.com/${kind}/${code}/embed/captioned/`,
           isVerticalHint: true,
+        };
+      }
+    }
+
+    // Streamable
+    if (host === 'streamable.com') {
+      const parts = parsed.pathname.split('/').filter(Boolean);
+      const code = parts[0] === 'e' ? parts[1] : parts[0];
+      if (code) {
+        return {
+          type: 'mp4',
+          embedUrl: `https://streamable.com/e/${code}?autoplay=1&muted=1&loop=1`,
+          isVerticalHint: false,
         };
       }
     }
