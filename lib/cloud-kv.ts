@@ -5,11 +5,17 @@ const DATA_DIR = path.join(process.cwd(), 'data');
 
 type StorageMode = 'upstash' | 'supabase' | 'local';
 
+export function getUpstashCredentials(): { url: string; token: string } | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  if (url && token) {
+    return { url, token };
+  }
+  return null;
+}
+
 export function getStorageMode(): StorageMode {
-  if (
-    process.env.UPSTASH_REDIS_REST_URL &&
-    process.env.UPSTASH_REDIS_REST_TOKEN
-  ) {
+  if (getUpstashCredentials()) {
     return 'upstash';
   }
   if (
@@ -22,8 +28,9 @@ export function getStorageMode(): StorageMode {
 }
 
 function upstashHeaders(): HeadersInit {
+  const creds = getUpstashCredentials();
   return {
-    Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
+    Authorization: `Bearer ${creds?.token || ''}`,
     'Content-Type': 'application/json',
   };
 }
@@ -45,7 +52,8 @@ export async function kvGet<T>(key: string, localFilename: string): Promise<T | 
   const mode = getStorageMode();
 
   if (mode === 'upstash') {
-    const base = process.env.UPSTASH_REDIS_REST_URL!.replace(/\/$/, '');
+    const creds = getUpstashCredentials()!;
+    const base = creds.url.replace(/\/$/, '');
     const res = await fetch(`${base}/get/${encodeURIComponent(key)}`, {
       headers: upstashHeaders(),
       cache: 'no-store',
@@ -93,7 +101,8 @@ export async function kvSet<T>(
   const mode = getStorageMode();
 
   if (mode === 'upstash') {
-    const base = process.env.UPSTASH_REDIS_REST_URL!.replace(/\/$/, '');
+    const creds = getUpstashCredentials()!;
+    const base = creds.url.replace(/\/$/, '');
     const res = await fetch(`${base}/set/${encodeURIComponent(key)}`, {
       method: 'POST',
       headers: upstashHeaders(),
@@ -126,10 +135,20 @@ export async function kvSet<T>(
     return;
   }
 
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(
-    path.join(DATA_DIR, localFilename),
-    JSON.stringify(value, null, 2),
-    'utf8'
-  );
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    await fs.writeFile(
+      path.join(DATA_DIR, localFilename),
+      JSON.stringify(value, null, 2),
+      'utf8'
+    );
+  } catch (err: unknown) {
+    const error = err as NodeJS.ErrnoException;
+    if (error?.code === 'EROFS') {
+      throw new Error(
+        'Vercel serverless functions are read-only. To save changes live in production, connect free Upstash Redis (or Supabase) in Vercel Storage / Environment Variables.'
+      );
+    }
+    throw err;
+  }
 }

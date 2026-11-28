@@ -33,12 +33,16 @@ interface AdminDashboardClientProps {
   initialData: PortfolioData;
   initialInquiries: InquirySubmission[];
   adminEmail: string;
+  storageMode?: 'upstash' | 'supabase' | 'local';
+  isVercel?: boolean;
 }
 
 export function AdminDashboardClient({
   initialData,
   initialInquiries,
   adminEmail,
+  storageMode = 'local',
+  isVercel = false,
 }: AdminDashboardClientProps) {
   const router = useRouter();
   const [data, setData] = useState<PortfolioData>(initialData);
@@ -254,6 +258,19 @@ export function AdminDashboardClient({
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{toast.text}</span>
+          </div>
+        )}
+
+        {/* Storage Persistence Notice if on Vercel with local mode */}
+        {storageMode === 'local' && isVercel && (
+          <div className="mb-6 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" />
+              <div className="text-xs sm:text-sm text-indigo-100">
+                <strong className="font-bold">Vercel Read-Only Notice:</strong>{' '}
+                Vercel serverless file system is read-only, so changes cannot be written to disk. To save changes live from this dashboard, connect free <strong>Upstash Redis</strong> (or Supabase) in Vercel Storage / Environment Variables.
+              </div>
+            </div>
           </div>
         )}
 
