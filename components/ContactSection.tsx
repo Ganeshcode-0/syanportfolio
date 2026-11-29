@@ -44,6 +44,16 @@ export function ContactSection({
     }
   }, [preselectedCategory]);
 
+  useEffect(() => {
+    if (modalOpen) {
+      const orig = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = orig;
+      };
+    }
+  }, [modalOpen]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);

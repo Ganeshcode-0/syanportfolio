@@ -43,6 +43,15 @@ export function CategoryVideosModal({
     return () => window.removeEventListener('keydown', onKey);
   }, [activeCategoryId, expandedWork, onClose]);
 
+  useEffect(() => {
+    if (!activeCategoryId) return;
+    const orig = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = orig;
+    };
+  }, [activeCategoryId]);
+
   if (!activeCategoryId) return null;
 
   const publishedCategories = categories
@@ -65,14 +74,14 @@ export function CategoryVideosModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-50 bg-black/90 overscroll-contain flex items-center justify-center p-3 sm:p-6"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={`${currentCategory.shortTitle} videos`}
-        className="w-full max-w-6xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#0c0c12] border border-white/15 p-5 sm:p-8 shadow-[0_24px_80px_rgba(16,185,129,0.35)] text-white relative"
+        className="w-full max-w-6xl max-h-[92vh] overflow-y-auto overscroll-contain rounded-3xl bg-[#0c0c12] border border-white/15 p-5 sm:p-8 shadow-2xl text-white relative"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}

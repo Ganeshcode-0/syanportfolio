@@ -45,6 +45,16 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
     setIsDark(nextDark);
   }
 
+  useEffect(() => {
+    if (mobileOpen) {
+      const orig = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = orig;
+      };
+    }
+  }, [mobileOpen]);
+
   return (
     <>
       <header className="fixed top-3 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
@@ -126,11 +136,11 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
 
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 xl:hidden bg-black/70 backdrop-blur-md flex"
+          className="fixed inset-0 z-50 xl:hidden bg-black/85 flex overscroll-contain"
           onClick={() => setMobileOpen(false)}
         >
           <div
-            className="w-[82%] max-w-[340px] h-full bg-[#0a0a0f]/95 border-r border-white/15 p-7 pt-24 flex flex-col justify-between"
+            className="w-[82%] max-w-[340px] h-full bg-[#0a0a0f] border-r border-white/15 p-7 pt-24 flex flex-col justify-between shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col gap-5">
