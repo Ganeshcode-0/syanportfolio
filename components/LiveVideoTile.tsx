@@ -108,6 +108,9 @@ export function LiveVideoTile({
             parsed.type === 'vimeo' ||
             parsed.type === 'gdrive') ? (
           <div className="relative w-full h-full overflow-hidden pointer-events-none bg-black">
+            {/* Top Guard Strip (Zero YouTube Header Bleed) */}
+            <div className="pointer-events-none absolute top-0 inset-x-0 h-3 bg-black z-10" />
+
             <iframe
               src={
                 parsed.type === 'youtube'
@@ -122,10 +125,10 @@ export function LiveVideoTile({
               title={work.title}
               className={`border-0 pointer-events-none ${
                 parsed.type === 'youtube'
-                  ? `absolute -left-[6%] w-[112%] ${
+                  ? `absolute ${
                       isVertical
-                        ? '-top-[72px] h-[calc(100%+140px)]'
-                        : '-top-[58px] sm:-top-[68px] h-[calc(100%+116px)] sm:h-[calc(100%+136px)]'
+                        ? '-top-[125px] -left-[12%] w-[124%] h-[calc(100%+250px)]'
+                        : '-top-[92px] sm:-top-[98px] -left-[8%] w-[116%] h-[calc(100%+184px)] sm:h-[calc(100%+196px)]'
                     }`
                   : 'w-full h-full'
               }`}

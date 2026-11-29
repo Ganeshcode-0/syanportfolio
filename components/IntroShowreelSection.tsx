@@ -187,6 +187,9 @@ export function IntroShowreelSection({
         ) : parsed.embedUrl && parsed.type === 'youtube' ? (
           /* Cropped YouTube iframe wrapper: clips out YouTube title, channel name, and top controls */
           <div className="relative w-full h-full overflow-hidden pointer-events-none bg-black">
+            {/* Top Guard Strip (Zero YouTube Header Bleed) */}
+            <div className="pointer-events-none absolute top-0 inset-x-0 h-3 bg-black z-10" />
+
             <iframe
               ref={iframeRef}
               src={buildYouTubeEmbedUrl(parsed.embedUrl, {
@@ -196,7 +199,7 @@ export function IntroShowreelSection({
                 controls: false,
               })}
               title={showreel.title || 'Showcase Reel'}
-              className="absolute -top-[58px] sm:-top-[68px] -left-[6%] w-[112%] h-[calc(100%+116px)] sm:h-[calc(100%+136px)] border-0"
+              className="absolute -top-[92px] sm:-top-[98px] -left-[8%] w-[116%] h-[calc(100%+184px)] sm:h-[calc(100%+196px)] border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             />
           </div>

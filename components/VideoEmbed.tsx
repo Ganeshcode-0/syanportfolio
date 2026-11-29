@@ -167,6 +167,9 @@ export function VideoEmbed({
           onClick={handleTogglePlay}
           className="relative w-full h-full overflow-hidden cursor-pointer bg-black"
         >
+          {/* Top Guard Strip (Zero YouTube Header Bleed) */}
+          <div className="pointer-events-none absolute top-0 inset-x-0 h-3 bg-black z-10" />
+
           <iframe
             ref={iframeRef}
             src={buildYouTubeEmbedUrl(parsed.embedUrl, {
@@ -178,10 +181,10 @@ export function VideoEmbed({
             title={title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             allowFullScreen
-            className={`absolute -left-[6%] w-[112%] border-0 pointer-events-none ${
+            className={`absolute border-0 pointer-events-none ${
               isVertical
-                ? '-top-[72px] h-[calc(100%+140px)]'
-                : '-top-[58px] sm:-top-[68px] h-[calc(100%+116px)] sm:h-[calc(100%+136px)]'
+                ? '-top-[125px] -left-[12%] w-[124%] h-[calc(100%+250px)]'
+                : '-top-[92px] sm:-top-[98px] -left-[8%] w-[116%] h-[calc(100%+184px)] sm:h-[calc(100%+196px)]'
             }`}
           />
         </div>
