@@ -1,0 +1,31 @@
+
+/* Performance modes for mobile devices and reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .marquee-track,
+  .animate-wave,
+  .animate-pulse,
+  .svg-connector-path {
+    animation: none !important;
+  }
+
+  .glass-nav-pill {
+    transform: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+
+  button,
+  a {
+    transition-duration: 150ms !important;
+  }
+}
