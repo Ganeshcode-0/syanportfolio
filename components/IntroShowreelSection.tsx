@@ -196,7 +196,7 @@ export function IntroShowreelSection({
                 controls: false,
               })}
               title={showreel.title || 'Showcase Reel'}
-              className="w-[106%] h-[130%] -mt-[7.5%] -ml-[3%] border-0"
+              className="absolute -top-[58px] sm:-top-[68px] -left-[6%] w-[112%] h-[calc(100%+116px)] sm:h-[calc(100%+136px)] border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             />
           </div>

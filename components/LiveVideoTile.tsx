@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Film, Play, ExternalLink } from 'lucide-react';
 import { VideoWork } from '@/types/portfolio';
-import { parseVideoUrl } from '@/lib/video-url';
+import { parseVideoUrl, buildYouTubeEmbedUrl } from '@/lib/video-url';
 
 interface LiveVideoTileProps {
   work: VideoWork;
@@ -107,17 +107,26 @@ export function LiveVideoTile({
           (parsed.type === 'youtube' ||
             parsed.type === 'vimeo' ||
             parsed.type === 'gdrive') ? (
-          <div className="relative w-full h-full overflow-hidden pointer-events-none">
+          <div className="relative w-full h-full overflow-hidden pointer-events-none bg-black">
             <iframe
               src={
                 parsed.type === 'youtube'
-                  ? `${parsed.embedUrl}&autoplay=1&mute=1&loop=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1`
+                  ? buildYouTubeEmbedUrl(parsed.embedUrl, {
+                      autoplay: true,
+                      mute: true,
+                      loop: true,
+                      controls: false,
+                    })
                   : parsed.embedUrl
               }
               title={work.title}
               className={`border-0 pointer-events-none ${
                 parsed.type === 'youtube'
-                  ? 'w-[104%] h-[126%] -mt-[6.5%] -ml-[2%]'
+                  ? `absolute -left-[6%] w-[112%] ${
+                      isVertical
+                        ? '-top-[72px] h-[calc(100%+140px)]'
+                        : '-top-[58px] sm:-top-[68px] h-[calc(100%+116px)] sm:h-[calc(100%+136px)]'
+                    }`
                   : 'w-full h-full'
               }`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

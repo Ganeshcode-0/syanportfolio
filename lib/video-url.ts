@@ -28,6 +28,8 @@ export function buildYouTubeEmbedUrl(
   params.set('autoplay', options.autoplay ? '1' : '0');
   params.set('mute', options.mute ? '1' : '0');
   params.set('controls', options.controls ? '1' : '0');
+  params.set('disablekb', '1');
+  params.set('fs', '0');
   if (options.loop && videoId) {
     params.set('loop', '1');
     params.set('playlist', videoId);

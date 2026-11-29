@@ -178,7 +178,11 @@ export function VideoEmbed({
             title={title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             allowFullScreen
-            className="w-[106%] h-[130%] -mt-[7.5%] -ml-[3%] border-0 pointer-events-none"
+            className={`absolute -left-[6%] w-[112%] border-0 pointer-events-none ${
+              isVertical
+                ? '-top-[72px] h-[calc(100%+140px)]'
+                : '-top-[58px] sm:-top-[68px] h-[calc(100%+116px)] sm:h-[calc(100%+136px)]'
+            }`}
           />
         </div>
       )}
