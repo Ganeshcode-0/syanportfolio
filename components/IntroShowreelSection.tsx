@@ -74,7 +74,7 @@ export function IntroShowreelSection({
           }
         });
       },
-      { threshold: 0.3 }
+      { threshold: 0.1 }
     );
 
     observer.observe(video);

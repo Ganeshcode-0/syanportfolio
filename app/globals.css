@@ -51,7 +51,6 @@ html.dark {
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -75,8 +74,8 @@ h4,
 /* Floating Glass Pill Header (GPU Accelerated for 60fps Scroll) */
 .glass-nav-pill {
   background: var(--nav-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--nav-border);
   border-radius: 24px;
   transform: translateZ(0);
@@ -156,6 +155,8 @@ html.dark .stroke-title {
   display: flex;
   width: max-content;
   animation: marquee-scroll 22s linear infinite;
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 .marquee-container:hover .marquee-track {

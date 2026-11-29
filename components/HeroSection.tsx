@@ -67,45 +67,41 @@ export function HeroSection({
 
       {/* DESKTOP HERO (>= 1280px) */}
       <div className="hidden xl:grid max-w-[1380px] mx-auto grid-cols-[380px_1fr_405px] items-center gap-5 relative min-h-[580px]">
-        {/* Animated Green SVG Bezier Connector Overlay (GPU Isolated for Silky Scroll) */}
+        {/* Animated Green SVG Bezier Connector Overlay (Ultra Lightweight for 120fps Scroll) */}
         <svg
           aria-hidden="true"
           viewBox="0 0 1380 580"
           className="pointer-events-none absolute inset-0 w-full h-full z-10"
-          style={{ transform: 'translateZ(0)', willChange: 'transform' }}
+          style={{ transform: 'translateZ(0)' }}
           fill="none"
           preserveAspectRatio="none"
         >
-          <defs>
-            <filter id="green-glow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="0" stdDeviation="3.5" floodColor="#22c55e" floodOpacity="0.85" />
-            </filter>
-          </defs>
           {[
             { d: 'M 730 165 C 820 120, 895 82, 975 76', ex: 975, ey: 76 },
             { d: 'M 760 245 C 835 230, 900 220, 975 218', ex: 975, ey: 218 },
             { d: 'M 765 335 C 845 348, 905 358, 975 362', ex: 975, ey: 362 },
             { d: 'M 740 420 C 825 468, 895 496, 975 506', ex: 975, ey: 506 },
           ].slice(0, activeCategories.length).map((curve, idx) => (
-            <g key={idx} filter="url(#green-glow)">
+            <g key={idx}>
               <path
                 d={curve.d}
                 stroke="#10b981"
-                strokeOpacity="0.65"
-                strokeWidth="1.75"
+                strokeOpacity="0.3"
+                strokeWidth="4"
               />
               <path
                 d={curve.d}
                 stroke="#4ade80"
-                strokeWidth="2.25"
+                strokeWidth="2"
+                strokeDasharray="6 8"
                 className="svg-connector-path"
               />
               <circle
                 cx={curve.ex}
                 cy={curve.ey}
                 r="4.5"
-                fill="var(--bg)"
-                stroke="#22c55e"
+                fill="#06060a"
+                stroke="#4ade80"
                 strokeWidth="2.5"
               />
             </g>
@@ -338,7 +334,7 @@ export function HeroSection({
           </div>
         </div>
 
-        <div className="w-[100vw] -mx-4 bg-[var(--inverted-bg)] text-[var(--inverted-text)] py-2.5 px-4 overflow-hidden mb-5">
+        <div className="w-full bg-[var(--inverted-bg)] text-[var(--inverted-text)] py-2.5 px-4 overflow-hidden mb-5 rounded-xl">
           <div className="marquee-track flex items-center gap-6 font-display font-extrabold text-xs tracking-[0.14em] uppercase">
             {[...profile.roles, ...profile.roles, ...profile.roles].map((role, i) => (
               <React.Fragment key={i}>

@@ -39,61 +39,30 @@ export function LiveVideoTile({
 
   if (compact) {
     return (
-      <div className="relative w-full h-full bg-black overflow-hidden">
-        {parsed.embedUrl && parsed.type === 'mp4' ? (
-          <video
-            src={parsed.embedUrl}
-            poster={work.posterUrl || undefined}
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="metadata"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-        ) : parsed.embedUrl && parsed.type === 'youtube' ? (
-          <iframe
-            src={`${parsed.embedUrl}&autoplay=1&mute=1&loop=1&controls=0`}
-            title={work.title}
-            className="w-full h-full border-0 pointer-events-none scale-125"
-            allow="accelerometer; autoplay; encrypted-media"
-          />
-        ) : parsed.type === 'instagram' ? (
-          <div className="w-full h-full relative bg-gradient-to-br from-[#120a1a] to-[#0a1f14] flex flex-col items-center justify-center p-2 text-center">
-            {work.posterUrl ? (
-              <img src={work.posterUrl} alt={work.title} loading="lazy" className="w-full h-full object-cover" />
-            ) : (
-              <div className="flex flex-col items-center justify-center gap-1">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 flex items-center justify-center shadow-md">
-                  <Play className="w-4 h-4 text-white fill-current ml-0.5" />
-                </div>
-                <span className="text-[9px] font-extrabold text-white uppercase tracking-wider">IG REEL</span>
-              </div>
-            )}
-          </div>
-        ) : work.posterUrl ? (
+      <div className="relative w-full h-full bg-black overflow-hidden group/tile select-none">
+        {work.posterUrl ? (
           <img
             src={work.posterUrl}
             alt={work.title}
             loading="lazy"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover group-hover/tile:scale-105 transition-transform duration-300"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-[#072418]">
+          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#0c281a] via-[#05140d] to-black">
             <Film className="w-5 h-5 text-[#4ade80]" />
           </div>
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none" />
 
-        <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-black/75 border border-[#10b981]/60 flex items-center gap-1">
+        <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-black/80 border border-[#10b981]/60 flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80] animate-pulse" />
           <span className="text-[8px] font-bold tracking-wider uppercase text-white">
-            PLAY
+            {work.aspectRatio}
           </span>
         </div>
 
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/tile:opacity-100 transition-opacity">
           <span className="w-8 h-8 rounded-full bg-[#10b981] text-black flex items-center justify-center shadow-lg">
             <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
           </span>
