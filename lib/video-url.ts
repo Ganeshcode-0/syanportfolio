@@ -5,6 +5,40 @@ export interface ParsedVideoSource {
 }
 
 /**
+ * Builds a standardized YouTube embed URL with JS API support for external play/pause/mute controls.
+ */
+export function buildYouTubeEmbedUrl(
+  rawEmbedUrl: string,
+  options: {
+    autoplay?: boolean;
+    mute?: boolean;
+    loop?: boolean;
+    controls?: boolean;
+    origin?: string;
+  } = {}
+): string {
+  const cleanBase = rawEmbedUrl.split('?')[0];
+  const videoId = cleanBase.split('/').pop() || '';
+  const params = new URLSearchParams();
+  params.set('enablejsapi', '1');
+  params.set('rel', '0');
+  params.set('modestbranding', '1');
+  params.set('iv_load_policy', '3');
+  params.set('playsinline', '1');
+  params.set('autoplay', options.autoplay ? '1' : '0');
+  params.set('mute', options.mute ? '1' : '0');
+  params.set('controls', options.controls ? '1' : '0');
+  if (options.loop && videoId) {
+    params.set('loop', '1');
+    params.set('playlist', videoId);
+  }
+  if (options.origin) {
+    params.set('origin', options.origin);
+  }
+  return `${cleanBase}?${params.toString()}`;
+}
+
+/**
  * Normalizes YouTube, Vimeo, Instagram Reel, Google Drive, and direct MP4 URLs
  * so the client can paste any link in /admin and play it seamlessly.
  */

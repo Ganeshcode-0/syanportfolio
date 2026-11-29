@@ -1,75 +1,102 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Volume2, VolumeX, Play, RotateCcw, Film } from 'lucide-react';
 import { IntroShowreelConfig } from '@/types/portfolio';
-import { parseVideoUrl } from '@/lib/video-url';
+import { parseVideoUrl, buildYouTubeEmbedUrl } from '@/lib/video-url';
 
 export function IntroShowreelSection({
   showreel,
 }: {
   showreel: IntroShowreelConfig;
 }) {
-  // Voice on by default as requested
   const [isMuted, setIsMuted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [userPaused, setUserPaused] = useState(false);
+  const [origin, setOrigin] = useState('');
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const parsed = parseVideoUrl(showreel?.videoUrl || '');
 
-  // Autoplay with voice on initial load, falling back to muted if browser policy blocks unmuted autoplay
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
+    if (typeof window !== 'undefined') {
+      setOrigin(window.location.origin);
+    }
+  }, []);
 
-    // Attempt unmuted voice playback first
-    video.muted = false;
-    video
-      .play()
-      .then(() => {
-        setIsMuted(false);
-        setIsPlaying(true);
-      })
-      .catch(() => {
-        // Browser autoplay restriction: start muted, unmute on first user click/touch
-        video.muted = true;
-        setIsMuted(true);
-        video
-          .play()
-          .then(() => setIsPlaying(true))
-          .catch(() => {});
+  const sendYouTubeCommand = useCallback((func: string, args: unknown[] = []) => {
+    const iframe = iframeRef.current;
+    if (iframe && iframe.contentWindow) {
+      iframe.contentWindow.postMessage(
+        JSON.stringify({
+          event: 'command',
+          func: func,
+          args: args,
+        }),
+        '*'
+      );
+    }
+  }, []);
 
-        const handleFirstInteraction = () => {
-          if (video && !userPaused) {
-            video.muted = false;
-            setIsMuted(false);
-          }
-          window.removeEventListener('click', handleFirstInteraction);
-          window.removeEventListener('touchstart', handleFirstInteraction);
-        };
+  // Autoplay with voice on initial load
+  useEffect(() => {
+    if (parsed.type === 'mp4') {
+      const video = videoRef.current;
+      if (!video) return;
 
-        window.addEventListener('click', handleFirstInteraction, { once: true });
-        window.addEventListener('touchstart', handleFirstInteraction, { once: true });
-      });
-  }, [userPaused]);
+      video.muted = false;
+      video
+        .play()
+        .then(() => {
+          setIsMuted(false);
+          setIsPlaying(true);
+        })
+        .catch(() => {
+          video.muted = true;
+          setIsMuted(true);
+          video.play().then(() => setIsPlaying(true)).catch(() => {});
+
+          const handleFirstInteraction = () => {
+            if (video && !userPaused) {
+              video.muted = false;
+              setIsMuted(false);
+            }
+            window.removeEventListener('click', handleFirstInteraction);
+            window.removeEventListener('touchstart', handleFirstInteraction);
+          };
+
+          window.addEventListener('click', handleFirstInteraction, { once: true });
+          window.addEventListener('touchstart', handleFirstInteraction, { once: true });
+        });
+    }
+  }, [parsed.type, userPaused]);
 
   // IntersectionObserver: auto-pause when scrolled out of view, auto-resume when scrolled in
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
+    const element = parsed.type === 'mp4' ? videoRef.current : containerRef.current;
+    if (!element) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             if (!userPaused) {
-              video.play().then(() => setIsPlaying(true)).catch(() => {});
+              if (parsed.type === 'mp4' && videoRef.current) {
+                videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+              } else if (parsed.type === 'youtube') {
+                sendYouTubeCommand('playVideo');
+                setIsPlaying(true);
+              }
             }
           } else {
-            video.pause();
+            if (parsed.type === 'mp4' && videoRef.current) {
+              videoRef.current.pause();
+            } else if (parsed.type === 'youtube') {
+              sendYouTubeCommand('pauseVideo');
+            }
             setIsPlaying(false);
           }
         });
@@ -77,49 +104,57 @@ export function IntroShowreelSection({
       { threshold: 0.1 }
     );
 
-    observer.observe(video);
+    observer.observe(element);
     return () => observer.disconnect();
-  }, [userPaused]);
+  }, [parsed.type, userPaused, sendYouTubeCommand]);
 
   if (!showreel?.enabled) return null;
 
-  // Clicking the middle toggles playback (pause / switch on)
+  // Middle click toggles play / pause
   const handleMiddleClick = () => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    if (video.paused) {
-      video.play().then(() => {
-        setIsPlaying(true);
-        setUserPaused(false);
-      }).catch(() => {});
-    } else {
-      video.pause();
+    if (isPlaying) {
       setIsPlaying(false);
       setUserPaused(true);
+      if (parsed.type === 'mp4' && videoRef.current) {
+        videoRef.current.pause();
+      } else if (parsed.type === 'youtube') {
+        sendYouTubeCommand('pauseVideo');
+      }
+    } else {
+      setIsPlaying(true);
+      setUserPaused(false);
+      if (parsed.type === 'mp4' && videoRef.current) {
+        videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+      } else if (parsed.type === 'youtube') {
+        sendYouTubeCommand('playVideo');
+      }
     }
   };
 
-  // Replay from start if user wants to watch from the beginning
+  // Replay from start
   const handleRestart = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const video = videoRef.current;
-    if (!video) return;
-    video.currentTime = 0;
-    video.play().then(() => {
-      setIsPlaying(true);
-      setUserPaused(false);
-    }).catch(() => {});
+    setIsPlaying(true);
+    setUserPaused(false);
+    if (parsed.type === 'mp4' && videoRef.current) {
+      videoRef.current.currentTime = 0;
+      videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+    } else if (parsed.type === 'youtube') {
+      sendYouTubeCommand('seekTo', [0, true]);
+      sendYouTubeCommand('playVideo');
+    }
   };
 
   // Speaker button in top right: toggle voice on / off
   const toggleSpeaker = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const video = videoRef.current;
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
-    if (video) {
-      video.muted = nextMuted;
+
+    if (parsed.type === 'mp4' && videoRef.current) {
+      videoRef.current.muted = nextMuted;
+    } else if (parsed.type === 'youtube') {
+      sendYouTubeCommand(nextMuted ? 'mute' : 'unMute');
     }
   };
 
@@ -146,21 +181,29 @@ export function IntroShowreelSection({
             preload="metadata"
             className="w-full h-full object-cover"
           />
-        ) : parsed.embedUrl &&
-          (parsed.type === 'youtube' ||
-            parsed.type === 'vimeo' ||
-            parsed.type === 'instagram' ||
-            parsed.type === 'gdrive') ? (
+        ) : parsed.embedUrl && parsed.type === 'youtube' ? (
           /* Cropped YouTube iframe wrapper: clips out YouTube title, channel name, and top controls */
+          <div className="relative w-full h-full overflow-hidden pointer-events-none bg-black">
+            <iframe
+              ref={iframeRef}
+              src={buildYouTubeEmbedUrl(parsed.embedUrl, {
+                autoplay: true,
+                mute: isMuted,
+                loop: true,
+                controls: false,
+                origin: origin,
+              })}
+              title={showreel.title || 'Showcase Reel'}
+              className="w-[104%] h-[126%] -mt-[6.5%] -ml-[2%] border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            />
+          </div>
+        ) : parsed.embedUrl && (parsed.type === 'vimeo' || parsed.type === 'gdrive') ? (
           <div className="relative w-full h-full overflow-hidden pointer-events-none">
             <iframe
-              src={
-                parsed.type === 'youtube'
-                  ? `${parsed.embedUrl}&autoplay=1&mute=${isMuted ? '1' : '0'}&loop=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1`
-                  : parsed.embedUrl
-              }
+              src={parsed.embedUrl}
               title={showreel.title || 'Showcase Reel'}
-              className="w-full h-[124%] -mt-[6.2%] border-0"
+              className="w-full h-full border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             />
           </div>
@@ -178,7 +221,7 @@ export function IntroShowreelSection({
           type="button"
           onClick={toggleSpeaker}
           aria-label={isMuted ? 'Turn Sound ON' : 'Turn Sound OFF'}
-          className="absolute top-3.5 right-3.5 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#10b981]/50 hover:border-[#10b981] hover:bg-black/95 text-white transition-all shadow-xl hover:scale-105"
+          className="absolute top-3.5 right-3.5 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/85 backdrop-blur-md border border-[#10b981]/50 hover:border-[#10b981] hover:bg-black text-white transition-all shadow-xl hover:scale-105"
         >
           {isMuted ? (
             <>

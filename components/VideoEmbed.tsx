@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Play, Pause, Volume2, VolumeX, ExternalLink, Film } from 'lucide-react';
 import { AspectRatio } from '@/types/portfolio';
-import { parseVideoUrl } from '@/lib/video-url';
+import { parseVideoUrl, buildYouTubeEmbedUrl } from '@/lib/video-url';
 
 interface VideoEmbedProps {
   videoUrl: string;
@@ -22,52 +22,84 @@ export function VideoEmbed({
 }: VideoEmbedProps) {
   const [isPlaying, setIsPlaying] = useState(autoPlay);
   const [isMuted, setIsMuted] = useState(false);
+  const [origin, setOrigin] = useState('');
+
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   const parsed = parseVideoUrl(videoUrl);
   const isVertical = aspectRatio === '9:16' || parsed.isVerticalHint;
 
-  // Sync autoPlay
   useEffect(() => {
-    setIsPlaying(autoPlay);
-  }, [autoPlay]);
+    if (typeof window !== 'undefined') {
+      setOrigin(window.location.origin);
+    }
+  }, []);
 
-  const sendYouTubeCommand = (func: string, args: string | number = '') => {
-    if (iframeRef.current && iframeRef.current.contentWindow) {
-      iframeRef.current.contentWindow.postMessage(
-        JSON.stringify({ event: 'command', func, args }),
+  // PostMessage helper for YouTube iframe API
+  const sendYouTubeCommand = useCallback((func: string, args: unknown[] = []) => {
+    const iframe = iframeRef.current;
+    if (iframe && iframe.contentWindow) {
+      iframe.contentWindow.postMessage(
+        JSON.stringify({
+          event: 'command',
+          func: func,
+          args: args,
+        }),
         '*'
       );
     }
-  };
+  }, []);
 
-  const handleTogglePlay = () => {
-    const nextPlaying = !isPlaying;
-    setIsPlaying(nextPlaying);
-
+  // Play handler
+  const handlePlay = useCallback(() => {
+    setIsPlaying(true);
     if (parsed.type === 'mp4' && videoRef.current) {
-      if (nextPlaying) {
-        videoRef.current.play().catch(() => {});
-      } else {
-        videoRef.current.pause();
-      }
+      videoRef.current.play().catch(() => {});
     } else if (parsed.type === 'youtube') {
-      sendYouTubeCommand(nextPlaying ? 'playVideo' : 'pauseVideo');
+      sendYouTubeCommand('playVideo');
     }
-  };
+  }, [parsed.type, sendYouTubeCommand]);
 
-  const handleToggleSound = (e: React.MouseEvent) => {
+  // Pause handler
+  const handlePause = useCallback(() => {
+    setIsPlaying(false);
+    if (parsed.type === 'mp4' && videoRef.current) {
+      videoRef.current.pause();
+    } else if (parsed.type === 'youtube') {
+      sendYouTubeCommand('pauseVideo');
+    }
+  }, [parsed.type, sendYouTubeCommand]);
+
+  // Toggle play/pause
+  const handleTogglePlay = useCallback(() => {
+    if (isPlaying) {
+      handlePause();
+    } else {
+      handlePlay();
+    }
+  }, [isPlaying, handlePause, handlePlay]);
+
+  // Toggle sound (Mute / Unmute)
+  const handleToggleSound = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
-    const nextMuted = !isMuted;
-    setIsMuted(nextMuted);
+    setIsMuted((prev) => {
+      const nextMuted = !prev;
+      if (parsed.type === 'mp4' && videoRef.current) {
+        videoRef.current.muted = nextMuted;
+      } else if (parsed.type === 'youtube') {
+        sendYouTubeCommand(nextMuted ? 'mute' : 'unMute');
+      }
+      return nextMuted;
+    });
+  }, [parsed.type, sendYouTubeCommand]);
 
-    if (parsed.type === 'mp4' && videoRef.current) {
-      videoRef.current.muted = nextMuted;
-    } else if (parsed.type === 'youtube') {
-      sendYouTubeCommand(nextMuted ? 'mute' : 'unMute');
+  // Sync autoplay prop
+  useEffect(() => {
+    if (autoPlay) {
+      handlePlay();
     }
-  };
+  }, [autoPlay, handlePlay]);
 
   return (
     <div
@@ -86,12 +118,10 @@ export function VideoEmbed({
       {parsed.embedUrl && parsed.type === 'mp4' && (
         <video
           ref={videoRef}
-          key={parsed.embedUrl}
           src={parsed.embedUrl}
           poster={posterUrl || undefined}
           playsInline
           loop
-          autoPlay={autoPlay}
           muted={isMuted}
           preload="metadata"
           onClick={handleTogglePlay}
@@ -123,36 +153,45 @@ export function VideoEmbed({
         </div>
       )}
 
-      {/* YouTube / Vimeo Embed with Clean Cropping (Hides YouTube Titles, Channel, Buttons) */}
-      {parsed.embedUrl &&
-        (parsed.type === 'youtube' ||
-          parsed.type === 'vimeo' ||
-          parsed.type === 'gdrive') && (
-          <div
-            onClick={handleTogglePlay}
-            className="relative w-full h-full overflow-hidden cursor-pointer"
-          >
-            <iframe
-              ref={iframeRef}
-              key={parsed.embedUrl}
-              src={
-                parsed.type === 'youtube'
-                  ? `${parsed.embedUrl}&autoplay=${autoPlay ? 1 : 0}&mute=${
-                      isMuted ? 1 : 0
-                    }&controls=0&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1&enablejsapi=1`
-                  : parsed.embedUrl
-              }
-              title={title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-              allowFullScreen
-              className={`border-0 pointer-events-none ${
-                parsed.type === 'youtube'
-                  ? 'w-[104%] h-[126%] -mt-[6.5%] -ml-[2%]'
-                  : 'w-full h-full'
-              }`}
-            />
-          </div>
-        )}
+      {/* YouTube Embed with JS API & Clean Cropping (Hides YouTube Titles, Channel, Buttons) */}
+      {parsed.embedUrl && parsed.type === 'youtube' && (
+        <div
+          onClick={handleTogglePlay}
+          className="relative w-full h-full overflow-hidden cursor-pointer bg-black"
+        >
+          <iframe
+            ref={iframeRef}
+            src={buildYouTubeEmbedUrl(parsed.embedUrl, {
+              autoplay: autoPlay,
+              mute: isMuted,
+              loop: true,
+              controls: false,
+              origin: origin,
+            })}
+            title={title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowFullScreen
+            className="w-[104%] h-[126%] -mt-[6.5%] -ml-[2%] border-0 pointer-events-none"
+          />
+        </div>
+      )}
+
+      {/* Vimeo / Google Drive */}
+      {parsed.embedUrl && (parsed.type === 'vimeo' || parsed.type === 'gdrive') && (
+        <div
+          onClick={handleTogglePlay}
+          className="relative w-full h-full overflow-hidden cursor-pointer"
+        >
+          <iframe
+            ref={iframeRef}
+            src={parsed.embedUrl}
+            title={title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowFullScreen
+            className="w-full h-full border-0 pointer-events-none"
+          />
+        </div>
+      )}
 
       {/* External Link Fallback */}
       {parsed.embedUrl && parsed.type === 'external' && (
@@ -176,7 +215,7 @@ export function VideoEmbed({
           type="button"
           onClick={handleToggleSound}
           aria-label={isMuted ? 'Turn Sound ON' : 'Turn Sound OFF'}
-          className="absolute top-3 right-3 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#10b981]/50 hover:border-[#10b981] hover:bg-black/95 text-white transition-all shadow-xl hover:scale-105"
+          className="absolute top-3 right-3 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/85 backdrop-blur-md border border-[#10b981]/50 hover:border-[#10b981] hover:bg-black text-white transition-all shadow-xl hover:scale-105"
         >
           {isMuted ? (
             <>
@@ -196,31 +235,34 @@ export function VideoEmbed({
         </button>
       )}
 
-      {/* CENTER PLAY / PAUSE BUTTON OVERLAY (When Paused) */}
+      {/* CENTER PLAY BUTTON (Visible when video is paused) */}
       {!isPlaying && parsed.embedUrl && parsed.type !== 'instagram' && parsed.type !== 'external' && (
         <div
-          onClick={handleTogglePlay}
-          className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[2px] cursor-pointer transition-opacity"
+          onClick={handlePlay}
+          className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/45 backdrop-blur-[2px] cursor-pointer transition-opacity"
         >
           <button
             type="button"
-            className="w-16 h-16 rounded-full bg-[#10b981] hover:bg-[#059669] text-black flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.7)] group-hover:scale-110 transition-transform"
+            className="w-16 h-16 rounded-full bg-[#10b981] hover:bg-[#059669] text-black flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.7)] hover:scale-110 transition-transform"
           >
             <Play className="w-7 h-7 fill-current ml-1" />
           </button>
-          <span className="text-xs font-black tracking-wider uppercase text-white bg-black/70 px-3.5 py-1 rounded-full border border-white/20 mt-3">
+          <span className="text-xs font-black tracking-wider uppercase text-white bg-black/75 px-3.5 py-1 rounded-full border border-white/20 mt-3">
             Click to Play
           </span>
         </div>
       )}
 
-      {/* BOTTOM HOVER CONTROL BAR (Play / Pause & Sound) */}
+      {/* BOTTOM CONTROL BAR (Always accessible on hover or tap) */}
       {parsed.embedUrl && parsed.type !== 'instagram' && parsed.type !== 'external' && (
-        <div className="absolute bottom-0 inset-x-0 z-20 p-3 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="absolute bottom-0 inset-x-0 z-20 p-3 bg-gradient-to-t from-black/90 via-black/50 to-transparent flex items-center justify-between opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
           <button
             type="button"
-            onClick={handleTogglePlay}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/70 border border-white/20 hover:border-[#10b981] text-xs font-bold text-white transition-colors"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleTogglePlay();
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-black/80 border border-white/20 hover:border-[#10b981] text-xs font-bold text-white transition-colors"
           >
             {isPlaying ? (
               <>
@@ -238,7 +280,7 @@ export function VideoEmbed({
           <button
             type="button"
             onClick={handleToggleSound}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/70 border border-white/20 hover:border-[#10b981] text-xs font-bold text-white transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-black/80 border border-white/20 hover:border-[#10b981] text-xs font-bold text-white transition-colors"
           >
             {isMuted ? (
               <>
