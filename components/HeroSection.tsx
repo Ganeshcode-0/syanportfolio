@@ -172,7 +172,7 @@ export function HeroSection({
             <div className="w-9 h-[3px] bg-[#10b981] rounded-full mt-2.5" />
           </div>
 
-          <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3.5 w-[500px] shadow-[0_14px_35px_rgba(0,0,0,0.22)] grid grid-cols-4 gap-3 relative z-30">
+          <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3.5 w-[500px] shadow-md grid grid-cols-4 gap-3 relative z-30">
             {profile.stats.slice(0, 4).map((st, idx) => (
               <div
                 key={st.id}
@@ -238,7 +238,7 @@ export function HeroSection({
                 key={cat.id}
                 type="button"
                 onClick={() => onOpenCategory(cat.id)}
-                className="group text-left rounded-2xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/80 p-3.5 flex items-center justify-between gap-3.5 transition-all duration-200 hover:-translate-x-1 shadow-[0_8px_24px_rgba(0,0,0,0.14)]"
+                className="group text-left rounded-2xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/80 p-3.5 flex items-center justify-between gap-3.5 transition-all duration-200 hover:-translate-x-1 shadow-sm hover:shadow-md"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 mb-0.5">
@@ -263,7 +263,7 @@ export function HeroSection({
                 </div>
 
                 {/* Live Auto-Playing Video Thumbnail Box */}
-                <div className="w-[122px] h-[82px] shrink-0 rounded-xl overflow-hidden border border-[#10b981]/45 group-hover:border-[#4ade80] shadow-[0_4px_16px_rgba(16,185,129,0.25)]">
+                <div className="w-[122px] h-[82px] shrink-0 rounded-xl overflow-hidden border border-[#10b981]/45 group-hover:border-[#4ade80] shadow-sm">
                   {leadWork ? (
                     <LiveVideoTile work={leadWork} compact />
                   ) : (

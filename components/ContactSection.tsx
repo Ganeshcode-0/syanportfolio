@@ -97,7 +97,7 @@ export function ContactSection({
               <button
                 type="button"
                 onClick={() => setModalOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#10b981] to-[#22c55e] text-black text-xs font-black shadow-[0_4px_16px_rgba(16,185,129,0.45)] hover:scale-105 transition-transform"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#10b981] to-[#22c55e] text-black text-xs font-black shadow-md hover:scale-105 transition-transform"
               >
                 <Send className="w-3.5 h-3.5 text-black" />
                 <span>Get in Touch</span>

@@ -60,18 +60,6 @@ export function IntroShowreelSection({
           video.muted = true;
           setIsMuted(true);
           video.play().then(() => setIsPlaying(true)).catch(() => {});
-
-          const handleFirstInteraction = () => {
-            if (video && !userPaused) {
-              video.muted = false;
-              setIsMuted(false);
-            }
-            window.removeEventListener('click', handleFirstInteraction);
-            window.removeEventListener('touchstart', handleFirstInteraction);
-          };
-
-          window.addEventListener('click', handleFirstInteraction, { once: true });
-          window.addEventListener('touchstart', handleFirstInteraction, { once: true });
         });
     }
   }, [parsed.type, userPaused]);
@@ -182,7 +170,7 @@ export function IntroShowreelSection({
       <div
         ref={containerRef}
         onClick={() => handleTogglePlay()}
-        className="group cursor-pointer relative w-full aspect-video rounded-3xl overflow-hidden bg-black border border-[var(--border)] hover:border-[#10b981]/80 shadow-[0_16px_45px_rgba(0,0,0,0.35)] hover:shadow-[0_20px_50px_rgba(16,185,129,0.25)] transition-all duration-300 select-none"
+        className="group cursor-pointer relative w-full aspect-video rounded-3xl overflow-hidden bg-black border border-[var(--border)] hover:border-[#10b981]/80 shadow-lg hover:shadow-xl transition-all duration-200 select-none"
       >
         {parsed.embedUrl && parsed.type === 'mp4' ? (
           <video

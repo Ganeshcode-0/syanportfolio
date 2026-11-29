@@ -14,7 +14,7 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
   const [modalCategoryId, setModalCategoryId] = useState<string | null>(null);
 
   return (
-    <div className="min-h-screen flex flex-col overflow-x-hidden w-full">
+    <div className="min-h-screen flex flex-col w-full">
       <Navbar
         monogram={data.profile.monogram}
         brandName={`${data.profile.line1} ${data.profile.line2}`}
