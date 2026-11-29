@@ -208,11 +208,18 @@ export function HeroSection({
                     'radial-gradient(circle, rgba(16,185,129,0.22) 0%, transparent 70%)',
                 }}
               />
-              <img
-                src={profile.portraitUrl}
-                alt={`${profile.line1} ${profile.line2}`}
-                className="relative z-10 max-h-[550px] w-auto object-contain select-none"
-              />
+              <picture className="relative z-10 max-h-[550px] flex items-end justify-center">
+                <source srcSet="/images/portrait.webp" type="image/webp" />
+                <img
+                  src={profile.portraitUrl}
+                  alt={`${profile.line1} ${profile.line2}`}
+                  loading="eager"
+                  decoding="async"
+                  width={460}
+                  height={550}
+                  className="max-h-[550px] w-auto object-contain select-none"
+                />
+              </picture>
             </div>
           ) : (
             <div className="w-[340px] h-[440px] rounded-3xl bg-[var(--surface)] border border-[var(--border)] flex flex-col items-center justify-center p-8 text-center">
@@ -300,11 +307,18 @@ export function HeroSection({
           />
 
           {profile.showPhoto && profile.portraitUrl && (
-            <img
-              src={profile.portraitUrl}
-              alt={`${profile.line1} ${profile.line2}`}
-              className="relative z-10 max-h-[370px] sm:max-h-[405px] w-auto object-contain select-none"
-            />
+            <picture className="relative z-10 max-h-[370px] sm:max-h-[405px] flex items-end justify-center">
+              <source srcSet="/images/portrait.webp" type="image/webp" />
+              <img
+                src={profile.portraitUrl}
+                alt={`${profile.line1} ${profile.line2}`}
+                loading="eager"
+                decoding="async"
+                width={360}
+                height={405}
+                className="max-h-[370px] sm:max-h-[405px] w-auto object-contain select-none"
+              />
+            </picture>
           )}
 
           <div className="absolute top-2 left-0 right-0 z-20 pointer-events-none select-none">

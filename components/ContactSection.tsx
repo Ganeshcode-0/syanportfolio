@@ -99,7 +99,7 @@ export function ContactSection({
       {/* NANI.EDITZ-Style Floating Bottom Contact Bar */}
       <footer
         id="contact"
-        className="fixed bottom-4 sm:bottom-6 inset-x-0 z-40 px-4 pointer-events-none"
+        className="relative mt-8 mb-6 sm:fixed sm:bottom-6 sm:mt-0 sm:mb-0 inset-x-0 z-30 px-4 pointer-events-auto sm:pointer-events-none"
       >
         <div className="max-w-fit mx-auto pointer-events-auto">
           <div className="glass-nav-pill px-3 sm:px-4 py-2 flex items-center gap-2 sm:gap-2.5">
