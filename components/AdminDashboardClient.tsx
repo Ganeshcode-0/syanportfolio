@@ -18,16 +18,19 @@ import {
   AlertTriangle,
   Loader2,
   Play,
+  FolderKanban,
+  Sparkles,
 } from 'lucide-react';
 import {
   AspectRatio,
+  Category,
   InquirySubmission,
   PortfolioData,
   VideoWork,
 } from '@/types/portfolio';
 import { VideoEmbed } from './VideoEmbed';
 
-type TabKey = 'videos' | 'profile' | 'contact' | 'inquiries' | 'security';
+type TabKey = 'videos' | 'categories' | 'profile' | 'contact' | 'inquiries' | 'security';
 
 interface AdminDashboardClientProps {
   initialData: PortfolioData;
@@ -131,6 +134,68 @@ export function AdminDashboardClient({
     }));
   }
 
+  function addNewCategory() {
+    const count = data.categories.length + 1;
+    const newId = `cat-${Date.now()}`;
+    const slug = `category-${count}`;
+    const newCat: Category = {
+      id: newId,
+      slug: slug,
+      name: `NEW CATEGORY ${count}`,
+      shortTitle: `Category ${count}`,
+      tagline: 'High-impact edits crafted for maximum audience retention.',
+      iconKey: 'head-talking',
+      displayOrder: count,
+      published: true,
+      packages: [],
+    };
+    setData((prev) => ({
+      ...prev,
+      categories: [...prev.categories, newCat],
+    }));
+    setToast({
+      type: 'ok',
+      text: 'New category created! Fill details and click "Save Changes".',
+    });
+  }
+
+  function updateCategory(id: string, patch: Partial<Category>) {
+    setData((prev) => ({
+      ...prev,
+      categories: prev.categories.map((c) =>
+        c.id === id ? { ...c, ...patch } : c
+      ),
+    }));
+  }
+
+  function removeCategory(id: string) {
+    if (data.categories.length <= 1) {
+      alert('You must have at least one category.');
+      return;
+    }
+    const hasWorks = data.works.some((w) => w.categoryId === id);
+    if (
+      hasWorks &&
+      !confirm(
+        'Some videos are assigned to this category. Deleting it will reassign those videos to the first category. Continue?'
+      )
+    ) {
+      return;
+    }
+    setData((prev) => {
+      const remaining = prev.categories.filter((c) => c.id !== id);
+      const fallbackId = remaining[0]?.id || '';
+      return {
+        ...prev,
+        categories: remaining,
+        works: prev.works.map((w) =>
+          w.categoryId === id ? { ...w, categoryId: fallbackId } : w
+        ),
+      };
+    });
+    setToast({ type: 'ok', text: 'Category removed. Remember to Save Changes!' });
+  }
+
   async function toggleInquiryRead(id: string, read: boolean) {
     const res = await fetch('/api/inquiries', {
       method: 'PATCH',
@@ -176,6 +241,7 @@ export function AdminDashboardClient({
 
   const tabs: { key: TabKey; label: string; icon: React.ReactNode; badge?: number }[] = [
     { key: 'videos', label: 'Videos', icon: <Film className="w-4 h-4" />, badge: data.works.length },
+    { key: 'categories', label: 'Categories', icon: <FolderKanban className="w-4 h-4" />, badge: data.categories.length },
     { key: 'profile', label: 'Profile & Hero', icon: <User className="w-4 h-4" /> },
     { key: 'contact', label: 'Contact & Clients', icon: <Phone className="w-4 h-4" /> },
     {
@@ -703,7 +769,200 @@ export function AdminDashboardClient({
           </div>
         )}
 
-        {/* TAB 2: PROFILE & HERO */}
+        {/* TAB 2: CATEGORIES */}
+        {tab === 'categories' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#111118] border border-white/10 rounded-2xl p-5">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#4ade80]">
+                  PORTFOLIO STRUCTURE
+                </span>
+                <h2 className="font-display font-bold text-lg text-white">
+                  Categories ({data.categories.length})
+                </h2>
+                <p className="text-xs text-slate-400 mt-1">
+                  Create custom categories (e.g. 3D VFX, Gaming, Podcasts, Real Estate).
+                  Videos can be assigned to any category.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={addNewCategory}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#10b981] hover:bg-[#059669] text-black text-xs font-extrabold uppercase tracking-wider transition-all shadow-[0_4px_16px_rgba(16,185,129,0.35)] hover:scale-105"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Category</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {data.categories.map((cat, idx) => {
+                const catWorksCount = data.works.filter((w) => w.categoryId === cat.id).length;
+                return (
+                  <div
+                    key={cat.id}
+                    className="rounded-2xl bg-[#111118] border border-white/10 p-5 space-y-4"
+                  >
+                    <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-lg bg-[#10b981]/20 border border-[#10b981]/40 text-[#4ade80] text-xs font-extrabold flex items-center justify-center">
+                          0{idx + 1}
+                        </span>
+                        <div>
+                          <h3 className="font-display font-bold text-sm text-white">
+                            {cat.shortTitle || cat.name}
+                          </h3>
+                          <span className="text-[10px] text-slate-400">
+                            {catWorksCount} {catWorksCount === 1 ? 'Video' : 'Videos'} assigned
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => removeCategory(cat.id)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                        title="Delete category"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                          Full Title (Uppercase)
+                        </label>
+                        <input
+                          type="text"
+                          value={cat.name}
+                          onChange={(e) =>
+                            updateCategory(cat.id, { name: e.target.value })
+                          }
+                          placeholder="e.g. PODCAST REELS"
+                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                          Short Label (Tabs &amp; Badges)
+                        </label>
+                        <input
+                          type="text"
+                          value={cat.shortTitle}
+                          onChange={(e) =>
+                            updateCategory(cat.id, { shortTitle: e.target.value })
+                          }
+                          placeholder="e.g. Podcasts"
+                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                          URL Slug
+                        </label>
+                        <input
+                          type="text"
+                          value={cat.slug}
+                          onChange={(e) =>
+                            updateCategory(cat.id, {
+                              slug: e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, '-'),
+                            })
+                          }
+                          placeholder="e.g. podcasts"
+                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                          Icon Graphic
+                        </label>
+                        <select
+                          value={cat.iconKey}
+                          onChange={(e) =>
+                            updateCategory(cat.id, { iconKey: e.target.value })
+                          }
+                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                        >
+                          <option value="head-talking">Head Talking</option>
+                          <option value="motion-graphics">Motion Graphics</option>
+                          <option value="real-estate">Real Estate</option>
+                          <option value="saas-animations">SaaS Animations</option>
+                          <option value="film">Film &amp; Cinema</option>
+                          <option value="sparkles">Visual Effects</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                          Display Order
+                        </label>
+                        <input
+                          type="number"
+                          value={cat.displayOrder}
+                          onChange={(e) =>
+                            updateCategory(cat.id, {
+                              displayOrder: Number(e.target.value) || 1,
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                        Hero Tagline / Description
+                      </label>
+                      <input
+                        type="text"
+                        value={cat.tagline}
+                        onChange={(e) =>
+                          updateCategory(cat.id, { tagline: e.target.value })
+                        }
+                        placeholder="Tagline shown under category cards"
+                        className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white"
+                      />
+                    </div>
+
+                    <div className="pt-1 flex items-center justify-between text-xs">
+                      <label className="inline-flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={cat.published}
+                          onChange={(e) =>
+                            updateCategory(cat.id, { published: e.target.checked })
+                          }
+                          className="accent-[#10b981]"
+                        />
+                        <span>Show on Website</span>
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCatFilter(cat.id);
+                          setTab('videos');
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4ade80] hover:underline"
+                      >
+                        <span>View {catWorksCount} Videos &rarr;</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: PROFILE & HERO */}
         {tab === 'profile' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="rounded-2xl bg-[#111118] border border-white/10 p-6 space-y-4">

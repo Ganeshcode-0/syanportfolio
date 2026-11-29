@@ -146,16 +146,22 @@ export function LiveVideoTile({
           (parsed.type === 'youtube' ||
             parsed.type === 'vimeo' ||
             parsed.type === 'gdrive') ? (
-          <iframe
-            src={
-              parsed.type === 'youtube'
-                ? `${parsed.embedUrl}&autoplay=1&mute=1&loop=1`
-                : parsed.embedUrl
-            }
-            title={work.title}
-            className="w-full h-full border-0 pointer-events-none"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          />
+          <div className="relative w-full h-full overflow-hidden pointer-events-none">
+            <iframe
+              src={
+                parsed.type === 'youtube'
+                  ? `${parsed.embedUrl}&autoplay=1&mute=1&loop=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1`
+                  : parsed.embedUrl
+              }
+              title={work.title}
+              className={`border-0 pointer-events-none ${
+                parsed.type === 'youtube'
+                  ? 'w-[104%] h-[126%] -mt-[6.5%] -ml-[2%]'
+                  : 'w-full h-full'
+              }`}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            />
+          </div>
         ) : parsed.embedUrl ? (
           <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center">
             <ExternalLink className="w-6 h-6 text-[#4ade80] mb-2" />

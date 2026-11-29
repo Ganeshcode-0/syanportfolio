@@ -31,7 +31,7 @@ export interface Category {
   name: string;
   shortTitle: string;
   tagline: string;
-  iconKey: 'head-talking' | 'motion-graphics' | 'real-estate' | 'saas-animations';
+  iconKey: 'head-talking' | 'motion-graphics' | 'real-estate' | 'saas-animations' | 'film' | 'sparkles' | 'layers' | string;
   displayOrder: number;
   published: boolean;
   packages: ServicePackageTier[];

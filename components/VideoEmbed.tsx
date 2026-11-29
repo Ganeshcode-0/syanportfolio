@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { ExternalLink, Play } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Play, Pause, Volume2, VolumeX, ExternalLink, Film } from 'lucide-react';
 import { AspectRatio } from '@/types/portfolio';
 import { parseVideoUrl } from '@/lib/video-url';
 
@@ -20,37 +20,86 @@ export function VideoEmbed({
   aspectRatio,
   autoPlay = false,
 }: VideoEmbedProps) {
+  const [isPlaying, setIsPlaying] = useState(autoPlay);
+  const [isMuted, setIsMuted] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+
   const parsed = parseVideoUrl(videoUrl);
   const isVertical = aspectRatio === '9:16' || parsed.isVerticalHint;
 
+  // Sync autoPlay
+  useEffect(() => {
+    setIsPlaying(autoPlay);
+  }, [autoPlay]);
+
+  const sendYouTubeCommand = (func: string, args: string | number = '') => {
+    if (iframeRef.current && iframeRef.current.contentWindow) {
+      iframeRef.current.contentWindow.postMessage(
+        JSON.stringify({ event: 'command', func, args }),
+        '*'
+      );
+    }
+  };
+
+  const handleTogglePlay = () => {
+    const nextPlaying = !isPlaying;
+    setIsPlaying(nextPlaying);
+
+    if (parsed.type === 'mp4' && videoRef.current) {
+      if (nextPlaying) {
+        videoRef.current.play().catch(() => {});
+      } else {
+        videoRef.current.pause();
+      }
+    } else if (parsed.type === 'youtube') {
+      sendYouTubeCommand(nextPlaying ? 'playVideo' : 'pauseVideo');
+    }
+  };
+
+  const handleToggleSound = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+
+    if (parsed.type === 'mp4' && videoRef.current) {
+      videoRef.current.muted = nextMuted;
+    } else if (parsed.type === 'youtube') {
+      sendYouTubeCommand(nextMuted ? 'mute' : 'unMute');
+    }
+  };
+
   return (
     <div
-      className={`relative w-full mx-auto overflow-hidden rounded-2xl bg-black border border-[var(--border)] flex items-center justify-center ${
-        isVertical ? 'max-w-[330px] aspect-[9/16]' : 'aspect-video'
+      className={`relative w-full mx-auto overflow-hidden rounded-2xl bg-black border border-[var(--border)] flex items-center justify-center group select-none shadow-2xl ${
+        isVertical ? 'max-w-[340px] aspect-[9/16]' : 'aspect-video'
       }`}
     >
       {!parsed.embedUrl && (
         <div className="flex flex-col items-center justify-center p-6 text-center text-slate-400">
-          <Play className="w-8 h-8 text-[#10b981] mb-2" />
+          <Film className="w-8 h-8 text-[#10b981] mb-2" />
           <p className="text-xs">No video link set yet. Add one in /admin.</p>
         </div>
       )}
 
+      {/* MP4 Native Player */}
       {parsed.embedUrl && parsed.type === 'mp4' && (
         <video
+          ref={videoRef}
           key={parsed.embedUrl}
           src={parsed.embedUrl}
           poster={posterUrl || undefined}
-          controls
           playsInline
           loop
           autoPlay={autoPlay}
-          muted={autoPlay}
+          muted={isMuted}
           preload="metadata"
-          className="w-full h-full object-cover"
+          onClick={handleTogglePlay}
+          className="w-full h-full object-cover cursor-pointer"
         />
       )}
 
+      {/* Instagram Embed */}
       {parsed.embedUrl && parsed.type === 'instagram' && (
         <div className="w-full h-full min-h-[480px] sm:min-h-[580px] flex flex-col items-center justify-center relative bg-black">
           <iframe
@@ -74,20 +123,38 @@ export function VideoEmbed({
         </div>
       )}
 
+      {/* YouTube / Vimeo Embed with Clean Cropping (Hides YouTube Titles, Channel, Buttons) */}
       {parsed.embedUrl &&
         (parsed.type === 'youtube' ||
           parsed.type === 'vimeo' ||
           parsed.type === 'gdrive') && (
-          <iframe
-            key={parsed.embedUrl}
-            src={parsed.embedUrl}
-            title={title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-            allowFullScreen
-            className="w-full h-full border-0"
-          />
+          <div
+            onClick={handleTogglePlay}
+            className="relative w-full h-full overflow-hidden cursor-pointer"
+          >
+            <iframe
+              ref={iframeRef}
+              key={parsed.embedUrl}
+              src={
+                parsed.type === 'youtube'
+                  ? `${parsed.embedUrl}&autoplay=${autoPlay ? 1 : 0}&mute=${
+                      isMuted ? 1 : 0
+                    }&controls=0&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1&enablejsapi=1`
+                  : parsed.embedUrl
+              }
+              title={title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowFullScreen
+              className={`border-0 pointer-events-none ${
+                parsed.type === 'youtube'
+                  ? 'w-[104%] h-[126%] -mt-[6.5%] -ml-[2%]'
+                  : 'w-full h-full'
+              }`}
+            />
+          </div>
         )}
 
+      {/* External Link Fallback */}
       {parsed.embedUrl && parsed.type === 'external' && (
         <div className="flex flex-col items-center justify-center gap-3 p-6 text-center">
           <p className="text-sm font-semibold text-white">{title}</p>
@@ -100,6 +167,91 @@ export function VideoEmbed({
             <span>Open External Video</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
+        </div>
+      )}
+
+      {/* TOP-RIGHT SPEAKER BUTTON (Voice ON / OFF) */}
+      {parsed.embedUrl && parsed.type !== 'instagram' && parsed.type !== 'external' && (
+        <button
+          type="button"
+          onClick={handleToggleSound}
+          aria-label={isMuted ? 'Turn Sound ON' : 'Turn Sound OFF'}
+          className="absolute top-3 right-3 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#10b981]/50 hover:border-[#10b981] hover:bg-black/95 text-white transition-all shadow-xl hover:scale-105"
+        >
+          {isMuted ? (
+            <>
+              <VolumeX className="w-3.5 h-3.5 text-slate-400" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                Voice OFF
+              </span>
+            </>
+          ) : (
+            <>
+              <Volume2 className="w-3.5 h-3.5 text-[#4ade80] animate-pulse" />
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#86efac]">
+                Voice ON
+              </span>
+            </>
+          )}
+        </button>
+      )}
+
+      {/* CENTER PLAY / PAUSE BUTTON OVERLAY (When Paused) */}
+      {!isPlaying && parsed.embedUrl && parsed.type !== 'instagram' && parsed.type !== 'external' && (
+        <div
+          onClick={handleTogglePlay}
+          className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/40 backdrop-blur-[2px] cursor-pointer transition-opacity"
+        >
+          <button
+            type="button"
+            className="w-16 h-16 rounded-full bg-[#10b981] hover:bg-[#059669] text-black flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.7)] group-hover:scale-110 transition-transform"
+          >
+            <Play className="w-7 h-7 fill-current ml-1" />
+          </button>
+          <span className="text-xs font-black tracking-wider uppercase text-white bg-black/70 px-3.5 py-1 rounded-full border border-white/20 mt-3">
+            Click to Play
+          </span>
+        </div>
+      )}
+
+      {/* BOTTOM HOVER CONTROL BAR (Play / Pause & Sound) */}
+      {parsed.embedUrl && parsed.type !== 'instagram' && parsed.type !== 'external' && (
+        <div className="absolute bottom-0 inset-x-0 z-20 p-3 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity">
+          <button
+            type="button"
+            onClick={handleTogglePlay}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/70 border border-white/20 hover:border-[#10b981] text-xs font-bold text-white transition-colors"
+          >
+            {isPlaying ? (
+              <>
+                <Pause className="w-3.5 h-3.5 text-[#4ade80]" />
+                <span>Pause</span>
+              </>
+            ) : (
+              <>
+                <Play className="w-3.5 h-3.5 text-[#4ade80] fill-current" />
+                <span>Play</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleSound}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/70 border border-white/20 hover:border-[#10b981] text-xs font-bold text-white transition-colors"
+          >
+            {isMuted ? (
+              <>
+                <VolumeX className="w-3.5 h-3.5 text-slate-300" />
+                <span>Unmute</span>
+              </>
+            ) : (
+              <>
+                <Volume2 className="w-3.5 h-3.5 text-[#4ade80]" />
+                <span>Mute</span>
+              </>
+            )}
+          </button>
         </div>
       )}
     </div>
