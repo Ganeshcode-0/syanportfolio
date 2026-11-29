@@ -1,15 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import {
-  Film,
-  Maximize2,
-  RotateCw,
-  Volume2,
-  VolumeX,
-  ExternalLink,
-  Play,
-} from 'lucide-react';
+import { Film, Play, ExternalLink } from 'lucide-react';
 import { VideoWork } from '@/types/portfolio';
 import { parseVideoUrl } from '@/lib/video-url';
 
@@ -145,54 +137,11 @@ export function LiveVideoTile({
           </div>
         )}
 
-        {/* Top Left: Loop + Sample Badge */}
-        <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5">
-          <span className="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-[#86efac] text-[10px] font-bold flex items-center gap-1">
-            <RotateCw
-              className="w-2.5 h-2.5 animate-spin"
-              style={{ animationDuration: '4s' }}
-            />
-            <span>Loop</span>
+        {/* Clean Center Play Indicator on Hover */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity">
+          <span className="w-12 h-12 rounded-full bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_24px_rgba(16,185,129,0.7)]">
+            <Play className="w-5 h-5 fill-current ml-0.5" />
           </span>
-          {work.isPlaceholder && (
-            <span className="px-2 py-1 rounded-full bg-[#10b981] text-black text-[10px] font-black uppercase">
-              Sample
-            </span>
-          )}
-        </div>
-
-        {/* Top Right: Sound & Expand Controls */}
-        <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5">
-          {parsed.type === 'mp4' && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsMuted((prev) => !prev);
-              }}
-              aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-              className="w-8 h-8 rounded-full bg-black/70 backdrop-blur-md border border-white/20 hover:bg-[#10b981] text-white flex items-center justify-center transition-colors"
-            >
-              {isMuted ? (
-                <VolumeX className="w-3.5 h-3.5" />
-              ) : (
-                <Volume2 className="w-3.5 h-3.5" />
-              )}
-            </button>
-          )}
-          {onExpand && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onExpand(work);
-              }}
-              aria-label="Expand video"
-              className="w-8 h-8 rounded-full bg-black/70 backdrop-blur-md border border-white/20 hover:bg-[#10b981] text-white flex items-center justify-center transition-colors"
-            >
-              <Maximize2 className="w-3.5 h-3.5" />
-            </button>
-          )}
         </div>
       </div>
 

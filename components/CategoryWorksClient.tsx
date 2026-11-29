@@ -93,7 +93,11 @@ export function CategoryWorksClient({
         <div className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-9 mb-8 relative overflow-hidden">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#10b981]/15 blur-[90px]"
+            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(16,185,129,0.2) 0%, transparent 70%)',
+            }}
           />
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Volume2, VolumeX, Play, RotateCcw, Film } from 'lucide-react';
+import { Volume2, VolumeX, Play, Pause, RotateCcw, Film } from 'lucide-react';
 import { IntroShowreelConfig } from '@/types/portfolio';
 import { parseVideoUrl, buildYouTubeEmbedUrl } from '@/lib/video-url';
 
@@ -13,7 +13,6 @@ export function IntroShowreelSection({
   const [isMuted, setIsMuted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [userPaused, setUserPaused] = useState(false);
-  const [origin, setOrigin] = useState('');
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -21,23 +20,26 @@ export function IntroShowreelSection({
 
   const parsed = parseVideoUrl(showreel?.videoUrl || '');
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setOrigin(window.location.origin);
-    }
-  }, []);
-
-  const sendYouTubeCommand = useCallback((func: string, args: unknown[] = []) => {
+  // Robust YouTube command dispatcher with fallback signatures
+  const sendYouTubeCommand = useCallback((func: string, args: unknown = '') => {
     const iframe = iframeRef.current;
     if (iframe && iframe.contentWindow) {
-      iframe.contentWindow.postMessage(
-        JSON.stringify({
-          event: 'command',
-          func: func,
-          args: args,
-        }),
-        '*'
-      );
+      try {
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func, args }),
+          '*'
+        );
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func, args: args === '' ? [] : args }),
+          '*'
+        );
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func }),
+          '*'
+        );
+      } catch {
+        // Ignore cross-origin error
+      }
     }
   }, []);
 
@@ -74,7 +76,7 @@ export function IntroShowreelSection({
     }
   }, [parsed.type, userPaused]);
 
-  // IntersectionObserver: auto-pause when scrolled out of view, auto-resume when scrolled in
+  // IntersectionObserver: auto-pause when scrolled out of view, auto-resume when scrolled back in
   useEffect(() => {
     const element = parsed.type === 'mp4' ? videoRef.current : containerRef.current;
     if (!element) return;
@@ -111,7 +113,8 @@ export function IntroShowreelSection({
   if (!showreel?.enabled) return null;
 
   // Middle click toggles play / pause
-  const handleMiddleClick = () => {
+  const handleTogglePlay = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
     if (isPlaying) {
       setIsPlaying(false);
       setUserPaused(true);
@@ -145,7 +148,7 @@ export function IntroShowreelSection({
     }
   };
 
-  // Speaker button in top right: toggle voice on / off
+  // Speaker button: toggle voice on / off
   const toggleSpeaker = (e: React.MouseEvent) => {
     e.stopPropagation();
     const nextMuted = !isMuted;
@@ -161,12 +164,12 @@ export function IntroShowreelSection({
   return (
     <section
       id="showreel"
-      className="relative w-full max-w-[860px] mx-auto px-4 sm:px-6 pt-2 pb-10 scroll-mt-24"
+      className="relative w-full max-w-[760px] mx-auto px-4 sm:px-6 pt-2 pb-10 scroll-mt-24"
     >
       {/* Sleek, Proportional 16:9 Showcase Frame */}
       <div
         ref={containerRef}
-        onClick={handleMiddleClick}
+        onClick={() => handleTogglePlay()}
         className="group cursor-pointer relative w-full aspect-video rounded-3xl overflow-hidden bg-black border border-[var(--border)] hover:border-[#10b981]/80 shadow-[0_16px_45px_rgba(0,0,0,0.35)] hover:shadow-[0_20px_50px_rgba(16,185,129,0.25)] transition-all duration-300 select-none"
       >
         {parsed.embedUrl && parsed.type === 'mp4' ? (
@@ -191,10 +194,9 @@ export function IntroShowreelSection({
                 mute: isMuted,
                 loop: true,
                 controls: false,
-                origin: origin,
               })}
               title={showreel.title || 'Showcase Reel'}
-              className="w-[104%] h-[126%] -mt-[6.5%] -ml-[2%] border-0"
+              className="w-[106%] h-[130%] -mt-[7.5%] -ml-[3%] border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             />
           </div>
@@ -221,7 +223,7 @@ export function IntroShowreelSection({
           type="button"
           onClick={toggleSpeaker}
           aria-label={isMuted ? 'Turn Sound ON' : 'Turn Sound OFF'}
-          className="absolute top-3.5 right-3.5 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/85 backdrop-blur-md border border-[#10b981]/50 hover:border-[#10b981] hover:bg-black text-white transition-all shadow-xl hover:scale-105"
+          className="absolute top-3.5 right-3.5 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/85 border border-[#10b981]/50 hover:border-[#10b981] hover:bg-black text-white transition-all shadow-xl hover:scale-105"
         >
           {isMuted ? (
             <>
@@ -240,13 +242,58 @@ export function IntroShowreelSection({
           )}
         </button>
 
+        {/* DEDICATED CONTROL BAR (Play/Pause + Voice ON/OFF) */}
+        {parsed.embedUrl && (
+          <div className="absolute bottom-3.5 inset-x-0 z-30 flex items-center justify-center pointer-events-none">
+            <div className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/90 border border-[#10b981]/50 shadow-2xl backdrop-blur-sm">
+              <button
+                type="button"
+                onClick={handleTogglePlay}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full hover:bg-white/10 text-white text-[11px] font-extrabold tracking-wider uppercase transition-colors"
+              >
+                {isPlaying ? (
+                  <>
+                    <Pause className="w-3.5 h-3.5 text-[#4ade80]" />
+                    <span className="text-[#86efac]">PAUSE</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-3.5 h-3.5 text-[#10b981] fill-current" />
+                    <span className="text-white">PLAY</span>
+                  </>
+                )}
+              </button>
+
+              <span className="w-px h-4 bg-white/20" />
+
+              <button
+                type="button"
+                onClick={toggleSpeaker}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full hover:bg-white/10 text-white text-[11px] font-extrabold tracking-wider uppercase transition-colors"
+              >
+                {isMuted ? (
+                  <>
+                    <VolumeX className="w-3.5 h-3.5 text-slate-400" />
+                    <span className="text-slate-400">VOICE OFF</span>
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="w-3.5 h-3.5 text-[#4ade80] animate-pulse" />
+                    <span className="text-[#86efac]">VOICE ON</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* MIDDLE OF THE VIDEO: Switch On / Play / Replay Controls */}
         {!isPlaying && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/45 backdrop-blur-[3px] transition-all">
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/50 transition-all">
             <div className="flex items-center gap-3">
               <button
                 type="button"
-                onClick={handleMiddleClick}
+                onClick={handleTogglePlay}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#10b981] hover:bg-[#059669] text-black font-extrabold text-xs tracking-wider uppercase shadow-[0_0_30px_rgba(16,185,129,0.7)] hover:scale-105 transition-all"
               >
                 <Play className="w-4 h-4 fill-current" />

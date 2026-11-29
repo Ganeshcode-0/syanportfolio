@@ -62,7 +62,10 @@ export function HeroSection({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 w-[540px] h-[540px] rounded-full bg-[#10b981]/15 blur-[120px]"
+        className="pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 w-[540px] h-[540px] rounded-full"
+        style={{
+          background: 'radial-gradient(circle, rgba(16,185,129,0.18) 0%, transparent 68%)',
+        }}
       />
 
       {/* DESKTOP HERO (>= 1280px) */}
@@ -199,18 +202,16 @@ export function HeroSection({
             <div className="relative w-full max-w-[460px] h-full flex items-end justify-center">
               <div
                 aria-hidden="true"
-                className="absolute bottom-20 w-[300px] h-[300px] rounded-full bg-[#10b981]/15 dark:bg-[#10b981]/30 blur-[85px]"
+                className="absolute bottom-20 w-[340px] h-[340px] rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(16,185,129,0.22) 0%, transparent 70%)',
+                }}
               />
               <img
                 src={profile.portraitUrl}
                 alt={`${profile.line1} ${profile.line2}`}
-                className="relative z-10 max-h-[550px] w-auto object-contain select-none dark:drop-shadow-[0_20px_40px_rgba(0,0,0,0.45)]"
-                style={{
-                  maskImage:
-                    'linear-gradient(to bottom, black 82%, transparent 100%)',
-                  WebkitMaskImage:
-                    'linear-gradient(to bottom, black 82%, transparent 100%)',
-                }}
+                className="relative z-10 max-h-[550px] w-auto object-contain select-none"
               />
             </div>
           ) : (
@@ -291,7 +292,11 @@ export function HeroSection({
 
           <div
             aria-hidden="true"
-            className="absolute bottom-10 w-[260px] h-[260px] rounded-full bg-[#10b981]/20 blur-[50px] pointer-events-none"
+            className="absolute bottom-10 w-[280px] h-[280px] rounded-full pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(16,185,129,0.22) 0%, transparent 70%)',
+            }}
           />
 
           {profile.showPhoto && profile.portraitUrl && (
@@ -299,12 +304,6 @@ export function HeroSection({
               src={profile.portraitUrl}
               alt={`${profile.line1} ${profile.line2}`}
               className="relative z-10 max-h-[370px] sm:max-h-[405px] w-auto object-contain select-none"
-              style={{
-                maskImage:
-                  'linear-gradient(to bottom, black 85%, transparent 100%)',
-                WebkitMaskImage:
-                  'linear-gradient(to bottom, black 85%, transparent 100%)',
-              }}
             />
           )}
 

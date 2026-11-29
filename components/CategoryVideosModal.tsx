@@ -1,15 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import {
-  X,
-  ExternalLink,
-  ChevronLeft,
-  ChevronRight,
-  Sparkles,
-  Film,
-} from 'lucide-react';
+import { X, ChevronLeft, Film } from 'lucide-react';
 import { Category, VideoWork } from '@/types/portfolio';
 import { LiveVideoTile } from './LiveVideoTile';
 import { VideoEmbed } from './VideoEmbed';
@@ -71,14 +63,6 @@ export function CategoryVideosModal({
     currentCategory.slug.includes('head-talking') ||
     currentCategory.slug.includes('real-estate');
 
-  const cycleExpanded = (dir: -1 | 1) => {
-    if (!expandedWork || categoryWorks.length === 0) return;
-    const idx = categoryWorks.findIndex((w) => w.id === expandedWork.id);
-    if (idx === -1) return;
-    const nextIdx = (idx + dir + categoryWorks.length) % categoryWorks.length;
-    setExpandedWork(categoryWorks[nextIdx]);
-  };
-
   return (
     <div
       className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
@@ -94,10 +78,6 @@ export function CategoryVideosModal({
         {/* Modal Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-white/10 pr-10">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#10b981]/20 border border-[#10b981]/45 text-[#86efac] text-[10px] font-bold tracking-widest uppercase mb-2">
-              <Sparkles className="w-3 h-3" />
-              <span>LIVE AUTO-LOOP</span>
-            </div>
             <h2 className="font-display font-black uppercase text-2xl sm:text-3xl tracking-tight text-white">
               {currentCategory.shortTitle}
             </h2>
