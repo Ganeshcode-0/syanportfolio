@@ -25,7 +25,7 @@ export function CategoryCard({
     <button
       type="button"
       onClick={() => onOpenCategory(category.id)}
-      className="group w-full text-left block rounded-[28px] bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/80 p-5 sm:p-6 transition-all duration-300 hover:-translate-y-1 shadow-[0_10px_30px_rgba(0,0,0,0.16)] hover:shadow-[0_14px_38px_rgba(16,185,129,0.3)] relative overflow-hidden"
+      className="group w-full text-left block rounded-[28px] bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/80 p-5 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 shadow-md hover:shadow-lg relative overflow-hidden"
     >
       <div className="flex items-center justify-between gap-3 pb-4">
         <CategoryBadgeGraphic iconKey={category.iconKey} />

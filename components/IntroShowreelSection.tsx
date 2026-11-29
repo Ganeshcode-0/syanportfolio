@@ -257,7 +257,7 @@ export function IntroShowreelSection({
         {/* DEDICATED CONTROL BAR (Play/Pause + Voice ON/OFF) */}
         {parsed.embedUrl && (
           <div className="absolute bottom-3.5 inset-x-0 z-30 flex items-center justify-center pointer-events-none">
-            <div className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/90 border border-[#10b981]/50 shadow-2xl backdrop-blur-sm">
+            <div className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0b0b10]/95 border border-[#10b981]/50 shadow-xl">
               <button
                 type="button"
                 onClick={handleTogglePlay}
