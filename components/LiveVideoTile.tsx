@@ -69,6 +69,13 @@ export function LiveVideoTile({
       className="group cursor-pointer rounded-3xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/80 p-3 sm:p-3.5 transition-all duration-300 hover:-translate-y-1 shadow-sm hover:shadow-[0_14px_35px_rgba(16,185,129,0.25)] flex flex-col justify-between"
     >
       <div
+        style={{
+          WebkitMaskImage: '-webkit-radial-gradient(white, black)',
+          maskImage: 'radial-gradient(white, black)',
+          isolation: 'isolate',
+          transform: 'translateZ(0)',
+          borderRadius: '1rem',
+        }}
         className={`relative w-full rounded-2xl overflow-hidden bg-black ${
           isVertical ? 'aspect-[9/16]' : 'aspect-video'
         }`}
@@ -82,7 +89,8 @@ export function LiveVideoTile({
             muted={isMuted}
             playsInline
             preload="metadata"
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            style={{ borderRadius: 'inherit' }}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] rounded-2xl"
           />
         ) : parsed.type === 'instagram' ? (
           <div className="w-full h-full relative bg-gradient-to-br from-[#120a1a] to-[#072418] flex flex-col items-center justify-center p-4 text-center">
@@ -107,9 +115,12 @@ export function LiveVideoTile({
           (parsed.type === 'youtube' ||
             parsed.type === 'vimeo' ||
             parsed.type === 'gdrive') ? (
-          <div className="relative w-full h-full overflow-hidden pointer-events-none bg-black">
+          <div
+            style={{ borderRadius: 'inherit' }}
+            className="relative w-full h-full overflow-hidden pointer-events-none bg-black rounded-2xl"
+          >
             {/* Top Guard Strip (Zero YouTube Header Bleed) */}
-            <div className="pointer-events-none absolute top-0 inset-x-0 h-3 bg-black z-10" />
+            <div className="pointer-events-none absolute top-0 inset-x-0 h-4 bg-black z-10" />
 
             <iframe
               src={
@@ -119,16 +130,15 @@ export function LiveVideoTile({
                       mute: true,
                       loop: true,
                       controls: false,
+                      origin: typeof window !== 'undefined' ? window.location.origin : undefined,
                     })
                   : parsed.embedUrl
               }
               title={work.title}
               className={`border-0 pointer-events-none ${
                 parsed.type === 'youtube'
-                  ? `absolute ${
-                      isVertical
-                        ? '-top-[125px] -left-[12%] w-[124%] h-[calc(100%+250px)]'
-                        : '-top-[92px] sm:-top-[98px] -left-[8%] w-[116%] h-[calc(100%+184px)] sm:h-[calc(100%+196px)]'
+                  ? `absolute inset-0 w-full h-full origin-center ${
+                      isVertical ? 'scale-[1.32]' : 'scale-[1.25]'
                     }`
                   : 'w-full h-full'
               }`}

@@ -17,6 +17,7 @@ export function IntroShowreelSection({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const userPausedRef = useRef(false);
 
   const parsed = parseVideoUrl(showreel?.videoUrl || '');
 
@@ -43,6 +44,26 @@ export function IntroShowreelSection({
     }
   }, []);
 
+  // Instant pause execution with 0ms delay
+  const pausePlaybackImmediately = useCallback(() => {
+    if (videoRef.current) {
+      videoRef.current.pause();
+    }
+    sendYouTubeCommand('pauseVideo');
+    setIsPlaying(false);
+  }, [sendYouTubeCommand]);
+
+  // Safe play execution (respects user manual pause)
+  const resumePlayback = useCallback(() => {
+    if (userPausedRef.current) return;
+    if (parsed.type === 'mp4' && videoRef.current) {
+      videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+    } else if (parsed.type === 'youtube') {
+      sendYouTubeCommand('playVideo');
+      setIsPlaying(true);
+    }
+  }, [parsed.type, sendYouTubeCommand]);
+
   // Autoplay with voice on initial load
   useEffect(() => {
     if (parsed.type === 'mp4') {
@@ -62,53 +83,82 @@ export function IntroShowreelSection({
           video.play().then(() => setIsPlaying(true)).catch(() => {});
         });
     }
-  }, [parsed.type, userPaused]);
+  }, [parsed.type]);
 
-  // IntersectionObserver: gracefully debounced auto-pause when scrolled out of view
-  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
+  // Instant scroll-out pause & scroll-in auto resume
   useEffect(() => {
-    const element = parsed.type === 'mp4' ? videoRef.current : containerRef.current;
-    if (!element) return;
+    const container = containerRef.current;
+    if (!container) return;
 
+    // 1. Direct window scroll listener: immediately checks bounding rect on every scroll frame
+    const handleScroll = () => {
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+
+      // If top is below screen or bottom is above screen (with 30px buffer) -> INSTANT PAUSE
+      if (rect.bottom < 30 || rect.top > vh - 30) {
+        if (videoRef.current && !videoRef.current.paused) {
+          videoRef.current.pause();
+          setIsPlaying(false);
+        }
+        sendYouTubeCommand('pauseVideo');
+        setIsPlaying(false);
+      } else if (!userPausedRef.current && rect.top >= -50 && rect.bottom <= vh + 50) {
+        // Returned safely into visible viewport
+        if (parsed.type === 'mp4' && videoRef.current && videoRef.current.paused) {
+          videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+        } else if (parsed.type === 'youtube') {
+          sendYouTubeCommand('playVideo');
+          setIsPlaying(true);
+        }
+      }
+    };
+
+    // 2. High-precision IntersectionObserver
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
 
-        if (scrollTimeoutRef.current) {
-          clearTimeout(scrollTimeoutRef.current);
-        }
-
-        scrollTimeoutRef.current = setTimeout(() => {
-          if (entry.isIntersecting) {
-            if (!userPaused) {
-              if (parsed.type === 'mp4' && videoRef.current) {
-                videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
-              } else if (parsed.type === 'youtube') {
-                sendYouTubeCommand('playVideo');
-                setIsPlaying(true);
-              }
-            }
-          } else {
-            if (parsed.type === 'mp4' && videoRef.current) {
-              videoRef.current.pause();
-            } else if (parsed.type === 'youtube') {
-              sendYouTubeCommand('pauseVideo');
-            }
-            setIsPlaying(false);
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.2) {
+          // Scrolled out of view -> Pause immediately without delay
+          pausePlaybackImmediately();
+        } else if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+          if (!userPausedRef.current) {
+            resumePlayback();
           }
-        }, 180);
+        }
       },
-      { threshold: 0.15 }
+      { threshold: [0, 0.15, 0.35, 0.6] }
     );
 
-    observer.observe(element);
+    observer.observe(container);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+
+    // Pause immediately when tab/app goes into background
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        pausePlaybackImmediately();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // Pause immediately on custom 'pause-showcase' event (e.g. when category modal opens)
+    const handlePauseEvent = () => {
+      pausePlaybackImmediately();
+    };
+    window.addEventListener('pause-showcase', handlePauseEvent);
+
     return () => {
       observer.disconnect();
-      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pause-showcase', handlePauseEvent);
     };
-  }, [parsed.type, userPaused, sendYouTubeCommand]);
+  }, [parsed.type, pausePlaybackImmediately, resumePlayback, sendYouTubeCommand]);
 
   if (!showreel?.enabled) return null;
 
@@ -118,6 +168,7 @@ export function IntroShowreelSection({
     if (isPlaying) {
       setIsPlaying(false);
       setUserPaused(true);
+      userPausedRef.current = true;
       if (parsed.type === 'mp4' && videoRef.current) {
         videoRef.current.pause();
       } else if (parsed.type === 'youtube') {
@@ -126,6 +177,7 @@ export function IntroShowreelSection({
     } else {
       setIsPlaying(true);
       setUserPaused(false);
+      userPausedRef.current = false;
       if (parsed.type === 'mp4' && videoRef.current) {
         videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
       } else if (parsed.type === 'youtube') {
@@ -139,6 +191,7 @@ export function IntroShowreelSection({
     e.stopPropagation();
     setIsPlaying(true);
     setUserPaused(false);
+    userPausedRef.current = false;
     if (parsed.type === 'mp4' && videoRef.current) {
       videoRef.current.currentTime = 0;
       videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
@@ -166,10 +219,17 @@ export function IntroShowreelSection({
       id="showreel"
       className="relative w-full max-w-[760px] mx-auto px-4 sm:px-6 pt-2 pb-10 scroll-mt-24"
     >
-      {/* Sleek, Proportional 16:9 Showcase Frame */}
+      {/* Sleek, Proportional 16:9 Showcase Frame with Precision Curved Fit */}
       <div
         ref={containerRef}
         onClick={() => handleTogglePlay()}
+        style={{
+          WebkitMaskImage: '-webkit-radial-gradient(white, black)',
+          maskImage: 'radial-gradient(white, black)',
+          isolation: 'isolate',
+          transform: 'translateZ(0)',
+          borderRadius: '1.5rem',
+        }}
         className="group cursor-pointer relative w-full aspect-video rounded-3xl overflow-hidden bg-black border border-[var(--border)] hover:border-[#10b981]/80 shadow-lg hover:shadow-xl transition-all duration-200 select-none"
       >
         {parsed.embedUrl && parsed.type === 'mp4' ? (
@@ -182,13 +242,17 @@ export function IntroShowreelSection({
             muted={isMuted}
             playsInline
             preload="metadata"
-            className="w-full h-full object-cover"
+            style={{ borderRadius: 'inherit' }}
+            className="w-full h-full object-cover rounded-3xl"
           />
         ) : parsed.embedUrl && parsed.type === 'youtube' ? (
-          /* Cropped YouTube iframe wrapper: clips out YouTube title, channel name, and top controls */
-          <div className="relative w-full h-full overflow-hidden pointer-events-none bg-black">
+          /* Cropped YouTube iframe wrapper: clips out YouTube title, channel name, and top controls while cleanly fitting 16:9 curve */
+          <div
+            style={{ borderRadius: 'inherit' }}
+            className="relative w-full h-full overflow-hidden rounded-3xl pointer-events-none bg-black"
+          >
             {/* Top Guard Strip (Zero YouTube Header Bleed) */}
-            <div className="pointer-events-none absolute top-0 inset-x-0 h-3 bg-black z-10" />
+            <div className="pointer-events-none absolute top-0 inset-x-0 h-4 bg-black z-10" />
 
             <iframe
               ref={iframeRef}
@@ -197,14 +261,18 @@ export function IntroShowreelSection({
                 mute: isMuted,
                 loop: true,
                 controls: false,
+                origin: typeof window !== 'undefined' ? window.location.origin : undefined,
               })}
               title={showreel.title || 'Showcase Reel'}
-              className="absolute -top-[92px] sm:-top-[98px] -left-[8%] w-[116%] h-[calc(100%+184px)] sm:h-[calc(100%+196px)] border-0"
+              className="absolute inset-0 w-full h-full scale-[1.25] origin-center border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             />
           </div>
         ) : parsed.embedUrl && (parsed.type === 'vimeo' || parsed.type === 'gdrive') ? (
-          <div className="relative w-full h-full overflow-hidden pointer-events-none">
+          <div
+            style={{ borderRadius: 'inherit' }}
+            className="relative w-full h-full overflow-hidden rounded-3xl pointer-events-none"
+          >
             <iframe
               src={parsed.embedUrl}
               title={showreel.title || 'Showcase Reel'}
@@ -220,6 +288,9 @@ export function IntroShowreelSection({
             </span>
           </div>
         )}
+
+        {/* Sharp Inner Curved Accent Border */}
+        <div className="pointer-events-none absolute inset-0 rounded-3xl border border-[#10b981]/30 group-hover:border-[#10b981]/70 transition-colors z-20" />
 
         {/* TOP RIGHT SIDE: Speaker button to toggle voice on/off */}
         <button

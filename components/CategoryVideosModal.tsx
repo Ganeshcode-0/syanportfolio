@@ -29,6 +29,9 @@ export function CategoryVideosModal({
 
   useEffect(() => {
     setExpandedWork(null);
+    if (activeCategoryId && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('pause-showcase'));
+    }
   }, [activeCategoryId]);
 
   useEffect(() => {

@@ -111,6 +111,13 @@ export function VideoEmbed({
 
   return (
     <div
+      style={{
+        WebkitMaskImage: '-webkit-radial-gradient(white, black)',
+        maskImage: 'radial-gradient(white, black)',
+        isolation: 'isolate',
+        transform: 'translateZ(0)',
+        borderRadius: '1rem',
+      }}
       className={`relative w-full mx-auto overflow-hidden rounded-2xl bg-black border border-[var(--border)] flex items-center justify-center group select-none shadow-2xl ${
         isVertical ? 'max-w-[340px] aspect-[9/16]' : 'aspect-video'
       }`}
@@ -133,7 +140,8 @@ export function VideoEmbed({
           muted={isMuted}
           preload="metadata"
           onClick={handleTogglePlay}
-          className="w-full h-full object-cover cursor-pointer"
+          style={{ borderRadius: 'inherit' }}
+          className="w-full h-full object-cover cursor-pointer rounded-2xl"
         />
       )}
 
@@ -165,10 +173,11 @@ export function VideoEmbed({
       {parsed.embedUrl && parsed.type === 'youtube' && (
         <div
           onClick={handleTogglePlay}
-          className="relative w-full h-full overflow-hidden cursor-pointer bg-black"
+          style={{ borderRadius: 'inherit' }}
+          className="relative w-full h-full overflow-hidden cursor-pointer bg-black rounded-2xl"
         >
           {/* Top Guard Strip (Zero YouTube Header Bleed) */}
-          <div className="pointer-events-none absolute top-0 inset-x-0 h-3 bg-black z-10" />
+          <div className="pointer-events-none absolute top-0 inset-x-0 h-4 bg-black z-10" />
 
           <iframe
             ref={iframeRef}
@@ -177,14 +186,13 @@ export function VideoEmbed({
               mute: isMuted,
               loop: true,
               controls: false,
+              origin: typeof window !== 'undefined' ? window.location.origin : undefined,
             })}
             title={title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             allowFullScreen
-            className={`absolute border-0 pointer-events-none ${
-              isVertical
-                ? '-top-[125px] -left-[12%] w-[124%] h-[calc(100%+250px)]'
-                : '-top-[92px] sm:-top-[98px] -left-[8%] w-[116%] h-[calc(100%+184px)] sm:h-[calc(100%+196px)]'
+            className={`absolute inset-0 w-full h-full border-0 pointer-events-none origin-center ${
+              isVertical ? 'scale-[1.32]' : 'scale-[1.25]'
             }`}
           />
         </div>
