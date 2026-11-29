@@ -252,50 +252,6 @@ export function VideoEmbed({
           </span>
         </div>
       )}
-
-      {/* BOTTOM CONTROL BAR (Always accessible on hover or tap) */}
-      {parsed.embedUrl && parsed.type !== 'instagram' && parsed.type !== 'external' && (
-        <div className="absolute bottom-0 inset-x-0 z-20 p-3 bg-gradient-to-t from-black/90 via-black/50 to-transparent flex items-center justify-between opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleTogglePlay();
-            }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-black/80 border border-white/20 hover:border-[#10b981] text-xs font-bold text-white transition-colors"
-          >
-            {isPlaying ? (
-              <>
-                <Pause className="w-3.5 h-3.5 text-[#4ade80]" />
-                <span>Pause</span>
-              </>
-            ) : (
-              <>
-                <Play className="w-3.5 h-3.5 text-[#4ade80] fill-current" />
-                <span>Play</span>
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleToggleSound}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-black/80 border border-white/20 hover:border-[#10b981] text-xs font-bold text-white transition-colors"
-          >
-            {isMuted ? (
-              <>
-                <VolumeX className="w-3.5 h-3.5 text-slate-300" />
-                <span>Unmute</span>
-              </>
-            ) : (
-              <>
-                <Volume2 className="w-3.5 h-3.5 text-[#4ade80]" />
-                <span>Mute</span>
-              </>
-            )}
-          </button>
-        </div>
-      )}
     </div>
   );
 }

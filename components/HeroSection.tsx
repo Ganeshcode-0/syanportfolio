@@ -281,7 +281,7 @@ export function HeroSection({
           {profile.greeting} <span className="animate-wave">👋</span>
         </p>
 
-        <div className="relative w-full max-w-[360px] h-[390px] sm:h-[430px] flex items-end justify-center orbit-stage">
+        <div className="relative w-full max-w-[360px] h-[390px] sm:h-[430px] flex items-end justify-center">
           <div className="absolute top-2 left-0 right-0 z-0 pointer-events-none select-none">
             <div className="font-display font-black uppercase text-[2.85rem] sm:text-[3.5rem] leading-[0.9] tracking-[-2px]">
               <span className="text-[var(--dark)]">{profile.line1} </span>
@@ -291,15 +291,8 @@ export function HeroSection({
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 flex items-center justify-center z-0 pointer-events-none"
-            style={{ clipPath: 'polygon(0 0, 100% 0, 100% 54%, 0 54%)' }}
-          >
-            <div className="w-[330px] h-[330px] sm:w-[370px] sm:h-[370px] orbit-ring-3d">
-              <div className="w-full h-full rounded-full border-[14px] border-[#10b981]/25 dark:border-emerald-400/20 shadow-[0_0_24px_rgba(16,185,129,0.4)] orbit-spinner relative">
-                <div className="w-5 h-5 rounded-full bg-gradient-to-br from-emerald-300 to-lime-400 shadow-[0_0_18px_#4ade80] absolute -top-3 left-1/2 -translate-x-1/2" />
-              </div>
-            </div>
-          </div>
+            className="absolute bottom-10 w-[260px] h-[260px] rounded-full bg-[#10b981]/20 blur-[50px] pointer-events-none"
+          />
 
           {profile.showPhoto && profile.portraitUrl && (
             <img
@@ -308,24 +301,12 @@ export function HeroSection({
               className="relative z-10 max-h-[370px] sm:max-h-[405px] w-auto object-contain select-none"
               style={{
                 maskImage:
-                  'linear-gradient(to bottom, black 82%, transparent 100%)',
+                  'linear-gradient(to bottom, black 85%, transparent 100%)',
                 WebkitMaskImage:
-                  'linear-gradient(to bottom, black 82%, transparent 100%)',
+                  'linear-gradient(to bottom, black 85%, transparent 100%)',
               }}
             />
           )}
-
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 flex items-center justify-center pointer-events-none"
-            style={{ zIndex: 15, clipPath: 'polygon(0 54%, 100% 54%, 100% 100%, 0 100%)' }}
-          >
-            <div className="w-[330px] h-[330px] sm:w-[370px] sm:h-[370px] orbit-ring-3d">
-              <div className="w-full h-full rounded-full border-[14px] border-[#10b981]/35 dark:border-emerald-400/30 shadow-[0_0_24px_rgba(16,185,129,0.5)] orbit-spinner relative">
-                <div className="w-5 h-5 rounded-full bg-gradient-to-br from-emerald-300 to-lime-400 shadow-[0_0_18px_#4ade80] absolute -top-3 left-1/2 -translate-x-1/2" />
-              </div>
-            </div>
-          </div>
 
           <div className="absolute top-2 left-0 right-0 z-20 pointer-events-none select-none">
             <div className="font-display font-black uppercase text-[2.85rem] sm:text-[3.5rem] leading-[0.9] tracking-[-2px] stroke-title-hero opacity-85">

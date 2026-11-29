@@ -13,10 +13,7 @@ const NAV_ITEMS = [
   { id: 'home', label: 'HOME', href: '/#home' },
   { id: 'showreel', label: 'SHOWREEL', href: '/#showreel' },
   { id: 'works', label: 'CATEGORIES', href: '/#works' },
-  { id: 'head-talking', label: 'HEAD TALKING', href: '/works/head-talking' },
-  { id: 'motion-graphics', label: 'MOTION', href: '/works/motion-graphics' },
-  { id: 'real-estate', label: 'REAL ESTATE', href: '/works/real-estate' },
-  { id: 'saas-animations', label: 'SAAS', href: '/works/saas-animations' },
+  { id: 'contact', label: 'CONTACT', href: '/#contact' },
 ];
 
 export function Navbar({ monogram, brandName }: NavbarProps) {

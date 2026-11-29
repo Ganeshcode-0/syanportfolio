@@ -121,14 +121,6 @@ export function CategoryVideosModal({
                 </button>
               );
             })}
-
-            <Link
-              href={`/works/${currentCategory.slug}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/15 hover:border-[#10b981] text-xs font-bold text-[#86efac]"
-            >
-              <span>Full Page</span>
-              <ExternalLink className="w-3 h-3" />
-            </Link>
           </div>
         </div>
 
@@ -141,56 +133,35 @@ export function CategoryVideosModal({
           <X className="w-4 h-4" />
         </button>
 
-        {/* Single Video Expanded Focus View OR All Category Auto-Looping Videos */}
+        {/* Single Video Focused View (Centered, No Side Buttons) OR Category Grid */}
         {expandedWork ? (
-          <div className="grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-6 items-center">
-            <VideoEmbed
-              videoUrl={expandedWork.videoUrl}
-              posterUrl={expandedWork.posterUrl}
-              title={expandedWork.title}
-              aspectRatio={expandedWork.aspectRatio}
-              autoPlay
-            />
+          <div className="flex flex-col items-center justify-center max-w-2xl mx-auto space-y-4">
+            <button
+              type="button"
+              onClick={() => setExpandedWork(null)}
+              className="self-start inline-flex items-center gap-1.5 text-xs font-bold text-[#86efac] hover:text-white transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>Back to all {currentCategory.shortTitle} reels</span>
+            </button>
 
-            <div className="space-y-4">
-              <button
-                type="button"
-                onClick={() => setExpandedWork(null)}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#86efac] hover:text-white"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span>Back to {currentCategory.shortTitle} Videos</span>
-              </button>
+            <div className="w-full">
+              <VideoEmbed
+                videoUrl={expandedWork.videoUrl}
+                posterUrl={expandedWork.posterUrl}
+                title={expandedWork.title}
+                aspectRatio={expandedWork.aspectRatio}
+                autoPlay
+              />
+            </div>
 
-              <h3 className="font-display font-black text-2xl text-white">
+            <div className="w-full text-center">
+              <h3 className="font-display font-black text-lg text-white">
                 {expandedWork.title}
               </h3>
-              <p className="text-xs font-semibold text-slate-400">
-                {currentCategory.shortTitle} • {expandedWork.aspectRatio} •{' '}
-                {expandedWork.durationLabel}
+              <p className="text-xs text-slate-400 mt-1">
+                {currentCategory.shortTitle} • {expandedWork.aspectRatio}
               </p>
-              <p className="text-sm leading-relaxed text-slate-300">
-                {expandedWork.description}
-              </p>
-
-              <div className="flex items-center gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => cycleExpanded(-1)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-white hover:border-[#10b981]"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  <span>Previous</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => cycleExpanded(1)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#10b981] hover:bg-[#059669] text-xs font-extrabold text-black"
-                >
-                  <span>Next</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
             </div>
           </div>
         ) : categoryWorks.length > 0 ? (
