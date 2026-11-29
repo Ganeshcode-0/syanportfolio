@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowRight, Film, RotateCw } from 'lucide-react';
+import { ArrowRight, Film } from 'lucide-react';
 import { Category, VideoWork } from '@/types/portfolio';
 import { CategoryBadgeGraphic } from './CategoryBadgeGraphic';
 import { LiveVideoTile } from './LiveVideoTile';
@@ -32,11 +32,8 @@ export function CategoryCard({
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-0.5">
-            <span className="text-[10px] font-bold tracking-wider uppercase text-[#10b981] flex items-center gap-1">
-              <RotateCw
-                className="w-2.5 h-2.5 animate-spin"
-                style={{ animationDuration: '5s' }}
-              />
+            <span className="text-[10px] font-bold tracking-wider uppercase text-[#10b981] flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#10b981]" />
               <span>LIVE PREVIEW</span>
             </span>
           </div>

@@ -76,14 +76,23 @@ export function IntroShowreelSection({
     }
   }, [parsed.type, userPaused]);
 
-  // IntersectionObserver: auto-pause when scrolled out of view, auto-resume when scrolled back in
+  // IntersectionObserver: gracefully debounced auto-pause when scrolled out of view
+  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
   useEffect(() => {
     const element = parsed.type === 'mp4' ? videoRef.current : containerRef.current;
     if (!element) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
+        const entry = entries[0];
+        if (!entry) return;
+
+        if (scrollTimeoutRef.current) {
+          clearTimeout(scrollTimeoutRef.current);
+        }
+
+        scrollTimeoutRef.current = setTimeout(() => {
           if (entry.isIntersecting) {
             if (!userPaused) {
               if (parsed.type === 'mp4' && videoRef.current) {
@@ -101,13 +110,16 @@ export function IntroShowreelSection({
             }
             setIsPlaying(false);
           }
-        });
+        }, 180);
       },
-      { threshold: 0.1 }
+      { threshold: 0.15 }
     );
 
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+    };
   }, [parsed.type, userPaused, sendYouTubeCommand]);
 
   if (!showreel?.enabled) return null;
