@@ -108,16 +108,16 @@ export function IntroShowreelSection({
       const rect = containerRef.current.getBoundingClientRect();
       const vh = window.innerHeight || document.documentElement.clientHeight;
 
-      // If top is below screen or bottom is above screen (with 30px buffer) -> INSTANT PAUSE
-      if (rect.bottom < 30 || rect.top > vh - 30) {
+      // When scrolled out of main view (e.g. scrolled down to works) -> INSTANT PAUSE
+      if (rect.bottom < 100 || rect.top > vh - 100) {
         if (videoRef.current && !videoRef.current.paused) {
           videoRef.current.pause();
           setIsPlaying(false);
         }
         sendYouTubeCommand('pauseVideo');
         setIsPlaying(false);
-      } else if (!userPausedRef.current && rect.top >= -50 && rect.bottom <= vh + 50) {
-        // Returned safely into visible viewport
+      } else if (!userPausedRef.current && rect.top >= -20 && rect.bottom <= vh + 20) {
+        // Returned safely into full viewport
         if (parsed.type === 'mp4' && videoRef.current && videoRef.current.paused) {
           videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
         } else if (parsed.type === 'youtube') {
@@ -133,16 +133,16 @@ export function IntroShowreelSection({
         const entry = entries[0];
         if (!entry) return;
 
-        if (!entry.isIntersecting || entry.intersectionRatio < 0.2) {
-          // Scrolled out of view -> Pause immediately without delay
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.45) {
+          // Scrolled out of view -> Pause immediately
           pausePlaybackImmediately();
-        } else if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+        } else if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
           if (!userPausedRef.current) {
             resumePlayback();
           }
         }
       },
-      { threshold: [0, 0.15, 0.35, 0.6] }
+      { threshold: [0, 0.25, 0.45, 0.6, 0.8] }
     );
 
     observer.observe(container);
@@ -264,22 +264,15 @@ export function IntroShowreelSection({
             className="w-full h-full object-cover rounded-3xl"
           />
         ) : parsed.embedUrl && parsed.type === 'youtube' ? (
-          /* Cropped YouTube iframe wrapper: clips out YouTube title, channel name, and top controls while cleanly fitting 16:9 curve */
           <div
             style={{ borderRadius: 'inherit' }}
             className="relative w-full h-full overflow-hidden rounded-3xl pointer-events-none bg-black"
           >
-            {/* Top Guard Strip: Completely covers YouTube channel header, title, and buttons */}
-            <div className="pointer-events-none absolute top-0 inset-x-0 h-14 sm:h-16 bg-black z-10" />
-
-            {/* Bottom Guard Strip: Completely covers YouTube watermark / logo */}
-            <div className="pointer-events-none absolute bottom-0 inset-x-0 h-10 sm:h-12 bg-black z-10" />
-
             <iframe
               ref={iframeRef}
               src={youtubeEmbedSrc}
               title={showreel.title || 'Showcase Reel'}
-              className="absolute inset-0 w-full h-full scale-[1.35] origin-center border-0 pointer-events-none"
+              className="absolute inset-0 w-full h-full border-0 pointer-events-none rounded-3xl"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             />
           </div>

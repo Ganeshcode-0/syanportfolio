@@ -69,7 +69,7 @@ export function LiveVideoTile({
     });
   }, [parsed.embedUrl, parsed.type]);
 
-  // Toggle Play / Pause inline
+  // Toggle Play / Pause inline (Zero modals, zero full-page takeovers)
   const handleTogglePlay = (e?: React.MouseEvent) => {
     e?.stopPropagation();
     if (isPlaying) {
@@ -80,6 +80,10 @@ export function LiveVideoTile({
         sendYouTubeCommand('pauseVideo');
       }
     } else {
+      // Pause showcase reel whenever a reel starts playing
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('pause-showcase'));
+      }
       setIsPlaying(true);
       if (parsed.type === 'mp4' && videoRef.current) {
         videoRef.current.play().catch(() => {});
@@ -89,7 +93,7 @@ export function LiveVideoTile({
     }
   };
 
-  // Toggle Voice ON / Voice OFF ONLY (Never pauses, stops, or reloads video)
+  // Toggle Voice ON / Voice OFF ONLY (Strictly sound toggle, never pauses, stops or reloads video)
   const handleToggleSound = (e: React.MouseEvent) => {
     e.stopPropagation();
     const nextMuted = !isMuted;
@@ -97,14 +101,8 @@ export function LiveVideoTile({
 
     if (parsed.type === 'mp4' && videoRef.current) {
       videoRef.current.muted = nextMuted;
-      if (isPlaying && videoRef.current.paused) {
-        videoRef.current.play().catch(() => {});
-      }
     } else if (parsed.type === 'youtube') {
       sendYouTubeCommand(nextMuted ? 'mute' : 'unMute');
-      if (isPlaying) {
-        sendYouTubeCommand('playVideo');
-      }
     }
   };
 
@@ -199,19 +197,11 @@ export function LiveVideoTile({
             style={{ borderRadius: 'inherit' }}
             className="relative w-full h-full overflow-hidden pointer-events-none bg-black rounded-2xl"
           >
-            {/* Top Guard Strip: Completely covers YouTube channel header, title, and buttons */}
-            <div className="pointer-events-none absolute top-0 inset-x-0 h-14 sm:h-16 bg-black z-10" />
-
-            {/* Bottom Guard Strip: Completely covers YouTube watermark / logo */}
-            <div className="pointer-events-none absolute bottom-0 inset-x-0 h-10 sm:h-12 bg-black z-10" />
-
             <iframe
               ref={iframeRef}
               src={youtubeEmbedSrc}
               title={work.title}
-              className={`border-0 pointer-events-none absolute inset-0 w-full h-full origin-center ${
-                isVertical ? 'scale-[1.45]' : 'scale-[1.35]'
-              }`}
+              className="border-0 pointer-events-none absolute inset-0 w-full h-full rounded-2xl"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             />
           </div>

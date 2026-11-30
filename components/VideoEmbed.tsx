@@ -187,28 +187,20 @@ export function VideoEmbed({
         </div>
       )}
 
-      {/* YouTube Embed with Clean Cropping (Hides YouTube Titles, Channel, Buttons) */}
+      {/* YouTube Embed: Fits 100% cleanly without cropping */}
       {parsed.embedUrl && parsed.type === 'youtube' && (
         <div
           onClick={handleTogglePlay}
           style={{ borderRadius: 'inherit' }}
           className="relative w-full h-full overflow-hidden cursor-pointer bg-black rounded-2xl"
         >
-          {/* Top Guard Strip: Completely covers YouTube channel header, title, and buttons */}
-          <div className="pointer-events-none absolute top-0 inset-x-0 h-14 sm:h-16 bg-black z-10" />
-
-          {/* Bottom Guard Strip: Completely covers YouTube watermark / logo */}
-          <div className="pointer-events-none absolute bottom-0 inset-x-0 h-10 sm:h-12 bg-black z-10" />
-
           <iframe
             ref={iframeRef}
             src={youtubeEmbedSrc}
             title={title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             allowFullScreen
-            className={`absolute inset-0 w-full h-full border-0 pointer-events-none origin-center ${
-              isVertical ? 'scale-[1.45]' : 'scale-[1.35]'
-            }`}
+            className="absolute inset-0 w-full h-full border-0 pointer-events-none rounded-2xl"
           />
         </div>
       )}
