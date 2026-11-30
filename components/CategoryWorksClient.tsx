@@ -31,8 +31,6 @@ export function CategoryWorksClient({
   works,
   contact,
 }: CategoryWorksClientProps) {
-  const [modalWorkId, setModalWorkId] = useState<string | null>(null);
-
   const publishedWorks = works
     .filter((w) => w.published)
     .sort((a, b) => a.displayOrder - b.displayOrder);
@@ -40,16 +38,6 @@ export function CategoryWorksClient({
   const isVerticalCategory =
     category.slug.includes('head-talking') ||
     category.slug.includes('real-estate');
-
-  const modalWork = publishedWorks.find((w) => w.id === modalWorkId) || null;
-
-  function cycleModal(dir: -1 | 1) {
-    if (!modalWork || publishedWorks.length === 0) return;
-    const idx = publishedWorks.findIndex((w) => w.id === modalWork.id);
-    if (idx === -1) return;
-    const nextIdx = (idx + dir + publishedWorks.length) % publishedWorks.length;
-    setModalWorkId(publishedWorks[nextIdx].id);
-  }
 
   return (
     <div className="min-h-screen flex flex-col pb-28">
@@ -103,7 +91,7 @@ export function CategoryWorksClient({
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#10b981]/15 border border-[#10b981]/35 text-[#4ade80] text-[11px] font-bold tracking-widest uppercase mb-3">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>LIVE AUTO-LOOP</span>
+                <span>INLINE PLAYBACK • TAP TO PLAY</span>
               </div>
               <h1 className="font-display font-black uppercase text-3xl sm:text-5xl tracking-tight text-[var(--dark)]">
                 {category.shortTitle}
@@ -130,7 +118,6 @@ export function CategoryWorksClient({
                 key={work.id}
                 work={work}
                 isVerticalDefault={isVerticalCategory}
-                onExpand={(w) => setModalWorkId(w.id)}
               />
             ))}
           </div>
@@ -150,70 +137,6 @@ export function CategoryWorksClient({
           </div>
         )}
       </main>
-
-      {modalWork && (
-        <div
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
-          onClick={() => setModalWorkId(null)}
-        >
-          <div
-            className="w-full max-w-4xl rounded-3xl bg-[#111116] border border-white/15 p-5 sm:p-7 relative shadow-2xl max-h-[92vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setModalWorkId(null)}
-              aria-label="Close Video Player"
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-[#10b981] hover:text-black text-white flex items-center justify-center transition-colors z-10"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-6 items-center">
-              <VideoEmbed
-                videoUrl={modalWork.videoUrl}
-                posterUrl={modalWork.posterUrl}
-                title={modalWork.title}
-                aspectRatio={modalWork.aspectRatio}
-                autoPlay
-              />
-
-              <div className="flex flex-col gap-4 pr-2">
-                <span className="text-xs font-bold tracking-wider uppercase text-[#4ade80]">
-                  {category.shortTitle} • {modalWork.aspectRatio}
-                </span>
-                <h3 className="font-display font-black text-2xl text-white">
-                  {modalWork.title}
-                </h3>
-                {modalWork.description && (
-                  <p className="text-sm leading-relaxed text-slate-300">
-                    {modalWork.description}
-                  </p>
-                )}
-
-                <div className="flex items-center gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => cycleModal(-1)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-white hover:border-[#10b981]"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                    <span>Previous</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => cycleModal(1)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#10b981] hover:bg-[#059669] text-xs font-extrabold text-black"
-                  >
-                    <span>Next</span>
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       <ContactSection
         contact={contact}

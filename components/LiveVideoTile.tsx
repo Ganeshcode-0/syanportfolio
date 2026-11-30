@@ -89,7 +89,7 @@ export function LiveVideoTile({
     }
   };
 
-  // Toggle Voice ON / Voice OFF
+  // Toggle Voice ON / Voice OFF ONLY (Never pauses, stops, or reloads video)
   const handleToggleSound = (e: React.MouseEvent) => {
     e.stopPropagation();
     const nextMuted = !isMuted;
@@ -97,8 +97,14 @@ export function LiveVideoTile({
 
     if (parsed.type === 'mp4' && videoRef.current) {
       videoRef.current.muted = nextMuted;
+      if (isPlaying && videoRef.current.paused) {
+        videoRef.current.play().catch(() => {});
+      }
     } else if (parsed.type === 'youtube') {
       sendYouTubeCommand(nextMuted ? 'mute' : 'unMute');
+      if (isPlaying) {
+        sendYouTubeCommand('playVideo');
+      }
     }
   };
 
@@ -250,19 +256,16 @@ export function LiveVideoTile({
           )}
         </button>
 
-        {/* Center Pause Indicator when paused */}
+        {/* ONLY ONE PLAY BUTTON: Clean Single Center Button When Paused */}
         {!isPlaying && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/55 transition-all">
-            <span className="w-12 h-12 rounded-full bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_24px_rgba(16,185,129,0.7)] hover:scale-110 transition-transform">
-              <Play className="w-5 h-5 fill-current ml-0.5" />
-            </span>
-            <span className="text-[10px] font-extrabold tracking-wider uppercase text-white mt-2 bg-black/70 px-2.5 py-0.5 rounded-full border border-white/20">
-              Tap to Play
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/45 transition-all">
+            <span className="w-13 h-13 rounded-full bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_24px_rgba(16,185,129,0.7)] hover:scale-110 transition-transform">
+              <Play className="w-6 h-6 fill-current ml-0.5" />
             </span>
           </div>
         )}
 
-        {/* Play indicator on hover if playing */}
+        {/* Hover Pause Indicator when Playing */}
         {isPlaying && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-20">
             <span className="w-11 h-11 rounded-full bg-black/60 border border-[#10b981]/80 text-[#4ade80] flex items-center justify-center backdrop-blur-sm">

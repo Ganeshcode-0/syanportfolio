@@ -97,7 +97,7 @@ export function VideoEmbed({
     [isPlaying, handlePause, handlePlay]
   );
 
-  // Toggle sound (Mute / Unmute)
+  // Toggle sound (Mute / Unmute ONLY - Never stops or pauses video)
   const handleToggleSound = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
@@ -105,13 +105,19 @@ export function VideoEmbed({
         const nextMuted = !prev;
         if (parsed.type === 'mp4' && videoRef.current) {
           videoRef.current.muted = nextMuted;
+          if (isPlaying && videoRef.current.paused) {
+            videoRef.current.play().catch(() => {});
+          }
         } else if (parsed.type === 'youtube') {
           sendYouTubeCommand(nextMuted ? 'mute' : 'unMute');
+          if (isPlaying) {
+            sendYouTubeCommand('playVideo');
+          }
         }
         return nextMuted;
       });
     },
-    [parsed.type, sendYouTubeCommand]
+    [isPlaying, parsed.type, sendYouTubeCommand]
   );
 
   // Sync autoplay prop
@@ -240,54 +246,7 @@ export function VideoEmbed({
         </div>
       )}
 
-      {/* DEDICATED CONTROL BAR (Play/Pause + Voice ON/OFF) */}
-      {parsed.embedUrl && parsed.type !== 'instagram' && parsed.type !== 'external' && (
-        <div className="absolute bottom-3 inset-x-0 z-30 flex items-center justify-center pointer-events-none">
-          <div className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0b0b10]/95 border border-[#10b981]/50 shadow-xl">
-            {/* Play / Pause Toggle Button */}
-            <button
-              type="button"
-              onClick={handleTogglePlay}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full hover:bg-white/10 text-white text-[11px] font-extrabold tracking-wider uppercase transition-colors"
-            >
-              {isPlaying ? (
-                <>
-                  <Pause className="w-3.5 h-3.5 text-[#4ade80]" />
-                  <span className="text-[#86efac]">PAUSE</span>
-                </>
-              ) : (
-                <>
-                  <Play className="w-3.5 h-3.5 text-[#10b981] fill-current" />
-                  <span className="text-white">PLAY</span>
-                </>
-              )}
-            </button>
-
-            <span className="w-px h-4 bg-white/20" />
-
-            {/* Speaker Toggle Button */}
-            <button
-              type="button"
-              onClick={handleToggleSound}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full hover:bg-white/10 text-white text-[11px] font-extrabold tracking-wider uppercase transition-colors"
-            >
-              {isMuted ? (
-                <>
-                  <VolumeX className="w-3.5 h-3.5 text-slate-400" />
-                  <span className="text-slate-400">VOICE OFF</span>
-                </>
-              ) : (
-                <>
-                  <Volume2 className="w-3.5 h-3.5 text-[#4ade80] animate-pulse" />
-                  <span className="text-[#86efac]">VOICE ON</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* TOP-RIGHT SPEAKER BUTTON (Quick Access) */}
+      {/* ONLY ONE TOP-RIGHT SPEAKER BUTTON: Toggles voice on/off */}
       {parsed.embedUrl && parsed.type !== 'instagram' && parsed.type !== 'external' && (
         <button
           type="button"
@@ -313,20 +272,30 @@ export function VideoEmbed({
         </button>
       )}
 
-      {/* CENTER BIG PLAY BUTTON (Visible when video is paused) */}
+      {/* ONLY ONE CENTER PLAY BUTTON: Visible when video is paused */}
       {!isPlaying && parsed.embedUrl && parsed.type !== 'instagram' && parsed.type !== 'external' && (
         <div
           onClick={handlePlay}
-          className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/50 cursor-pointer transition-opacity"
+          className="absolute inset-0 z-20 flex items-center justify-center bg-black/45 cursor-pointer transition-opacity"
         >
           <button
             type="button"
+            aria-label="Play video"
             className="w-16 h-16 rounded-full bg-[#10b981] hover:bg-[#059669] text-black flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.7)] hover:scale-110 transition-transform"
           >
             <Play className="w-7 h-7 fill-current ml-1" />
           </button>
-          <span className="text-xs font-black tracking-wider uppercase text-white bg-black/85 px-3.5 py-1 rounded-full border border-white/20 mt-3">
-            Click to Play
+        </div>
+      )}
+
+      {/* Hover Pause Indicator when playing */}
+      {isPlaying && parsed.embedUrl && parsed.type !== 'instagram' && parsed.type !== 'external' && (
+        <div
+          onClick={handlePause}
+          className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-20"
+        >
+          <span className="w-12 h-12 rounded-full bg-black/60 border border-[#10b981]/80 text-[#4ade80] flex items-center justify-center backdrop-blur-sm">
+            <Pause className="w-5 h-5" />
           </span>
         </div>
       )}

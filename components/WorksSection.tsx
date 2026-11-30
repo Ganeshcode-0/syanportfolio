@@ -19,20 +19,25 @@ export function WorksSection({
   activeCategoryId = null,
   onSelectCategory,
 }: WorksSectionProps) {
-  const [selectedCatId, setSelectedCatId] = useState<string | null>(activeCategoryId);
+  const publishedCategories = categories
+    .filter((c) => c.published)
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+
+  // Default to first category (Head Talking) so 9:16 reels display in their exact vertical frame immediately
+  const [selectedCatId, setSelectedCatId] = useState<string | null>(
+    activeCategoryId ?? (publishedCategories[0]?.id || null)
+  );
 
   useEffect(() => {
-    setSelectedCatId(activeCategoryId);
+    if (activeCategoryId) {
+      setSelectedCatId(activeCategoryId);
+    }
   }, [activeCategoryId]);
 
   const handleSelectTab = (id: string | null) => {
     setSelectedCatId(id);
     onSelectCategory?.(id);
   };
-
-  const publishedCategories = categories
-    .filter((c) => c.published)
-    .sort((a, b) => a.displayOrder - b.displayOrder);
 
   const selectedCategory = publishedCategories.find((c) => c.id === selectedCatId);
 
@@ -45,9 +50,29 @@ export function WorksSection({
         .filter((w) => w.published)
         .sort((a, b) => a.displayOrder - b.displayOrder);
 
-  const isVertical =
+  const isCategoryVertical =
     selectedCategory?.slug.includes('head-talking') ||
     selectedCategory?.slug.includes('real-estate');
+
+  const verticalWorks = works
+    .filter(
+      (w) =>
+        w.published &&
+        (w.aspectRatio === '9:16' ||
+          w.categoryId === 'cat-head-talking' ||
+          w.categoryId === 'cat-real-estate')
+    )
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+
+  const horizontalWorks = works
+    .filter(
+      (w) =>
+        w.published &&
+        w.aspectRatio !== '9:16' &&
+        w.categoryId !== 'cat-head-talking' &&
+        w.categoryId !== 'cat-real-estate'
+    )
+    .sort((a, b) => a.displayOrder - b.displayOrder);
 
   return (
     <section
@@ -132,39 +157,75 @@ export function WorksSection({
         </div>
       )}
 
-      {/* Inline Videos Grid (Plays Directly on Page - Zero Full Page Takeover) */}
-      {displayedWorks.length > 0 ? (
-        <div
-          className={`grid gap-5 sm:gap-6 ${
-            selectedCategory && isVertical
-              ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
-              : selectedCategory && !isVertical
-              ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-              : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-          }`}
-        >
-          {displayedWorks.map((work) => {
-            const isWorkVertical =
-              work.aspectRatio === '9:16' ||
-              selectedCategory?.slug.includes('head-talking') ||
-              selectedCategory?.slug.includes('real-estate');
-
-            return (
+      {/* Inline Videos: Clean Separation of 9:16 and 16:9 Frames */}
+      {selectedCategory ? (
+        displayedWorks.length > 0 ? (
+          <div
+            className={`grid gap-5 sm:gap-6 ${
+              isCategoryVertical
+                ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+                : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+            }`}
+          >
+            {displayedWorks.map((work) => (
               <LiveVideoTile
                 key={work.id}
                 work={work}
-                isVerticalDefault={isWorkVertical}
+                isVerticalDefault={isCategoryVertical}
               />
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="py-20 text-center rounded-3xl bg-[var(--surface)] border border-[var(--border)]">
+            <Film className="w-10 h-10 text-[#10b981] mx-auto mb-3" />
+            <h4 className="font-bold text-base text-[var(--dark)]">No videos published in this category</h4>
+            <p className="text-xs text-[var(--muted)] mt-1">
+              Add video links in /admin anytime to showcase here.
+            </p>
+          </div>
+        )
       ) : (
-        <div className="py-20 text-center rounded-3xl bg-[var(--surface)] border border-[var(--border)]">
-          <Film className="w-10 h-10 text-[#10b981] mx-auto mb-3" />
-          <h4 className="font-bold text-base text-[var(--dark)]">No videos published in this category</h4>
-          <p className="text-xs text-[var(--muted)] mt-1">
-            Add video links in /admin anytime to showcase here.
-          </p>
+        /* If ALL REELS is selected: Clean separation between 9:16 Vertical Reels and 16:9 Widescreen */
+        <div className="space-y-12">
+          {verticalWorks.length > 0 && (
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <span className="w-2 h-2 rounded-full bg-[#10b981]" />
+                <h4 className="font-display font-extrabold text-sm uppercase tracking-wider text-[var(--dark)]">
+                  9:16 Vertical Creator Reels
+                </h4>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
+                {verticalWorks.map((work) => (
+                  <LiveVideoTile
+                    key={work.id}
+                    work={work}
+                    isVerticalDefault={true}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {horizontalWorks.length > 0 && (
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <span className="w-2 h-2 rounded-full bg-[#10b981]" />
+                <h4 className="font-display font-extrabold text-sm uppercase tracking-wider text-[var(--dark)]">
+                  16:9 Motion Graphics &amp; SaaS Showcases
+                </h4>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                {horizontalWorks.map((work) => (
+                  <LiveVideoTile
+                    key={work.id}
+                    work={work}
+                    isVerticalDefault={false}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </section>

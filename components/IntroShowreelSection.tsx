@@ -213,7 +213,7 @@ export function IntroShowreelSection({
     }
   };
 
-  // Speaker button: toggle voice on / off
+  // Speaker button: toggle voice on / off ONLY (Never pauses, stops, or reloads video)
   const toggleSpeaker = (e: React.MouseEvent) => {
     e.stopPropagation();
     const nextMuted = !isMuted;
@@ -221,8 +221,14 @@ export function IntroShowreelSection({
 
     if (parsed.type === 'mp4' && videoRef.current) {
       videoRef.current.muted = nextMuted;
+      if (!userPausedRef.current && videoRef.current.paused) {
+        videoRef.current.play().catch(() => {});
+      }
     } else if (parsed.type === 'youtube') {
       sendYouTubeCommand(nextMuted ? 'mute' : 'unMute');
+      if (!userPausedRef.current) {
+        sendYouTubeCommand('playVideo');
+      }
     }
   };
 
@@ -301,7 +307,7 @@ export function IntroShowreelSection({
         {/* Sharp Inner Curved Accent Border */}
         <div className="pointer-events-none absolute inset-0 rounded-3xl border border-[#10b981]/30 group-hover:border-[#10b981]/70 transition-colors z-20" />
 
-        {/* TOP RIGHT SIDE: Speaker button to toggle voice on/off */}
+        {/* ONLY ONE VOICE BUTTON: Top Right Speaker Toggle */}
         <button
           type="button"
           onClick={toggleSpeaker}
@@ -325,75 +331,25 @@ export function IntroShowreelSection({
           )}
         </button>
 
-        {/* DEDICATED CONTROL BAR (Play/Pause + Voice ON/OFF) */}
-        {parsed.embedUrl && (
-          <div className="absolute bottom-3.5 inset-x-0 z-30 flex items-center justify-center pointer-events-none">
-            <div className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0b0b10]/95 border border-[#10b981]/50 shadow-xl">
-              <button
-                type="button"
-                onClick={handleTogglePlay}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full hover:bg-white/10 text-white text-[11px] font-extrabold tracking-wider uppercase transition-colors"
-              >
-                {isPlaying ? (
-                  <>
-                    <Pause className="w-3.5 h-3.5 text-[#4ade80]" />
-                    <span className="text-[#86efac]">PAUSE</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-3.5 h-3.5 text-[#10b981] fill-current" />
-                    <span className="text-white">PLAY</span>
-                  </>
-                )}
-              </button>
-
-              <span className="w-px h-4 bg-white/20" />
-
-              <button
-                type="button"
-                onClick={toggleSpeaker}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full hover:bg-white/10 text-white text-[11px] font-extrabold tracking-wider uppercase transition-colors"
-              >
-                {isMuted ? (
-                  <>
-                    <VolumeX className="w-3.5 h-3.5 text-slate-400" />
-                    <span className="text-slate-400">VOICE OFF</span>
-                  </>
-                ) : (
-                  <>
-                    <Volume2 className="w-3.5 h-3.5 text-[#4ade80] animate-pulse" />
-                    <span className="text-[#86efac]">VOICE ON</span>
-                  </>
-                )}
-              </button>
-            </div>
+        {/* ONLY ONE PLAY/PAUSE BUTTON: Clean Single Center Button */}
+        {!isPlaying && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/45 transition-all">
+            <button
+              type="button"
+              onClick={handleTogglePlay}
+              aria-label="Play video"
+              className="w-16 h-16 rounded-full bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.7)] hover:scale-110 transition-transform"
+            >
+              <Play className="w-7 h-7 fill-current ml-0.5" />
+            </button>
           </div>
         )}
 
-        {/* MIDDLE OF THE VIDEO: Switch On / Play / Replay Controls */}
-        {!isPlaying && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/50 transition-all">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={handleTogglePlay}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#10b981] hover:bg-[#059669] text-black font-extrabold text-xs tracking-wider uppercase shadow-[0_0_30px_rgba(16,185,129,0.7)] hover:scale-105 transition-all"
-              >
-                <Play className="w-4 h-4 fill-current" />
-                <span>SWITCH ON</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleRestart}
-                title="Watch from beginning"
-                className="w-10 h-10 rounded-full bg-black/70 border border-white/20 hover:border-[#10b981] text-white flex items-center justify-center hover:scale-105 transition-all"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
-            </div>
-            <span className="text-[11px] font-medium text-slate-300 mt-2.5">
-              Click to resume playback
+        {/* Hover Pause Indicator when Playing */}
+        {isPlaying && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-20">
+            <span className="w-14 h-14 rounded-full bg-black/60 border border-[#10b981]/80 text-[#4ade80] flex items-center justify-center backdrop-blur-sm">
+              <Pause className="w-6 h-6" />
             </span>
           </div>
         )}
