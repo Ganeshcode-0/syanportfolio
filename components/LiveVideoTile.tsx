@@ -201,7 +201,11 @@ export function LiveVideoTile({
               ref={iframeRef}
               src={youtubeEmbedSrc}
               title={work.title}
-              className="border-0 pointer-events-none absolute inset-0 w-full h-full rounded-2xl"
+              className={`border-0 pointer-events-none absolute ${
+                isVertical
+                  ? '-top-[8%] -left-[8%] w-[116%] h-[116%]'
+                  : '-top-[10%] -left-[10%] w-[120%] h-[120%]'
+              }`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             />
           </div>

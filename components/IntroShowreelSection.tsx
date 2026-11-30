@@ -272,7 +272,7 @@ export function IntroShowreelSection({
               ref={iframeRef}
               src={youtubeEmbedSrc}
               title={showreel.title || 'Showcase Reel'}
-              className="absolute inset-0 w-full h-full border-0 pointer-events-none rounded-3xl"
+              className="absolute -top-[10%] -left-[10%] w-[120%] h-[120%] border-0 pointer-events-none rounded-3xl"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             />
           </div>
