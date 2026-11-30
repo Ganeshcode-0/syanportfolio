@@ -8,11 +8,20 @@ import { IntroShowreelSection } from './IntroShowreelSection';
 import { WorksSection } from './WorksSection';
 import { ClientsSection } from './ClientsSection';
 import { ContactSection } from './ContactSection';
-import { CategoryVideosModal } from './CategoryVideosModal';
 import { SmoothScroll } from './SmoothScroll';
 
 export function PortfolioPageClient({ data }: { data: PortfolioData }) {
-  const [modalCategoryId, setModalCategoryId] = useState<string | null>(null);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+
+  const handleOpenCategory = (catId: string) => {
+    setSelectedCategoryId(catId);
+    if (typeof window !== 'undefined') {
+      const worksEl = document.getElementById('works');
+      if (worksEl) {
+        worksEl.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
 
   return (
     <SmoothScroll>
@@ -28,7 +37,7 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
             categories={data.categories}
             works={data.works}
             contact={data.contact}
-            onOpenCategory={(catId) => setModalCategoryId(catId)}
+            onOpenCategory={handleOpenCategory}
           />
 
           <IntroShowreelSection showreel={data.showreel} />
@@ -36,7 +45,8 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
           <WorksSection
             categories={data.categories}
             works={data.works}
-            onOpenCategory={(catId) => setModalCategoryId(catId)}
+            activeCategoryId={selectedCategoryId}
+            onSelectCategory={(id) => setSelectedCategoryId(id)}
           />
 
           <ClientsSection
@@ -49,14 +59,6 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
             categories={data.categories}
           />
         </main>
-
-        <CategoryVideosModal
-          categories={data.categories}
-          works={data.works}
-          activeCategoryId={modalCategoryId}
-          onSelectCategory={(catId) => setModalCategoryId(catId)}
-          onClose={() => setModalCategoryId(null)}
-        />
       </div>
     </SmoothScroll>
   );

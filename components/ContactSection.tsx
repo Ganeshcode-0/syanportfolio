@@ -115,7 +115,7 @@ export function ContactSection({
             )}
 
             <a
-              href={contact.whatsappUrl || 'https://wa.me/'}
+              href={contact.whatsappUrl && contact.whatsappUrl !== 'https://wa.me/' ? contact.whatsappUrl : 'https://wa.me/919381488479'}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Direct WhatsApp Chat"
@@ -173,7 +173,7 @@ export function ContactSection({
               </h2>
               <div className="grid grid-cols-2 gap-2.5 mt-4">
                 <a
-                  href={contact.whatsappUrl || 'https://wa.me/'}
+                  href={contact.whatsappUrl && contact.whatsappUrl !== 'https://wa.me/' ? contact.whatsappUrl : 'https://wa.me/919381488479'}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold hover:bg-emerald-500/30"

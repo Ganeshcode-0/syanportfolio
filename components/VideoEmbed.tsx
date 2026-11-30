@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Play, Pause, Volume2, VolumeX, ExternalLink, Film } from 'lucide-react';
 import { AspectRatio } from '@/types/portfolio';
 import { parseVideoUrl, buildYouTubeEmbedUrl } from '@/lib/video-url';
@@ -28,6 +28,18 @@ export function VideoEmbed({
 
   const parsed = parseVideoUrl(videoUrl);
   const isVertical = aspectRatio === '9:16' || parsed.isVerticalHint;
+
+  // Stable YouTube embed URL (Never changes on mute/unmute so iframe never blinks or reloads)
+  const youtubeEmbedSrc = useMemo(() => {
+    if (!parsed.embedUrl || parsed.type !== 'youtube') return '';
+    return buildYouTubeEmbedUrl(parsed.embedUrl, {
+      autoplay: autoPlay,
+      mute: false,
+      loop: true,
+      controls: false,
+      origin: typeof window !== 'undefined' ? window.location.origin : undefined,
+    });
+  }, [parsed.embedUrl, parsed.type, autoPlay]);
 
   // PostMessage helper for YouTube iframe API with exhaustive message formats
   const sendYouTubeCommand = useCallback((func: string, args: unknown = '') => {
@@ -176,23 +188,20 @@ export function VideoEmbed({
           style={{ borderRadius: 'inherit' }}
           className="relative w-full h-full overflow-hidden cursor-pointer bg-black rounded-2xl"
         >
-          {/* Top Guard Strip (Zero YouTube Header Bleed) */}
-          <div className="pointer-events-none absolute top-0 inset-x-0 h-4 bg-black z-10" />
+          {/* Top Guard Strip: Completely covers YouTube channel header, title, and buttons */}
+          <div className="pointer-events-none absolute top-0 inset-x-0 h-14 sm:h-16 bg-black z-10" />
+
+          {/* Bottom Guard Strip: Completely covers YouTube watermark / logo */}
+          <div className="pointer-events-none absolute bottom-0 inset-x-0 h-10 sm:h-12 bg-black z-10" />
 
           <iframe
             ref={iframeRef}
-            src={buildYouTubeEmbedUrl(parsed.embedUrl, {
-              autoplay: autoPlay,
-              mute: isMuted,
-              loop: true,
-              controls: false,
-              origin: typeof window !== 'undefined' ? window.location.origin : undefined,
-            })}
+            src={youtubeEmbedSrc}
             title={title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             allowFullScreen
             className={`absolute inset-0 w-full h-full border-0 pointer-events-none origin-center ${
-              isVertical ? 'scale-[1.32]' : 'scale-[1.25]'
+              isVertical ? 'scale-[1.45]' : 'scale-[1.35]'
             }`}
           />
         </div>

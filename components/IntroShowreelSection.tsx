@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Volume2, VolumeX, Play, Pause, RotateCcw, Film } from 'lucide-react';
 import { IntroShowreelConfig } from '@/types/portfolio';
 import { parseVideoUrl, buildYouTubeEmbedUrl } from '@/lib/video-url';
@@ -20,6 +20,18 @@ export function IntroShowreelSection({
   const userPausedRef = useRef(false);
 
   const parsed = parseVideoUrl(showreel?.videoUrl || '');
+
+  // Stable YouTube embed URL (Never changes on mute/unmute so iframe NEVER reloads or turns off)
+  const youtubeEmbedSrc = useMemo(() => {
+    if (!parsed.embedUrl || parsed.type !== 'youtube') return '';
+    return buildYouTubeEmbedUrl(parsed.embedUrl, {
+      autoplay: true,
+      mute: false,
+      loop: true,
+      controls: false,
+      origin: typeof window !== 'undefined' ? window.location.origin : undefined,
+    });
+  }, [parsed.embedUrl, parsed.type]);
 
   // Robust YouTube command dispatcher with fallback signatures
   const sendYouTubeCommand = useCallback((func: string, args: unknown = '') => {
@@ -251,20 +263,17 @@ export function IntroShowreelSection({
             style={{ borderRadius: 'inherit' }}
             className="relative w-full h-full overflow-hidden rounded-3xl pointer-events-none bg-black"
           >
-            {/* Top Guard Strip (Zero YouTube Header Bleed) */}
-            <div className="pointer-events-none absolute top-0 inset-x-0 h-4 bg-black z-10" />
+            {/* Top Guard Strip: Completely covers YouTube channel header, title, and buttons */}
+            <div className="pointer-events-none absolute top-0 inset-x-0 h-14 sm:h-16 bg-black z-10" />
+
+            {/* Bottom Guard Strip: Completely covers YouTube watermark / logo */}
+            <div className="pointer-events-none absolute bottom-0 inset-x-0 h-10 sm:h-12 bg-black z-10" />
 
             <iframe
               ref={iframeRef}
-              src={buildYouTubeEmbedUrl(parsed.embedUrl, {
-                autoplay: true,
-                mute: isMuted,
-                loop: true,
-                controls: false,
-                origin: typeof window !== 'undefined' ? window.location.origin : undefined,
-              })}
+              src={youtubeEmbedSrc}
               title={showreel.title || 'Showcase Reel'}
-              className="absolute inset-0 w-full h-full scale-[1.25] origin-center border-0"
+              className="absolute inset-0 w-full h-full scale-[1.35] origin-center border-0 pointer-events-none"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             />
           </div>

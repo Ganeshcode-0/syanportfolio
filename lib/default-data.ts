@@ -424,8 +424,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     },
   ],
   contact: {
-    whatsappUrl: 'https://wa.me/',
-    whatsappLabel: 'Chat on WhatsApp',
+    whatsappUrl: 'https://wa.me/919381488479',
+    whatsappLabel: 'Chat on WhatsApp (+91 93814 88479)',
     instagramUrl: 'https://www.instagram.com/',
     instagramHandle: 'DM on Instagram',
     email: '',

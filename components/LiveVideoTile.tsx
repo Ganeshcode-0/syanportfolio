@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Film, Play, ExternalLink } from 'lucide-react';
+import React, { useState, useRef, useCallback, useMemo } from 'react';
+import { Film, Play, Pause, Volume2, VolumeX, ExternalLink } from 'lucide-react';
 import { VideoWork } from '@/types/portfolio';
 import { parseVideoUrl, buildYouTubeEmbedUrl } from '@/lib/video-url';
 
@@ -13,21 +13,94 @@ interface LiveVideoTileProps {
 }
 
 /**
- * Reusable auto-playing, auto-looping video tile used in:
- * - Hero mini live-preview thumbnails (compact=true)
- * - In-place Category Video Showcase modal
- * - /works/[slug] category pages
+ * Reusable auto-playing, auto-looping inline video tile:
+ * - Plays and pauses right in place (no full-page takeover)
+ * - Clean Voice ON / Voice OFF speaker toggle (no reload on mute)
+ * - Zero YouTube title, channel, share, or logo clutter
+ * - Precision rounded corners with WebKit masking
  */
 export function LiveVideoTile({
   work,
   isVerticalDefault = false,
-  onExpand,
   compact = false,
 }: LiveVideoTileProps) {
+  const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
+
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+
   const parsed = parseVideoUrl(work.videoUrl);
   const isVertical =
     work.aspectRatio === '9:16' || parsed.isVerticalHint || isVerticalDefault;
+
+  // PostMessage helper for YouTube iframe API
+  const sendYouTubeCommand = useCallback((func: string, args: unknown = '') => {
+    const iframe = iframeRef.current;
+    if (iframe && iframe.contentWindow) {
+      try {
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func, args }),
+          '*'
+        );
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func, args: args === '' ? [] : args }),
+          '*'
+        );
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func }),
+          '*'
+        );
+      } catch {
+        // Ignore cross-origin error
+      }
+    }
+  }, []);
+
+  // Stable YouTube embed URL (Never reloads iframe on mute/unmute)
+  const youtubeEmbedSrc = useMemo(() => {
+    if (!parsed.embedUrl || parsed.type !== 'youtube') return '';
+    return buildYouTubeEmbedUrl(parsed.embedUrl, {
+      autoplay: true,
+      mute: true,
+      loop: true,
+      controls: false,
+      origin: typeof window !== 'undefined' ? window.location.origin : undefined,
+    });
+  }, [parsed.embedUrl, parsed.type]);
+
+  // Toggle Play / Pause inline
+  const handleTogglePlay = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (isPlaying) {
+      setIsPlaying(false);
+      if (parsed.type === 'mp4' && videoRef.current) {
+        videoRef.current.pause();
+      } else if (parsed.type === 'youtube') {
+        sendYouTubeCommand('pauseVideo');
+      }
+    } else {
+      setIsPlaying(true);
+      if (parsed.type === 'mp4' && videoRef.current) {
+        videoRef.current.play().catch(() => {});
+      } else if (parsed.type === 'youtube') {
+        sendYouTubeCommand('playVideo');
+      }
+    }
+  };
+
+  // Toggle Voice ON / Voice OFF
+  const handleToggleSound = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+
+    if (parsed.type === 'mp4' && videoRef.current) {
+      videoRef.current.muted = nextMuted;
+    } else if (parsed.type === 'youtube') {
+      sendYouTubeCommand(nextMuted ? 'mute' : 'unMute');
+    }
+  };
 
   if (compact) {
     return (
@@ -65,8 +138,8 @@ export function LiveVideoTile({
 
   return (
     <div
-      onClick={() => onExpand?.(work)}
-      className="group cursor-pointer rounded-3xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/80 p-3 sm:p-3.5 transition-all duration-300 hover:-translate-y-1 shadow-sm hover:shadow-[0_14px_35px_rgba(16,185,129,0.25)] flex flex-col justify-between"
+      onClick={handleTogglePlay}
+      className="group cursor-pointer rounded-3xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/80 p-3 sm:p-3.5 transition-all duration-300 hover:-translate-y-1 shadow-sm hover:shadow-[0_14px_35px_rgba(16,185,129,0.25)] flex flex-col justify-between select-none"
     >
       <div
         style={{
@@ -82,6 +155,7 @@ export function LiveVideoTile({
       >
         {parsed.embedUrl && parsed.type === 'mp4' ? (
           <video
+            ref={videoRef}
             src={parsed.embedUrl}
             poster={work.posterUrl || undefined}
             autoPlay
@@ -90,7 +164,7 @@ export function LiveVideoTile({
             playsInline
             preload="metadata"
             style={{ borderRadius: 'inherit' }}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] rounded-2xl"
+            className="w-full h-full object-cover transition-transform duration-500 rounded-2xl"
           />
         ) : parsed.type === 'instagram' ? (
           <div className="w-full h-full relative bg-gradient-to-br from-[#120a1a] to-[#072418] flex flex-col items-center justify-center p-4 text-center">
@@ -119,28 +193,18 @@ export function LiveVideoTile({
             style={{ borderRadius: 'inherit' }}
             className="relative w-full h-full overflow-hidden pointer-events-none bg-black rounded-2xl"
           >
-            {/* Top Guard Strip (Zero YouTube Header Bleed) */}
-            <div className="pointer-events-none absolute top-0 inset-x-0 h-4 bg-black z-10" />
+            {/* Top Guard Strip: Completely covers YouTube channel header, title, and buttons */}
+            <div className="pointer-events-none absolute top-0 inset-x-0 h-14 sm:h-16 bg-black z-10" />
+
+            {/* Bottom Guard Strip: Completely covers YouTube watermark / logo */}
+            <div className="pointer-events-none absolute bottom-0 inset-x-0 h-10 sm:h-12 bg-black z-10" />
 
             <iframe
-              src={
-                parsed.type === 'youtube'
-                  ? buildYouTubeEmbedUrl(parsed.embedUrl, {
-                      autoplay: true,
-                      mute: true,
-                      loop: true,
-                      controls: false,
-                      origin: typeof window !== 'undefined' ? window.location.origin : undefined,
-                    })
-                  : parsed.embedUrl
-              }
+              ref={iframeRef}
+              src={youtubeEmbedSrc}
               title={work.title}
-              className={`border-0 pointer-events-none ${
-                parsed.type === 'youtube'
-                  ? `absolute inset-0 w-full h-full origin-center ${
-                      isVertical ? 'scale-[1.32]' : 'scale-[1.25]'
-                    }`
-                  : 'w-full h-full'
+              className={`border-0 pointer-events-none absolute inset-0 w-full h-full origin-center ${
+                isVertical ? 'scale-[1.45]' : 'scale-[1.35]'
               }`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             />
@@ -159,12 +223,53 @@ export function LiveVideoTile({
           </div>
         )}
 
-        {/* Clean Center Play Indicator on Hover */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity">
-          <span className="w-12 h-12 rounded-full bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_24px_rgba(16,185,129,0.7)]">
-            <Play className="w-5 h-5 fill-current ml-0.5" />
-          </span>
-        </div>
+        {/* Sharp Inner Curved Accent Border */}
+        <div className="pointer-events-none absolute inset-0 rounded-2xl border border-[#10b981]/25 group-hover:border-[#10b981]/70 transition-colors z-20" />
+
+        {/* TOP RIGHT: Voice ON / Voice OFF Button */}
+        <button
+          type="button"
+          onClick={handleToggleSound}
+          aria-label={isMuted ? 'Turn Sound ON' : 'Turn Sound OFF'}
+          className="absolute top-2.5 right-2.5 z-30 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/85 border border-[#10b981]/50 hover:border-[#10b981] hover:bg-black text-white transition-all shadow-md hover:scale-105"
+        >
+          {isMuted ? (
+            <>
+              <VolumeX className="w-3.5 h-3.5 text-slate-400" />
+              <span className="text-[9px] font-bold uppercase tracking-wider text-slate-300">
+                OFF
+              </span>
+            </>
+          ) : (
+            <>
+              <Volume2 className="w-3.5 h-3.5 text-[#4ade80] animate-pulse" />
+              <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#86efac]">
+                ON
+              </span>
+            </>
+          )}
+        </button>
+
+        {/* Center Pause Indicator when paused */}
+        {!isPlaying && (
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/55 transition-all">
+            <span className="w-12 h-12 rounded-full bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_24px_rgba(16,185,129,0.7)] hover:scale-110 transition-transform">
+              <Play className="w-5 h-5 fill-current ml-0.5" />
+            </span>
+            <span className="text-[10px] font-extrabold tracking-wider uppercase text-white mt-2 bg-black/70 px-2.5 py-0.5 rounded-full border border-white/20">
+              Tap to Play
+            </span>
+          </div>
+        )}
+
+        {/* Play indicator on hover if playing */}
+        {isPlaying && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-20">
+            <span className="w-11 h-11 rounded-full bg-black/60 border border-[#10b981]/80 text-[#4ade80] flex items-center justify-center backdrop-blur-sm">
+              <Pause className="w-4 h-4" />
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="pt-3 px-1.5 pb-1 flex items-center justify-between gap-2">

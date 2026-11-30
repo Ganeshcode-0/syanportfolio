@@ -141,7 +141,7 @@ export function HeroSection({
 
           <div className="flex items-center gap-3 mb-4">
             <a
-              href={contact.whatsappUrl || 'https://wa.me/'}
+              href={contact.whatsappUrl && contact.whatsappUrl !== 'https://wa.me/' ? contact.whatsappUrl : 'https://wa.me/919381488479'}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2.5 bg-gradient-to-r from-[#10b981] to-[#22c55e] hover:from-[#059669] hover:to-[#16a34a] text-black font-extrabold text-xs tracking-wider px-5 py-3 rounded-full shadow-[0_8px_24px_rgba(16,185,129,0.45)] transition-all hover:-translate-y-0.5"
@@ -152,14 +152,13 @@ export function HeroSection({
               </span>
             </a>
 
-            <button
-              type="button"
-              onClick={() => activeCategories[0] && onOpenCategory(activeCategories[0].id)}
+            <a
+              href="#works"
               className="inline-flex items-center gap-2 border border-[var(--border)] hover:border-[#10b981] bg-[var(--surface)] text-[var(--dark)] font-bold text-xs tracking-wider px-5 py-3 rounded-full transition-all hover:-translate-y-0.5"
             >
               <span>VIEW WORK</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#10b981]" />
-            </button>
+            </a>
           </div>
 
           <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 mb-4 max-w-[325px] shadow-sm">
@@ -354,7 +353,7 @@ export function HeroSection({
 
         <div className="flex flex-wrap items-center justify-center gap-3 mb-5">
           <a
-            href={contact.whatsappUrl || 'https://wa.me/'}
+            href={contact.whatsappUrl && contact.whatsappUrl !== 'https://wa.me/' ? contact.whatsappUrl : 'https://wa.me/919381488479'}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-gradient-to-r from-[#10b981] to-[#22c55e] text-black font-extrabold text-xs tracking-wider px-6 py-3.5 rounded-full shadow-[0_8px_24px_rgba(16,185,129,0.45)]"
@@ -363,14 +362,13 @@ export function HeroSection({
             <MessageCircle className="w-3.5 h-3.5 text-black" />
           </a>
 
-          <button
-            type="button"
-            onClick={() => activeCategories[0] && onOpenCategory(activeCategories[0].id)}
+          <a
+            href="#works"
             className="inline-flex items-center gap-2 border border-[var(--border)] hover:border-[#10b981] bg-[var(--surface)] text-[var(--dark)] font-bold text-xs tracking-wider px-6 py-3.5 rounded-full"
           >
             <span>VIEW WORK</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#10b981]" />
-          </button>
+          </a>
         </div>
       </div>
     </section>
