@@ -201,11 +201,26 @@ export function LiveVideoTile({
               ref={iframeRef}
               src={youtubeEmbedSrc}
               title={work.title}
-              className={`border-0 pointer-events-none absolute ${
+              style={
                 isVertical
-                  ? '-top-[8%] -left-[8%] w-[116%] h-[116%]'
-                  : '-top-[10%] -left-[10%] w-[120%] h-[120%]'
-              }`}
+                  ? {
+                      position: 'absolute',
+                      top: '-60px',
+                      left: '-26px',
+                      width: 'calc(100% + 52px)',
+                      height: 'calc(100% + 90px)',
+                      maxWidth: 'none',
+                    }
+                  : {
+                      position: 'absolute',
+                      top: '-55px',
+                      left: '-80px',
+                      width: 'calc(100% + 160px)',
+                      height: 'calc(100% + 90px)',
+                      maxWidth: 'none',
+                    }
+              }
+              className="border-0 pointer-events-none"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             />
           </div>
@@ -250,10 +265,17 @@ export function LiveVideoTile({
           )}
         </button>
 
-        {/* ONLY ONE PLAY BUTTON: Clean Single Center Button When Paused */}
+        {/* ONLY ONE PLAY BUTTON: Clean Single Center Button When Paused (Completely covers any native player elements) */}
         {!isPlaying && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/45 transition-all">
-            <span className="w-13 h-13 rounded-full bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_24px_rgba(16,185,129,0.7)] hover:scale-110 transition-transform">
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black transition-all">
+            {work.posterUrl && (
+              <img
+                src={work.posterUrl}
+                alt={work.title}
+                className="absolute inset-0 w-full h-full object-cover opacity-75"
+              />
+            )}
+            <span className="relative z-10 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_28px_rgba(16,185,129,0.75)] hover:scale-110 transition-transform">
               <Play className="w-6 h-6 fill-current ml-0.5" />
             </span>
           </div>

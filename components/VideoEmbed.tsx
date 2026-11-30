@@ -200,11 +200,26 @@ export function VideoEmbed({
             title={title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             allowFullScreen
-            className={`absolute border-0 pointer-events-none rounded-2xl ${
+            style={
               isVertical
-                ? '-top-[8%] -left-[8%] w-[116%] h-[116%]'
-                : '-top-[10%] -left-[10%] w-[120%] h-[120%]'
-            }`}
+                ? {
+                    position: 'absolute',
+                    top: '-60px',
+                    left: '-26px',
+                    width: 'calc(100% + 52px)',
+                    height: 'calc(100% + 90px)',
+                    maxWidth: 'none',
+                  }
+                : {
+                    position: 'absolute',
+                    top: '-55px',
+                    left: '-80px',
+                    width: 'calc(100% + 160px)',
+                    height: 'calc(100% + 90px)',
+                    maxWidth: 'none',
+                  }
+            }
+            className="border-0 pointer-events-none rounded-2xl"
           />
         </div>
       )}
@@ -268,16 +283,23 @@ export function VideoEmbed({
         </button>
       )}
 
-      {/* ONLY ONE CENTER PLAY BUTTON: Visible when video is paused */}
+      {/* ONLY ONE CENTER PLAY BUTTON: Visible when video is paused (Completely covers any native player elements) */}
       {!isPlaying && parsed.embedUrl && parsed.type !== 'instagram' && parsed.type !== 'external' && (
         <div
           onClick={handlePlay}
-          className="absolute inset-0 z-20 flex items-center justify-center bg-black/45 cursor-pointer transition-opacity"
+          className="absolute inset-0 z-20 flex items-center justify-center bg-black cursor-pointer transition-opacity"
         >
+          {posterUrl && (
+            <img
+              src={posterUrl}
+              alt={title}
+              className="absolute inset-0 w-full h-full object-cover opacity-75"
+            />
+          )}
           <button
             type="button"
             aria-label="Play video"
-            className="w-16 h-16 rounded-full bg-[#10b981] hover:bg-[#059669] text-black flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.7)] hover:scale-110 transition-transform"
+            className="relative z-10 w-16 h-16 rounded-full bg-[#10b981] hover:bg-[#059669] text-black flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.7)] hover:scale-110 transition-transform"
           >
             <Play className="w-7 h-7 fill-current ml-1" />
           </button>

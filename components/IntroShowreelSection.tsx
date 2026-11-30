@@ -272,7 +272,15 @@ export function IntroShowreelSection({
               ref={iframeRef}
               src={youtubeEmbedSrc}
               title={showreel.title || 'Showcase Reel'}
-              className="absolute -top-[10%] -left-[10%] w-[120%] h-[120%] border-0 pointer-events-none rounded-3xl"
+              style={{
+                position: 'absolute',
+                top: '-55px',
+                left: '-80px',
+                width: 'calc(100% + 160px)',
+                height: 'calc(100% + 90px)',
+                maxWidth: 'none',
+              }}
+              className="border-0 pointer-events-none rounded-3xl"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             />
           </div>
@@ -324,14 +332,21 @@ export function IntroShowreelSection({
           )}
         </button>
 
-        {/* ONLY ONE PLAY/PAUSE BUTTON: Clean Single Center Button */}
+        {/* ONLY ONE PLAY/PAUSE BUTTON: Clean Single Center Button (Completely covers any native player elements) */}
         {!isPlaying && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/45 transition-all">
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black transition-all">
+            {showreel.posterUrl && (
+              <img
+                src={showreel.posterUrl}
+                alt={showreel.title || 'Showcase'}
+                className="absolute inset-0 w-full h-full object-cover opacity-75"
+              />
+            )}
             <button
               type="button"
               onClick={handleTogglePlay}
               aria-label="Play video"
-              className="w-16 h-16 rounded-full bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.7)] hover:scale-110 transition-transform"
+              className="relative z-10 w-16 h-16 rounded-full bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.7)] hover:scale-110 transition-transform"
             >
               <Play className="w-7 h-7 fill-current ml-0.5" />
             </button>
