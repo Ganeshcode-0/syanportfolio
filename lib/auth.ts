@@ -17,7 +17,7 @@ interface StoredAuth {
   updatedAt: string;
 }
 
-const DEFAULT_EMAIL = (process.env.ADMIN_EMAIL || 'admin@ryanedits.com').toLowerCase();
+const DEFAULT_EMAIL = (process.env.ADMIN_EMAIL || 'admin@sayn.com').toLowerCase();
 const DEFAULT_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
 
 function hashPassword(password: string, salt: string): string {
@@ -48,6 +48,23 @@ async function getOrInitAuth(): Promise<StoredAuth> {
   try {
     const existing = await kvGet<StoredAuth>(AUTH_KV_KEY, 'auth.json');
     if (existing?.email && existing?.passwordHash && existing?.salt) {
+      const legacyEmails = ['admin@ryanedits.com', 'admin@syanedits.com'];
+      if (
+        !process.env.ADMIN_EMAIL &&
+        legacyEmails.includes(existing.email.toLowerCase())
+      ) {
+        const migrated: StoredAuth = {
+          ...existing,
+          email: DEFAULT_EMAIL,
+          updatedAt: new Date().toISOString(),
+        };
+        try {
+          await kvSet(AUTH_KV_KEY, 'auth.json', migrated);
+        } catch {
+          // Ignore read-only fallback
+        }
+        return migrated;
+      }
       return existing;
     }
   } catch {

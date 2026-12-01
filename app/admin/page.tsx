@@ -25,7 +25,7 @@ export default async function AdminPage() {
     <AdminDashboardClient
       initialData={data}
       initialInquiries={inquiries}
-      adminEmail={session.email || 'admin@syanedits.com'}
+      adminEmail={session.email || 'admin@sayn.com'}
       storageMode={storageMode}
       isVercel={isVercel}
     />

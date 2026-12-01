@@ -16,7 +16,7 @@ import {
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('admin@ryanedits.com');
+  const [email, setEmail] = useState('admin@sayn.com');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -94,7 +94,7 @@ export default function AdminLoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 rounded-xl bg-black/60 border border-white/15 focus:border-[#10b981] text-sm text-white focus:outline-none"
-                placeholder="admin@syanedits.com"
+                placeholder="admin@sayn.com"
               />
             </div>
           </div>
@@ -154,7 +154,7 @@ export default function AdminLoginPage() {
         </form>
 
         <div className="mt-6 pt-5 border-t border-white/10 text-[11px] text-slate-400 leading-relaxed">
-          Default starter login: <code className="text-[#86efac]">admin@syanedits.com</code> /{' '}
+          Default starter login: <code className="text-[#86efac]">admin@sayn.com</code> /{' '}
           <code className="text-[#86efac]">admin123</code> (change anytime inside Security tab).
         </div>
       </div>

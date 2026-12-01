@@ -12,7 +12,7 @@ Dark/Light theme editorial video editor portfolio inspired by `coderharshith.ver
 ## Deploying to Vercel (No Cloud Video Storage Needed)
 1. Push this directory to a GitHub repository and import it in **Vercel**.
 2. Set these **Server Environment Variables** in Vercel Project Settings (keep secret, no `NEXT_PUBLIC_` prefix):
-   - `ADMIN_EMAIL` (e.g. `admin@syanedits.com`)
+   - `ADMIN_EMAIL` (e.g. `admin@sayn.com`)
    - `ADMIN_PASSWORD` (strong password)
    - `SESSION_SECRET` (random 32+ character string)
 3. Connect **one** lightweight persistence backend (JSON/text only, no file storage bucket required):
@@ -27,4 +27,4 @@ npm run build
 npm run start
 ```
 - Public Portfolio: `http://localhost:3005`
-- Portfolio Management Login: `http://localhost:3005/admin/login` (starter credentials: `admin@ryanedits.com` / `admin123`)
+- Portfolio Management Login: `http://localhost:3005/admin/login` (starter credentials: `admin@sayn.com` / `admin123`)

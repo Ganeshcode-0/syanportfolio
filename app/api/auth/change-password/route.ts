@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
 
     const result = await updateAdminCredentials(
       currentPassword || '',
-      newEmail || session.email || 'admin@ryanedits.com',
+      newEmail || session.email || 'admin@sayn.com',
       newPassword || ''
     );
 
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: result.error }, { status: 400 });
     }
 
-    const updatedEmail = (newEmail || session.email || 'admin@ryanedits.com')
+    const updatedEmail = (newEmail || session.email || 'admin@sayn.com')
       .trim()
       .toLowerCase();
     const token = await createSessionToken(updatedEmail);
