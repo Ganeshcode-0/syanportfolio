@@ -26,6 +26,7 @@ export function LiveVideoTile({
 }: LiveVideoTileProps) {
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
+  const [posterError, setPosterError] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -33,6 +34,7 @@ export function LiveVideoTile({
   const parsed = parseVideoUrl(work.videoUrl);
   const isVertical =
     work.aspectRatio === '9:16' || parsed.isVerticalHint || isVerticalDefault;
+  const coverImage = !posterError ? (work.posterUrl || parsed.thumbnailUrl || '') : '';
 
   // PostMessage helper for YouTube iframe API
   const sendYouTubeCommand = useCallback((func: string, args: unknown = '') => {
@@ -265,15 +267,25 @@ export function LiveVideoTile({
           )}
         </button>
 
-        {/* ONLY ONE PLAY BUTTON: Clean Single Center Button When Paused (Completely covers any native player elements) */}
+        {/* ONLY ONE PLAY BUTTON: Keep paused video frame visible for MP4; show thumbnail/emerald backdrop for embeds */}
         {!isPlaying && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black transition-all">
-            {work.posterUrl && (
+          <div
+            className={`absolute inset-0 z-20 flex items-center justify-center transition-all ${
+              parsed.type === 'mp4'
+                ? 'bg-black/30'
+                : 'bg-gradient-to-br from-[#082217] via-[#05140d] to-black'
+            }`}
+          >
+            {parsed.type !== 'mp4' && coverImage && (
               <img
-                src={work.posterUrl}
+                src={coverImage}
                 alt={work.title}
-                className="absolute inset-0 w-full h-full object-cover opacity-75"
+                onError={() => setPosterError(true)}
+                className="absolute inset-0 w-full h-full object-cover opacity-80"
               />
+            )}
+            {parsed.type !== 'mp4' && coverImage && (
+              <div className="absolute inset-0 bg-black/25 pointer-events-none" />
             )}
             <span className="relative z-10 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_28px_rgba(16,185,129,0.75)] hover:scale-110 transition-transform">
               <Play className="w-6 h-6 fill-current ml-0.5" />

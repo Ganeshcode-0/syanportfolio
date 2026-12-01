@@ -10,23 +10,27 @@ export function IntroShowreelSection({
 }: {
   showreel: IntroShowreelConfig;
 }) {
-  const [isMuted, setIsMuted] = useState(false);
+  const parsed = parseVideoUrl(showreel?.videoUrl || '');
+  const [isMuted, setIsMuted] = useState(parsed.type === 'youtube');
   const [isPlaying, setIsPlaying] = useState(true);
   const [userPaused, setUserPaused] = useState(false);
+  const [posterError, setPosterError] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const userPausedRef = useRef(false);
 
-  const parsed = parseVideoUrl(showreel?.videoUrl || '');
+  const coverImage = !posterError
+    ? showreel?.posterUrl || parsed.thumbnailUrl || ''
+    : '';
 
-  // Stable YouTube embed URL (Never changes on mute/unmute so iframe NEVER reloads or turns off)
+  // Stable YouTube embed URL (Starts muted so browsers always allow instant autoplay without red play button)
   const youtubeEmbedSrc = useMemo(() => {
     if (!parsed.embedUrl || parsed.type !== 'youtube') return '';
     return buildYouTubeEmbedUrl(parsed.embedUrl, {
       autoplay: true,
-      mute: false,
+      mute: true,
       loop: true,
       controls: false,
       origin: typeof window !== 'undefined' ? window.location.origin : undefined,
@@ -332,15 +336,25 @@ export function IntroShowreelSection({
           )}
         </button>
 
-        {/* ONLY ONE PLAY/PAUSE BUTTON: Clean Single Center Button (Completely covers any native player elements) */}
+        {/* ONLY ONE PLAY/PAUSE BUTTON: Keep paused video frame visible for MP4; show thumbnail/emerald backdrop for embeds */}
         {!isPlaying && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black transition-all">
-            {showreel.posterUrl && (
+          <div
+            className={`absolute inset-0 z-20 flex items-center justify-center transition-all ${
+              parsed.type === 'mp4'
+                ? 'bg-black/30'
+                : 'bg-gradient-to-br from-[#082217] via-[#05140d] to-black'
+            }`}
+          >
+            {parsed.type !== 'mp4' && coverImage && (
               <img
-                src={showreel.posterUrl}
+                src={coverImage}
                 alt={showreel.title || 'Showcase'}
-                className="absolute inset-0 w-full h-full object-cover opacity-75"
+                onError={() => setPosterError(true)}
+                className="absolute inset-0 w-full h-full object-cover opacity-80"
               />
+            )}
+            {parsed.type !== 'mp4' && coverImage && (
+              <div className="absolute inset-0 bg-black/25 pointer-events-none" />
             )}
             <button
               type="button"

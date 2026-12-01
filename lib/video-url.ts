@@ -2,6 +2,7 @@ export interface ParsedVideoSource {
   type: 'mp4' | 'youtube' | 'vimeo' | 'instagram' | 'gdrive' | 'external';
   embedUrl: string;
   isVerticalHint: boolean;
+  thumbnailUrl?: string;
 }
 
 /**
@@ -71,6 +72,7 @@ export function parseVideoUrl(rawUrl: string): ParsedVideoSource {
           type: 'youtube',
           embedUrl: `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1`,
           isVerticalHint: false,
+          thumbnailUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
         };
       }
     }
@@ -83,11 +85,18 @@ export function parseVideoUrl(rawUrl: string): ParsedVideoSource {
             type: 'youtube',
             embedUrl: `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1`,
             isVerticalHint: true,
+            thumbnailUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
           };
         }
       }
       if (parsed.pathname.startsWith('/embed/')) {
-        return { type: 'youtube', embedUrl: url, isVerticalHint: false };
+        const id = parsed.pathname.split('/')[2];
+        return {
+          type: 'youtube',
+          embedUrl: url,
+          isVerticalHint: false,
+          thumbnailUrl: id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : undefined,
+        };
       }
       const v = parsed.searchParams.get('v');
       if (v) {
@@ -95,6 +104,7 @@ export function parseVideoUrl(rawUrl: string): ParsedVideoSource {
           type: 'youtube',
           embedUrl: `https://www.youtube.com/embed/${v}?rel=0&modestbranding=1`,
           isVerticalHint: false,
+          thumbnailUrl: `https://i.ytimg.com/vi/${v}/hqdefault.jpg`,
         };
       }
     }

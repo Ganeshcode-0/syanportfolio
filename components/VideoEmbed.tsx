@@ -20,21 +20,23 @@ export function VideoEmbed({
   aspectRatio,
   autoPlay = false,
 }: VideoEmbedProps) {
+  const parsed = parseVideoUrl(videoUrl);
   const [isPlaying, setIsPlaying] = useState(autoPlay);
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(parsed.type === 'youtube');
+  const [posterError, setPosterError] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
-  const parsed = parseVideoUrl(videoUrl);
   const isVertical = aspectRatio === '9:16' || parsed.isVerticalHint;
+  const coverImage = !posterError ? posterUrl || parsed.thumbnailUrl || '' : '';
 
   // Stable YouTube embed URL (Never changes on mute/unmute so iframe never blinks or reloads)
   const youtubeEmbedSrc = useMemo(() => {
     if (!parsed.embedUrl || parsed.type !== 'youtube') return '';
     return buildYouTubeEmbedUrl(parsed.embedUrl, {
       autoplay: autoPlay,
-      mute: false,
+      mute: parsed.type === 'youtube',
       loop: true,
       controls: false,
       origin: typeof window !== 'undefined' ? window.location.origin : undefined,
@@ -283,18 +285,26 @@ export function VideoEmbed({
         </button>
       )}
 
-      {/* ONLY ONE CENTER PLAY BUTTON: Visible when video is paused (Completely covers any native player elements) */}
+      {/* ONLY ONE CENTER PLAY BUTTON: Keep paused video frame visible for MP4; show thumbnail/emerald backdrop for embeds */}
       {!isPlaying && parsed.embedUrl && parsed.type !== 'instagram' && parsed.type !== 'external' && (
         <div
           onClick={handlePlay}
-          className="absolute inset-0 z-20 flex items-center justify-center bg-black cursor-pointer transition-opacity"
+          className={`absolute inset-0 z-20 flex items-center justify-center cursor-pointer transition-opacity ${
+            parsed.type === 'mp4'
+              ? 'bg-black/30'
+              : 'bg-gradient-to-br from-[#082217] via-[#05140d] to-black'
+          }`}
         >
-          {posterUrl && (
+          {parsed.type !== 'mp4' && coverImage && (
             <img
-              src={posterUrl}
+              src={coverImage}
               alt={title}
-              className="absolute inset-0 w-full h-full object-cover opacity-75"
+              onError={() => setPosterError(true)}
+              className="absolute inset-0 w-full h-full object-cover opacity-80"
             />
+          )}
+          {parsed.type !== 'mp4' && coverImage && (
+            <div className="absolute inset-0 bg-black/25 pointer-events-none" />
           )}
           <button
             type="button"

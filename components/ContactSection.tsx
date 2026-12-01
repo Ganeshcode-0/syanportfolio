@@ -19,6 +19,37 @@ interface ContactSectionProps {
   preselectedCategory?: string;
 }
 
+function resolveWhatsAppPhoneDigits(rawUrl?: string): string {
+  const clean = (rawUrl || '').trim();
+  const waMatch = clean.match(/wa\.me\/(\d{7,15})/i);
+  if (waMatch?.[1]) return waMatch[1];
+  const phoneMatch = clean.match(/[?&]phone=(\d{7,15})/i);
+  if (phoneMatch?.[1]) return phoneMatch[1];
+  return '919381488479';
+}
+
+function buildWhatsAppInquiryUrl(
+  rawUrl: string | undefined,
+  details: {
+    name: string;
+    email: string;
+    contactNumber: string;
+    category: string;
+    message: string;
+  }
+): string {
+  const digits = resolveWhatsAppPhoneDigits(rawUrl);
+  const lines = [
+    '*New Project Inquiry — SYAN EDITS*',
+    `• *Name:* ${details.name.trim()}`,
+    `• *Phone / WhatsApp:* ${details.contactNumber.trim() || 'Not provided'}`,
+    `• *Email:* ${details.email.trim() || 'Not provided'}`,
+    `• *Category:* ${details.category || 'General'}`,
+    `• *Project Details:* ${details.message.trim() || 'No extra notes'}`,
+  ];
+  return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
 export function ContactSection({
   contact,
   categories,
@@ -33,6 +64,7 @@ export function ContactSection({
   );
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [lastWaUrl, setLastWaUrl] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<{
     type: 'ok' | 'err';
     text: string;
@@ -54,44 +86,51 @@ export function ContactSection({
     }
   }, [modalOpen]);
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!name.trim()) return;
+
     setSubmitting(true);
     setStatusMsg(null);
 
+    const payload = {
+      name: name.trim(),
+      email: email.trim(),
+      contactNumber: contactNumber.trim(),
+      category,
+      message: message.trim(),
+    };
+
+    const waUrl = buildWhatsAppInquiryUrl(contact.whatsappUrl, payload);
+    setLastWaUrl(waUrl);
+
+    // Log inquiry in background for /admin backup without blocking WhatsApp redirect
     try {
-      const res = await fetch('/api/inquiries', {
+      fetch('/api/inquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name,
-          email,
-          contactNumber,
-          category,
-          message,
-        }),
-      });
-      const json = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok) {
-        setStatusMsg({
-          type: 'err',
-          text: json.error || 'Could not submit inquiry.',
-        });
-      } else {
-        setStatusMsg({
-          type: 'ok',
-          text: 'Inquiry sent! Feel free to reach out on WhatsApp or Instagram too.',
-        });
-        setName('');
-        setEmail('');
-        setContactNumber('');
-        setMessage('');
-      }
+        body: JSON.stringify(payload),
+        keepalive: true,
+      }).catch(() => {});
     } catch {
-      setStatusMsg({ type: 'err', text: 'Network error. Please try again.' });
-    } finally {
-      setSubmitting(false);
+      // Non-blocking background log
     }
+
+    // Immediately redirect/open WhatsApp synchronously inside user gesture
+    const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+      window.location.href = waUrl;
+    }
+
+    setStatusMsg({
+      type: 'ok',
+      text: 'Redirecting your details to WhatsApp! Tap below if it did not open automatically.',
+    });
+    setName('');
+    setEmail('');
+    setContactNumber('');
+    setMessage('');
+    setSubmitting(false);
   }
 
   return (
@@ -237,24 +276,41 @@ export function ContactSection({
 
               {statusMsg && (
                 <div
-                  className={`flex items-center gap-2 text-xs px-3 py-2.5 rounded-xl ${
+                  className={`flex flex-col gap-2 text-xs px-3 py-2.5 rounded-xl ${
                     statusMsg.type === 'ok'
                       ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35'
                       : 'bg-rose-500/15 text-rose-300 border border-rose-500/35'
                   }`}
                 >
-                  {statusMsg.type === 'ok' && <CheckCircle2 className="w-4 h-4 shrink-0" />}
-                  <span>{statusMsg.text}</span>
+                  <div className="flex items-center gap-2">
+                    {statusMsg.type === 'ok' && <CheckCircle2 className="w-4 h-4 shrink-0" />}
+                    <span>{statusMsg.text}</span>
+                  </div>
+                  {statusMsg.type === 'ok' && lastWaUrl && (
+                    <a
+                      href={lastWaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#10b981] text-black font-extrabold text-[11px] uppercase tracking-wider hover:bg-[#059669] transition-colors"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>Open WhatsApp Chat</span>
+                    </a>
+                  )}
                 </div>
               )}
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-[#10b981] to-[#22c55e] text-black text-xs font-black tracking-wider uppercase flex items-center justify-center gap-2 disabled:opacity-60 shadow-[0_4px_16px_rgba(16,185,129,0.35)]"
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-[#10b981] to-[#22c55e] text-black text-xs font-black tracking-wider uppercase flex items-center justify-center gap-2 disabled:opacity-60 shadow-[0_4px_16px_rgba(16,185,129,0.35)] hover:brightness-105 transition-all"
               >
-                {submitting && <Loader2 className="w-4 h-4 animate-spin text-black" />}
-                <span>{submitting ? 'Sending...' : 'Send Message'}</span>
+                {submitting ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-black" />
+                ) : (
+                  <MessageCircle className="w-4 h-4 text-black" />
+                )}
+                <span>{submitting ? 'Opening WhatsApp...' : 'Send via WhatsApp'}</span>
               </button>
             </form>
           </div>
