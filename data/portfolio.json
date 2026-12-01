@@ -1,8 +1,8 @@
 {
   "profile": {
-    "line1": "SYAN",
+    "line1": "SAYN",
     "line2": "EDITS",
-    "monogram": "RE",
+    "monogram": "SE",
     "greeting": "Hi, I'm",
     "roles": [
       "VIDEO EDITOR",
@@ -68,7 +68,7 @@
         "icon": "clock"
       }
     ],
-    "footerCopyright": "RYAN EDITS"
+    "footerCopyright": "SAYN EDITS"
   },
   "showreel": {
     "enabled": true,

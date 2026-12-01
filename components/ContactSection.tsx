@@ -40,7 +40,7 @@ function buildWhatsAppInquiryUrl(
 ): string {
   const digits = resolveWhatsAppPhoneDigits(rawUrl);
   const lines = [
-    '*New Project Inquiry — SYAN EDITS*',
+    '*New Project Inquiry — SAYN EDITS*',
     `• *Name:* ${details.name.trim()}`,
     `• *Phone / WhatsApp:* ${details.contactNumber.trim() || 'Not provided'}`,
     `• *Email:* ${details.email.trim() || 'Not provided'}`,

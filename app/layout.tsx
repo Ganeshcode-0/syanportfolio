@@ -15,7 +15,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: 'SYAN EDITS — Video Editor & Motion Graphics Portfolio',
+  title: 'SAYN EDITS — Video Editor & Motion Graphics Portfolio',
   description:
     'High-retention Head Talking reels, dynamic Motion Graphics, luxury Real Estate tours, and sleek SaaS Animations.',
 };

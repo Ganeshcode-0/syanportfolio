@@ -2,9 +2,9 @@ import { PortfolioData } from '@/types/portfolio';
 
 export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
   profile: {
-    line1: 'SYAN',
+    line1: 'SAYN',
     line2: 'EDITS',
-    monogram: 'RE',
+    monogram: 'SE',
     greeting: "Hi, I'm",
     roles: ['VIDEO EDITOR', 'MOTION DESIGNER', 'REELS SPECIALIST'],
     bio: 'Video editor crafting high-retention Head Talking reels, sharp Motion Graphics, cinematic Real Estate tours, and modern SaaS Animations that make brands stand out.',
@@ -50,7 +50,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       { id: 'st-3', value: '60fps', label: 'Motion Precision', icon: 'layers' },
       { id: 'st-4', value: '48h', label: 'Rapid Turnaround', icon: 'clock' },
     ],
-    footerCopyright: 'SYAN EDITS',
+    footerCopyright: 'SAYN EDITS',
   },
   showreel: {
     enabled: true,
