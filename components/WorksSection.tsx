@@ -55,7 +55,7 @@ export function WorksSection({
   return (
     <section
       id="works"
-      className="relative w-full max-w-[1380px] mx-auto px-4 sm:px-8 pt-4 pb-28 scroll-mt-24"
+      className="relative w-full max-w-[1380px] mx-auto px-4 sm:px-8 pt-4 pb-16 sm:pb-20 scroll-mt-24"
     >
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">

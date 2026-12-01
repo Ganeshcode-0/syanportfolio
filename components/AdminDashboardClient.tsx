@@ -242,7 +242,7 @@ export function AdminDashboardClient({
   const tabs: { key: TabKey; label: string; icon: React.ReactNode; badge?: number }[] = [
     { key: 'videos', label: 'Videos', icon: <Film className="w-4 h-4" />, badge: data.works.length },
     { key: 'categories', label: 'Categories', icon: <FolderKanban className="w-4 h-4" />, badge: data.categories.length },
-    { key: 'profile', label: 'Profile & Hero', icon: <User className="w-4 h-4" /> },
+    { key: 'profile', label: 'Profile & About', icon: <User className="w-4 h-4" /> },
     { key: 'contact', label: 'Contact & Clients', icon: <Phone className="w-4 h-4" /> },
     {
       key: 'inquiries',
@@ -1144,6 +1144,173 @@ export function AdminDashboardClient({
                       }}
                       className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs"
                     />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* About Me Section Editor */}
+            <div className="lg:col-span-2 rounded-2xl bg-[#111118] border border-white/10 p-6 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-display font-bold text-lg text-[#4ade80]">
+                    About Me Section (Bottom of Portfolio)
+                  </h2>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Edit your headline, workflow accordion points, and bottom footer copyright.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextIndex = (data.profile.aboutItems || []).length + 1;
+                    const nextNum = String(nextIndex).padStart(2, '0');
+                    const created = {
+                      id: `about-${Date.now()}`,
+                      number: nextNum,
+                      title: `${nextNum}. New Highlight`,
+                      content: 'Describe your editing workflow, software, or client turnaround here.',
+                    };
+                    setData({
+                      ...data,
+                      profile: {
+                        ...data.profile,
+                        aboutItems: [...(data.profile.aboutItems || []), created],
+                      },
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#10b981] hover:bg-[#059669] text-black text-xs font-extrabold self-start sm:self-auto"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add About Item</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="md:col-span-2">
+                  <label className="block text-[11px] font-bold text-[#86efac] mb-1">
+                    About Me Headline
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.aboutHeadline}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, aboutHeadline: e.target.value },
+                      })
+                    }
+                    placeholder="I CUT FOR RETENTION, ANIMATE WITH PRECISION..."
+                    className="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-white/15 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">
+                    Footer Brand Copyright
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.footerCopyright}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, footerCopyright: e.target.value },
+                      })
+                    }
+                    placeholder="SAYN EDITS"
+                    className="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-white/15 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <label className="block text-[11px] font-bold text-slate-400">
+                  About Me Accordion Items ({(data.profile.aboutItems || []).length})
+                </label>
+
+                {(data.profile.aboutItems || []).map((item, idx) => (
+                  <div
+                    key={item.id}
+                    className="rounded-xl bg-black/40 border border-white/10 p-4 space-y-3"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                      <div className="w-24">
+                        <label className="block text-[10px] text-slate-400 mb-1">
+                          Number
+                        </label>
+                        <input
+                          type="text"
+                          value={item.number}
+                          onChange={(e) => {
+                            const nextItems = [...(data.profile.aboutItems || [])];
+                            nextItems[idx] = { ...item, number: e.target.value };
+                            setData({
+                              ...data,
+                              profile: { ...data.profile, aboutItems: nextItems },
+                            });
+                          }}
+                          className="w-full px-2.5 py-2 rounded-lg bg-black/60 border border-white/15 text-xs font-bold text-[#4ade80]"
+                        />
+                      </div>
+
+                      <div className="flex-1">
+                        <label className="block text-[10px] text-slate-400 mb-1">
+                          Heading Title
+                        </label>
+                        <input
+                          type="text"
+                          value={item.title}
+                          onChange={(e) => {
+                            const nextItems = [...(data.profile.aboutItems || [])];
+                            nextItems[idx] = { ...item, title: e.target.value };
+                            setData({
+                              ...data,
+                              profile: { ...data.profile, aboutItems: nextItems },
+                            });
+                          }}
+                          className="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-sm font-semibold"
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextItems = (data.profile.aboutItems || []).filter(
+                            (a) => a.id !== item.id
+                          );
+                          setData({
+                            ...data,
+                            profile: { ...data.profile, aboutItems: nextItems },
+                          });
+                        }}
+                        aria-label="Delete about item"
+                        className="self-end sm:self-center inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-rose-500/15 border border-rose-500/35 text-rose-300 hover:bg-rose-500/25 text-xs font-bold"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Remove</span>
+                      </button>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] text-slate-400 mb-1">
+                        Description Content
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={item.content}
+                        onChange={(e) => {
+                          const nextItems = [...(data.profile.aboutItems || [])];
+                          nextItems[idx] = { ...item, content: e.target.value };
+                          setData({
+                            ...data,
+                            profile: { ...data.profile, aboutItems: nextItems },
+                          });
+                        }}
+                        className="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-xs leading-relaxed"
+                      />
+                    </div>
                   </div>
                 ))}
               </div>

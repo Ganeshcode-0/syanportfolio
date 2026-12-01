@@ -7,6 +7,7 @@ import { HeroSection } from './HeroSection';
 import { IntroShowreelSection } from './IntroShowreelSection';
 import { WorksSection } from './WorksSection';
 import { ClientsSection } from './ClientsSection';
+import { AboutSection } from './AboutSection';
 import { ContactSection } from './ContactSection';
 import { SmoothScroll } from './SmoothScroll';
 
@@ -52,6 +53,11 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
           <ClientsSection
             visible={data.showClientsSection}
             clients={data.clients}
+          />
+
+          <AboutSection
+            profile={data.profile}
+            contact={data.contact}
           />
 
           <ContactSection

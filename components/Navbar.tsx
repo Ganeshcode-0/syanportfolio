@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { id: 'home', label: 'HOME', href: '/#home' },
   { id: 'showreel', label: 'SHOWREEL', href: '/#showreel' },
   { id: 'works', label: 'CATEGORIES', href: '/#works' },
+  { id: 'about', label: 'ABOUT', href: '/#about' },
   { id: 'contact', label: 'CONTACT', href: '/#contact' },
 ];
 
