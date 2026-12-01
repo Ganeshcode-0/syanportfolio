@@ -116,9 +116,15 @@ export function ContactSection({
       // Non-blocking background log
     }
 
-    // Immediately redirect/open WhatsApp synchronously inside user gesture
-    const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
-    if (!opened) {
+    // Immediately open WhatsApp cleanly without double-redirecting when tab opens
+    const opened = window.open(waUrl, '_blank');
+    if (opened) {
+      try {
+        opened.opener = null;
+      } catch {
+        // Ignore cross-origin opener restriction
+      }
+    } else {
       window.location.href = waUrl;
     }
 
