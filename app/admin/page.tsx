@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getAdminSession } from '@/lib/auth';
 import { readInquiries, readPortfolioData } from '@/lib/server-store';
 import { getStorageMode } from '@/lib/cloud-kv';
+import { isCloudinaryConfigured } from '@/lib/cloudinary';
 import { AdminDashboardClient } from '@/components/AdminDashboardClient';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +21,7 @@ export default async function AdminPage() {
 
   const storageMode = getStorageMode();
   const isVercel = Boolean(process.env.VERCEL);
+  const cloudinaryConfigured = isCloudinaryConfigured();
 
   return (
     <AdminDashboardClient
@@ -28,6 +30,7 @@ export default async function AdminPage() {
       adminEmail={session.email || 'admin@sayn.com'}
       storageMode={storageMode}
       isVercel={isVercel}
+      cloudinaryConfigured={cloudinaryConfigured}
     />
   );
 }

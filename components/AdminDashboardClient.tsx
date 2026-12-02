@@ -20,6 +20,7 @@ import {
   Play,
   FolderKanban,
   Sparkles,
+  Upload,
 } from 'lucide-react';
 import {
   AspectRatio,
@@ -38,6 +39,7 @@ interface AdminDashboardClientProps {
   adminEmail: string;
   storageMode?: 'upstash' | 'supabase' | 'local';
   isVercel?: boolean;
+  cloudinaryConfigured?: boolean;
 }
 
 export function AdminDashboardClient({
@@ -46,6 +48,7 @@ export function AdminDashboardClient({
   adminEmail,
   storageMode = 'local',
   isVercel = false,
+  cloudinaryConfigured = false,
 }: AdminDashboardClientProps) {
   const router = useRouter();
   const [data, setData] = useState<PortfolioData>(initialData);
@@ -54,6 +57,10 @@ export function AdminDashboardClient({
   const [catFilter, setCatFilter] = useState<string>('all');
   const [previewWorkId, setPreviewWorkId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploadingTarget, setUploadingTarget] = useState<{
+    id: string;
+    progress: number;
+  } | null>(null);
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   // Security state
@@ -87,6 +94,116 @@ export function AdminDashboardClient({
       setToast({ type: 'err', text: 'Network error saving portfolio.' });
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function uploadVideoToCloudinary(targetId: string, file: File) {
+    if (!file) return;
+    setToast(null);
+    setUploadingTarget({ id: targetId, progress: 0 });
+
+    try {
+      const signRes = await fetch('/api/cloudinary/sign', { method: 'POST' });
+      const signJson = (await signRes.json()) as {
+        cloudName?: string;
+        apiKey?: string;
+        timestamp?: number;
+        signature?: string;
+        folder?: string;
+        error?: string;
+      };
+
+      if (!signRes.ok || !signJson.cloudName || !signJson.apiKey || !signJson.signature) {
+        setToast({
+          type: 'err',
+          text: signJson.error || 'Could not sign Cloudinary upload.',
+        });
+        setUploadingTarget(null);
+        return;
+      }
+
+      const { cloudName, apiKey, timestamp, signature, folder } = signJson;
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('api_key', apiKey);
+      formData.append('timestamp', String(timestamp));
+      formData.append('signature', signature);
+      if (folder) formData.append('folder', folder);
+
+      const uploadResult = await new Promise<{
+        secure_url: string;
+        public_id?: string;
+      }>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open(
+          'POST',
+          `https://api.cloudinary.com/v1_1/${cloudName}/video/upload`
+        );
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable) {
+            const pct = Math.min(99, Math.round((ev.loaded / ev.total) * 100));
+            setUploadingTarget({ id: targetId, progress: pct });
+          }
+        };
+        xhr.onload = () => {
+          try {
+            const parsed = JSON.parse(xhr.responseText);
+            if (xhr.status >= 200 && xhr.status < 300 && parsed.secure_url) {
+              resolve(parsed);
+            } else {
+              reject(
+                new Error(parsed?.error?.message || 'Cloudinary upload failed.')
+              );
+            }
+          } catch {
+            reject(new Error('Unexpected response from Cloudinary.'));
+          }
+        };
+        xhr.onerror = () => reject(new Error('Network error uploading video.'));
+        xhr.send(formData);
+      });
+
+      const autoPoster = uploadResult.public_id
+        ? `https://res.cloudinary.com/${cloudName}/video/upload/so_0/${uploadResult.public_id}.jpg`
+        : '';
+
+      let nextData: PortfolioData;
+      if (targetId === '__showreel__') {
+        nextData = {
+          ...data,
+          showreel: {
+            ...data.showreel,
+            videoUrl: uploadResult.secure_url,
+            posterUrl: autoPoster || data.showreel.posterUrl,
+          },
+        };
+      } else {
+        nextData = {
+          ...data,
+          works: data.works.map((w) =>
+            w.id === targetId
+              ? {
+                  ...w,
+                  videoUrl: uploadResult.secure_url,
+                  posterUrl: autoPoster || w.posterUrl,
+                  isPlaceholder: false,
+                }
+              : w
+          ),
+        };
+      }
+
+      setData(nextData);
+      await savePortfolio(nextData);
+      setToast({
+        type: 'ok',
+        text: 'Video uploaded to Cloudinary and published live!',
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Video upload failed.';
+      setToast({ type: 'err', text: msg });
+    } finally {
+      setUploadingTarget(null);
     }
   }
 
@@ -395,6 +512,32 @@ export function AdminDashboardClient({
         {/* TAB 1: VIDEOS */}
         {tab === 'videos' && (
           <div className="space-y-6">
+            {/* Cloudinary Direct Video Upload Status Banner */}
+            {cloudinaryConfigured ? (
+              <div className="rounded-2xl bg-emerald-500/10 border border-[#10b981]/35 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 text-xs text-emerald-200">
+                  <CheckCircle2 className="w-4 h-4 text-[#4ade80] shrink-0" />
+                  <span>
+                    <strong className="text-[#4ade80]">Direct Video Upload Connected:</strong>{' '}
+                    Click <strong>Upload Video</strong> on any slot below to upload <code>.mp4</code> / <code>.mov</code> straight to Cloudinary (zero YouTube buttons).
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 px-4 py-3.5 text-xs text-amber-100 space-y-1.5">
+                <div className="flex items-center gap-2 font-bold text-amber-300">
+                  <Upload className="w-4 h-4 shrink-0" />
+                  <span>Connect Your Cloudinary Keys to Enable 1-Click Direct Video Upload</span>
+                </div>
+                <p className="text-slate-300 leading-relaxed">
+                  Add your 3 keys from Cloudinary Dashboard inside <code className="text-[#86efac]">.env.local</code> (local) or <strong>Vercel &rarr; Settings &rarr; Environment Variables</strong> (live site):
+                  <span className="block mt-1 font-mono text-[11px] text-[#86efac]">
+                    CLOUDINARY_CLOUD_NAME • CLOUDINARY_API_KEY • CLOUDINARY_API_SECRET
+                  </span>
+                </p>
+              </div>
+            )}
+
             {/* 16:9 Intro Showreel Editor */}
             <div className="rounded-2xl bg-[#111118] border border-[#10b981]/40 p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -488,19 +631,51 @@ export function AdminDashboardClient({
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-[#86efac] mb-1">
-                    16:9 Video Link (YouTube, Vimeo, Drive, MP4)
+                    16:9 Video Link (MP4, Cloudinary, YouTube, Vimeo)
                   </label>
-                  <input
-                    type="text"
-                    value={data.showreel?.videoUrl || ''}
-                    onChange={(e) =>
-                      setData({
-                        ...data,
-                        showreel: { ...data.showreel, videoUrl: e.target.value },
-                      })
-                    }
-                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-[#10b981]/40 text-xs text-white"
-                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={data.showreel?.videoUrl || ''}
+                      onChange={(e) =>
+                        setData({
+                          ...data,
+                          showreel: { ...data.showreel, videoUrl: e.target.value },
+                        })
+                      }
+                      className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-black/50 border border-[#10b981]/40 text-xs text-white"
+                    />
+                    <label
+                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[11px] font-extrabold shrink-0 cursor-pointer transition-colors ${
+                        uploadingTarget?.id === '__showreel__'
+                          ? 'bg-emerald-700 text-white'
+                          : 'bg-[#10b981] hover:bg-[#059669] text-black'
+                      }`}
+                    >
+                      {uploadingTarget?.id === '__showreel__' ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>{uploadingTarget.progress}%</span>
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Upload</span>
+                        </>
+                      )}
+                      <input
+                        type="file"
+                        accept="video/mp4,video/quicktime,video/webm,video/*"
+                        disabled={Boolean(uploadingTarget)}
+                        className="sr-only"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          e.target.value = '';
+                          if (f) uploadVideoToCloudinary('__showreel__', f);
+                        }}
+                      />
+                    </label>
+                  </div>
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-400 mb-1">
@@ -645,22 +820,54 @@ export function AdminDashboardClient({
 
                   <div>
                     <label className="block text-[11px] font-bold text-[#86efac] mb-1">
-                      Video Link (YouTube, Shorts, Instagram Reel, Vimeo, Drive, or MP4)
+                      Video Link or Upload Video (.mp4 / .mov)
                     </label>
-                    <input
-                      type="text"
-                      value={work.videoUrl}
-                      onChange={(e) =>
-                        updateWork(work.id, {
-                          videoUrl: e.target.value,
-                          isPlaceholder: e.target.value.startsWith('/videos/')
-                            ? work.isPlaceholder
-                            : false,
-                        })
-                      }
-                      placeholder="https://www.instagram.com/reel/... or https://youtu.be/..."
-                      className="w-full px-3 py-2 rounded-lg bg-black/50 border border-[#10b981]/40 focus:border-[#10b981] text-xs text-white focus:outline-none"
-                    />
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={work.videoUrl}
+                        onChange={(e) =>
+                          updateWork(work.id, {
+                            videoUrl: e.target.value,
+                            isPlaceholder: e.target.value.startsWith('/videos/')
+                              ? work.isPlaceholder
+                              : false,
+                          })
+                        }
+                        placeholder="https://res.cloudinary.com/.../video.mp4 or click Upload"
+                        className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-black/50 border border-[#10b981]/40 focus:border-[#10b981] text-xs text-white focus:outline-none"
+                      />
+                      <label
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[11px] font-extrabold shrink-0 cursor-pointer transition-colors ${
+                          uploadingTarget?.id === work.id
+                            ? 'bg-emerald-700 text-white'
+                            : 'bg-[#10b981] hover:bg-[#059669] text-black'
+                        }`}
+                      >
+                        {uploadingTarget?.id === work.id ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <span>{uploadingTarget.progress}%</span>
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>Upload Video</span>
+                          </>
+                        )}
+                        <input
+                          type="file"
+                          accept="video/mp4,video/quicktime,video/webm,video/*"
+                          disabled={Boolean(uploadingTarget)}
+                          className="sr-only"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            e.target.value = '';
+                            if (f) uploadVideoToCloudinary(work.id, f);
+                          }}
+                        />
+                      </label>
+                    </div>
                   </div>
 
                   <div>
