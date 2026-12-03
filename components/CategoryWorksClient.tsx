@@ -67,8 +67,8 @@ export function CategoryWorksClient({
                     href={`/works/${cat.slug}`}
                     className={`px-4 py-2 rounded-full text-xs font-bold tracking-wider uppercase border transition-all ${
                       active
-                        ? 'bg-[#10b981] text-black font-extrabold border-[#10b981] shadow-[0_4px_16px_rgba(16,185,129,0.4)]'
-                        : 'bg-[var(--surface)] text-[var(--body)] border-[var(--border)] hover:border-[#10b981]'
+                        ? 'bg-gradient-to-r from-[#f97316] to-[#fb923c] text-black font-extrabold border-[#f97316] shadow-[0_4px_16px_rgba(249,115,22,0.4)]'
+                        : 'bg-[var(--surface)] text-[var(--body)] border-[#f97316]/35 hover:border-[#f97316] hover:text-[#fb923c]'
                     }`}
                   >
                     {cat.shortTitle}

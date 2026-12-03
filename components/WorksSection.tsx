@@ -84,8 +84,8 @@ export function WorksSection({
               onClick={() => handleSelectTab(cat.id)}
               className={`px-5 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-wider transition-all whitespace-nowrap border ${
                 active
-                  ? 'bg-[#10b981] text-black border-[#10b981] shadow-[0_4px_16px_rgba(16,185,129,0.35)] scale-[1.02]'
-                  : 'bg-[var(--surface)] text-[var(--dark)] border-[var(--border)] hover:border-[#10b981]/60'
+                  ? 'bg-gradient-to-r from-[#f97316] to-[#fb923c] text-black border-[#f97316] shadow-[0_4px_16px_rgba(249,115,22,0.4)] scale-[1.02]'
+                  : 'bg-[var(--surface)] text-[var(--dark)] border-[#f97316]/35 hover:border-[#f97316] hover:text-[#fb923c]'
               }`}
             >
               <span>{cat.shortTitle}</span>

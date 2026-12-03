@@ -98,7 +98,11 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
               <Link
                 key={item.id}
                 href={item.href}
-                className="text-[12px] font-semibold tracking-[0.08em] text-[var(--body)] hover:text-[#10b981] transition-colors whitespace-nowrap"
+                className={
+                  item.id === 'works'
+                    ? 'text-[11px] font-extrabold tracking-[0.08em] bg-gradient-to-r from-[#f97316] to-[#fb923c] text-black px-4 py-1.5 rounded-full shadow-[0_4px_14px_rgba(249,115,22,0.35)] hover:scale-105 transition-transform whitespace-nowrap'
+                    : 'text-[12px] font-semibold tracking-[0.08em] text-[var(--body)] hover:text-[#10b981] transition-colors whitespace-nowrap'
+                }
               >
                 {item.label}
               </Link>
@@ -119,7 +123,7 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
               href="https://wa.me/919381488479"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-2 hire-gradient-btn text-black font-extrabold text-xs tracking-wider px-5 py-2.5 rounded-full shadow-[0_4px_16px_rgba(16,185,129,0.35)] hover:scale-105 transition-transform"
+              className="hidden sm:inline-flex items-center gap-2 hire-gradient-btn text-black font-extrabold text-xs tracking-wider px-5 py-2.5 rounded-full shadow-[0_4px_16px_rgba(249,115,22,0.45)] hover:scale-105 transition-transform"
             >
               <span>HIRE ME</span>
               <MessageCircle className="w-3.5 h-3.5 text-black" />
@@ -152,7 +156,11 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
                   key={item.id}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="font-display text-xl font-extrabold tracking-tight text-white hover:text-[#4ade80] transition-colors"
+                  className={
+                    item.id === 'works'
+                      ? 'font-display text-xl font-extrabold tracking-tight text-[#fb923c] hover:text-[#f97316] transition-colors'
+                      : 'font-display text-xl font-extrabold tracking-tight text-white hover:text-[#4ade80] transition-colors'
+                  }
                 >
                   {item.label}
                 </Link>
@@ -164,7 +172,7 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileOpen(false)}
-                  className="w-full inline-flex items-center justify-center gap-2.5 py-3 rounded-full bg-gradient-to-r from-[#10b981] to-[#22c55e] text-black font-extrabold text-xs tracking-wider shadow-lg"
+                  className="w-full inline-flex items-center justify-center gap-2.5 py-3 rounded-full bg-gradient-to-r from-[#f97316] to-[#fb923c] text-black font-extrabold text-xs tracking-wider shadow-[0_6px_20px_rgba(249,115,22,0.4)]"
                 >
                   <MessageCircle className="w-4 h-4 text-black" />
                   <span>HIRE ME (+91 93814 88479)</span>

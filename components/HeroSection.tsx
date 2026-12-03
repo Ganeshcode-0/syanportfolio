@@ -144,7 +144,7 @@ export function HeroSection({
               href={contact.whatsappUrl && contact.whatsappUrl !== 'https://wa.me/' ? contact.whatsappUrl : 'https://wa.me/919381488479'}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 bg-gradient-to-r from-[#10b981] to-[#22c55e] hover:from-[#059669] hover:to-[#16a34a] text-black font-extrabold text-xs tracking-wider px-5 py-3 rounded-full shadow-[0_8px_24px_rgba(16,185,129,0.45)] transition-all hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2.5 bg-gradient-to-r from-[#f97316] to-[#fb923c] hover:from-[#ea580c] hover:to-[#f97316] text-black font-extrabold text-xs tracking-wider px-5 py-3 rounded-full shadow-[0_8px_24px_rgba(249,115,22,0.45)] transition-all hover:-translate-y-0.5"
             >
               <span>HIRE ME</span>
               <span className="w-5 h-5 rounded-full bg-black/20 flex items-center justify-center">
@@ -356,7 +356,7 @@ export function HeroSection({
             href={contact.whatsappUrl && contact.whatsappUrl !== 'https://wa.me/' ? contact.whatsappUrl : 'https://wa.me/919381488479'}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-gradient-to-r from-[#10b981] to-[#22c55e] text-black font-extrabold text-xs tracking-wider px-6 py-3.5 rounded-full shadow-[0_8px_24px_rgba(16,185,129,0.45)]"
+            className="inline-flex items-center gap-2 bg-gradient-to-r from-[#f97316] to-[#fb923c] text-black font-extrabold text-xs tracking-wider px-6 py-3.5 rounded-full shadow-[0_8px_24px_rgba(249,115,22,0.45)]"
           >
             <span>HIRE ME</span>
             <MessageCircle className="w-3.5 h-3.5 text-black" />
