@@ -113,7 +113,14 @@ export function HeroSection({
 
         {/* LEFT COLUMN */}
         <div className="relative z-20 flex flex-col">
-          <p className="text-sm font-medium text-[var(--body)] mb-1.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] self-start mb-3 shadow-sm">
+            <span className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse" />
+            <span className="text-[11px] font-bold tracking-wide text-[var(--dark)]">
+              Hurry, only 3 spots left.
+            </span>
+          </div>
+
+          <p className="text-sm font-medium text-[var(--body)] mb-1">
             {profile.greeting} <span className="animate-wave">👋</span>
           </p>
 
@@ -159,6 +166,18 @@ export function HeroSection({
               <span>VIEW WORK</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#10b981]" />
             </a>
+
+            <a
+              href="#pricing"
+              className="inline-flex items-center gap-1.5 border border-[var(--border)] hover:border-[#10b981] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--dark)] font-bold text-xs tracking-wider px-4 py-3 rounded-full transition-all hover:-translate-y-0.5"
+            >
+              <span>PACKAGES</span>
+            </a>
+          </div>
+
+          <div className="flex items-center gap-2.5 mb-3.5 text-xs text-[var(--muted)] font-semibold">
+            <span className="text-amber-400 tracking-tighter" aria-label="5 out of 5 stars">★★★★★</span>
+            <span>Worked with 60+ Creators &amp; Brands</span>
           </div>
 
           <div className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 mb-4 max-w-[325px] shadow-sm">
@@ -284,6 +303,13 @@ export function HeroSection({
 
       {/* MOBILE / TABLET HERO (< 1280px) */}
       <div className="xl:hidden max-w-xl mx-auto flex flex-col items-center text-center pt-2">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] mb-2.5 shadow-sm">
+          <span className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse" />
+          <span className="text-[11px] font-bold tracking-wide text-[var(--dark)]">
+            Hurry, only 3 spots left.
+          </span>
+        </div>
+
         <p className="text-sm font-medium text-[var(--body)] mb-2">
           {profile.greeting} <span className="animate-wave">👋</span>
         </p>

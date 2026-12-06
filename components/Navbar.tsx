@@ -11,10 +11,10 @@ interface NavbarProps {
 
 const NAV_ITEMS = [
   { id: 'home', label: 'HOME', href: '/#home' },
-  { id: 'showreel', label: 'SHOWREEL', href: '/#showreel' },
+  { id: 'services', label: 'SERVICES', href: '/#services' },
   { id: 'works', label: 'CATEGORIES', href: '/#works' },
+  { id: 'process', label: 'PROCESS', href: '/#process' },
   { id: 'about', label: 'ABOUT', href: '/#about' },
-  { id: 'contact', label: 'CONTACT', href: '/#contact' },
 ];
 
 export function Navbar({ monogram, brandName }: NavbarProps) {

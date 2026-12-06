@@ -77,7 +77,7 @@ export function AboutSection({ profile, contact }: AboutSectionProps) {
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 bg-gradient-to-r from-[#10b981] to-[#22c55e] hover:from-[#059669] hover:to-[#16a34a] text-black font-extrabold text-xs tracking-wider uppercase px-6 py-3.5 rounded-full shadow-[0_8px_24px_rgba(16,185,129,0.35)] transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2.5 bg-gradient-to-r from-[#f97316] to-[#fb923c] hover:from-[#ea580c] hover:to-[#f97316] text-black font-extrabold text-xs tracking-wider uppercase px-6 py-3.5 rounded-full shadow-[0_8px_24px_rgba(249,115,22,0.4)] transition-all hover:-translate-y-0.5"
               >
                 <MessageCircle className="w-4 h-4 text-black" />
                 <span>Let&apos;s Work Together</span>

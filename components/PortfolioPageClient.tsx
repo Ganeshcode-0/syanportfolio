@@ -6,6 +6,9 @@ import { Navbar } from './Navbar';
 import { HeroSection } from './HeroSection';
 import { IntroShowreelSection } from './IntroShowreelSection';
 import { WorksSection } from './WorksSection';
+import { ServicesWhyMeSection } from './ServicesWhyMeSection';
+import { ProcessProofSection } from './ProcessProofSection';
+import { PackagesFaqSection } from './PackagesFaqSection';
 import { ClientsSection } from './ClientsSection';
 import { AboutSection } from './AboutSection';
 import { ContactSection } from './ContactSection';
@@ -48,6 +51,19 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
             works={data.works}
             activeCategoryId={selectedCategoryId}
             onSelectCategory={(id) => setSelectedCategoryId(id)}
+          />
+
+          <ServicesWhyMeSection
+            categories={data.categories}
+            contact={data.contact}
+            onSelectCategory={handleOpenCategory}
+          />
+
+          <ProcessProofSection contact={data.contact} />
+
+          <PackagesFaqSection
+            categories={data.categories}
+            contact={data.contact}
           />
 
           <ClientsSection
