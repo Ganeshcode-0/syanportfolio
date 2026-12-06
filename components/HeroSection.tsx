@@ -146,30 +146,30 @@ export function HeroSection({
             {profile.bio}
           </p>
 
-          <div className="flex items-center gap-3 mb-4">
+          <div className="flex flex-wrap items-center gap-2.5 mb-4">
             <a
               href={contact.whatsappUrl && contact.whatsappUrl !== 'https://wa.me/' ? contact.whatsappUrl : 'https://wa.me/919381488479'}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 bg-gradient-to-r from-[#f97316] to-[#fb923c] hover:from-[#ea580c] hover:to-[#f97316] text-black font-extrabold text-xs tracking-wider px-5 py-3 rounded-full shadow-[0_8px_24px_rgba(249,115,22,0.45)] transition-all hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 bg-gradient-to-r from-[#f97316] to-[#fb923c] hover:from-[#ea580c] hover:to-[#f97316] text-black font-extrabold text-xs tracking-wider px-4 py-2.5 rounded-full shadow-[0_8px_24px_rgba(249,115,22,0.45)] transition-all hover:-translate-y-0.5"
             >
               <span>HIRE ME</span>
-              <span className="w-5 h-5 rounded-full bg-black/20 flex items-center justify-center">
+              <span className="w-5 h-5 rounded-full bg-black/20 flex items-center justify-center shrink-0">
                 <MessageCircle className="w-3 h-3 text-black" />
               </span>
             </a>
 
             <a
               href="#works"
-              className="inline-flex items-center gap-2 border border-[var(--border)] hover:border-[#10b981] bg-[var(--surface)] text-[var(--dark)] font-bold text-xs tracking-wider px-5 py-3 rounded-full transition-all hover:-translate-y-0.5"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 border border-[var(--border)] hover:border-[#10b981] bg-[var(--surface)] text-[var(--dark)] font-bold text-xs tracking-wider px-4 py-2.5 rounded-full transition-all hover:-translate-y-0.5"
             >
               <span>VIEW WORK</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#10b981]" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#10b981] shrink-0" />
             </a>
 
             <a
               href="#pricing"
-              className="inline-flex items-center gap-1.5 border border-[var(--border)] hover:border-[#10b981] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--dark)] font-bold text-xs tracking-wider px-4 py-3 rounded-full transition-all hover:-translate-y-0.5"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 border border-[var(--border)] hover:border-[#10b981] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--dark)] font-bold text-xs tracking-wider px-4 py-2.5 rounded-full transition-all hover:-translate-y-0.5"
             >
               <span>PACKAGES</span>
             </a>
