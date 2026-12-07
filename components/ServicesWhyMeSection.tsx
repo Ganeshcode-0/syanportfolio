@@ -17,7 +17,7 @@ interface ServicesWhyMeSectionProps {
   onSelectCategory: (catId: string) => void;
 }
 
-export function ServicesWhyMeSection({
+export function ServicesSection({
   categories,
   works,
   contact,
@@ -42,8 +42,6 @@ export function ServicesWhyMeSection({
   };
 
   return (
-    <>
-      {/* SERVICES SECTION (Exact CreatorCut Wide Stacked Horizontal Cards) */}
       <section
         id="services"
         className="relative w-full max-w-[1100px] mx-auto px-4 sm:px-8 py-14 sm:py-20 scroll-mt-24"
@@ -184,8 +182,11 @@ export function ServicesWhyMeSection({
           })}
         </div>
       </section>
+  );
+}
 
-      {/* WHY ME SECTION (Exact CreatorCut 3-Card Asymmetric Bento) */}
+export function WhyMeSection() {
+  return (
       <section className="relative w-full max-w-[1100px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
         <div className="text-center max-w-xl mx-auto mb-12">
           <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] text-xs font-medium text-[var(--muted)] mb-4">
@@ -257,6 +258,5 @@ export function ServicesWhyMeSection({
           </div>
         </div>
       </section>
-    </>
   );
 }

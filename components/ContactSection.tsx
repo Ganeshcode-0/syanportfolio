@@ -300,11 +300,12 @@ export function ContactSection({
         </section>
       )}
 
-      {/* Floating Bottom Contact Pill */}
-      <div
-        id={showBookSection ? undefined : 'contact'}
-        className="relative mt-6 mb-6 sm:fixed sm:bottom-5 sm:mt-0 sm:mb-0 inset-x-0 z-30 px-4 pointer-events-auto sm:pointer-events-none"
-      >
+      {/* Floating Bottom Contact Pill (Subpages only; Homepage uses clean CreatorCut Book a Call + Footer) */}
+      {!showBookSection && (
+        <div
+          id="contact"
+          className="relative mt-6 mb-6 sm:fixed sm:bottom-5 sm:mt-0 sm:mb-0 inset-x-0 z-30 px-4 pointer-events-auto sm:pointer-events-none"
+        >
         <div className="max-w-fit mx-auto pointer-events-auto">
           <div className="glass-nav-pill px-3 sm:px-4 py-2 flex items-center gap-2 sm:gap-2.5">
             {contact.contactFormEnabled && (
@@ -350,7 +351,8 @@ export function ContactSection({
             </Link>
           </div>
         </div>
-      </div>
+        </div>
+      )}
 
       {/* Contact Inquiry Modal */}
       {modalOpen && (

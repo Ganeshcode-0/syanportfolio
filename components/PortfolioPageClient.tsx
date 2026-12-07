@@ -4,10 +4,10 @@ import React, { useState } from 'react';
 import { PortfolioData } from '@/types/portfolio';
 import { Navbar } from './Navbar';
 import { HeroSection } from './HeroSection';
-import { ServicesWhyMeSection } from './ServicesWhyMeSection';
+import { ServicesSection, WhyMeSection } from './ServicesWhyMeSection';
 import { WorksSection } from './WorksSection';
 import { ProcessProofSection } from './ProcessProofSection';
-import { PackagesFaqSection } from './PackagesFaqSection';
+import { PackagesSection, FaqSection } from './PackagesFaqSection';
 import { ClientsSection } from './ClientsSection';
 import { AboutSection } from './AboutSection';
 import { ContactSection } from './ContactSection';
@@ -35,19 +35,22 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
         />
 
         <main className="flex-1">
+          {/* 1. Hero (Exact CreatorCut 2-column Hero + Emerald Glow + Showcase Player) */}
           <HeroSection
             profile={data.profile}
             showreel={data.showreel}
             contact={data.contact}
           />
 
-          <ServicesWhyMeSection
+          {/* 2. Services (CreatorCut Stacked Horizontal Cards + Grading Slider) */}
+          <ServicesSection
             categories={data.categories}
             works={data.works}
             contact={data.contact}
             onSelectCategory={handleOpenCategory}
           />
 
+          {/* 3. Selected Editing Work (Single Category At A Time + Orange Tabs) */}
           <WorksSection
             categories={data.categories}
             works={data.works}
@@ -55,9 +58,14 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
             onSelectCategory={(id) => setSelectedCategoryId(id)}
           />
 
+          {/* 4. Why Me (CreatorCut 3-Card Asymmetric Bento) */}
+          <WhyMeSection />
+
+          {/* 5. Process + Creators Strip + Numbers + Testimonials */}
           <ProcessProofSection contact={data.contact} />
 
-          <PackagesFaqSection
+          {/* 6. Simple Pricing / Packages */}
+          <PackagesSection
             categories={data.categories}
             contact={data.contact}
           />
@@ -67,12 +75,17 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
             clients={data.clients}
           />
 
+          {/* 7. Book a Call / Direct WhatsApp Form */}
           <ContactSection
             contact={data.contact}
             categories={data.categories}
             showBookSection={true}
           />
 
+          {/* 8. Frequently Asked Questions */}
+          <FaqSection />
+
+          {/* 9. About Me (At Last) + Diagonal Emerald Footer */}
           <AboutSection
             profile={data.profile}
             contact={data.contact}

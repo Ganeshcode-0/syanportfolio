@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Plus, Minus, Instagram, MessageCircle, Film } from 'lucide-react';
+import { Plus, Minus, Instagram, MessageCircle, Film, Lock } from 'lucide-react';
 import { ContactSettings, ProfileConfig } from '@/types/portfolio';
 
 interface AboutSectionProps {
@@ -161,7 +161,7 @@ export function AboutSection({ profile, contact }: AboutSectionProps) {
       </section>
 
       {/* CREATORCUT DIAGONAL EMERALD FOOTER BAND */}
-      <footer className="relative w-full border-t border-[var(--border)] creatorcut-emerald-beams pt-12 pb-28 sm:pb-28 px-4 sm:px-8">
+      <footer className="relative w-full border-t border-[var(--border)] creatorcut-emerald-beams pt-12 pb-12 px-4 sm:px-8">
         <div className="max-w-[1160px] mx-auto">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-8 border-b border-[var(--border)]">
             <div className="space-y-2 max-w-sm">
@@ -193,6 +193,14 @@ export function AboutSection({ profile, contact }: AboutSectionProps) {
               </Link>
               <Link href="/#about" className="hover:text-[#10b981] transition-colors">
                 About
+              </Link>
+              <Link
+                href="/admin/login"
+                className="inline-flex items-center gap-1.5 text-xs hover:text-[#10b981] transition-colors"
+                title="Portfolio Management Login"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>Admin</span>
               </Link>
             </div>
           </div>

@@ -36,7 +36,7 @@ const FAQS = [
   },
 ];
 
-export function PackagesFaqSection({
+export function PackagesSection({
   categories,
   contact,
 }: PackagesFaqSectionProps) {
@@ -47,7 +47,6 @@ export function PackagesFaqSection({
   const [selectedCatId, setSelectedCatId] = useState<string>(
     publishedCategories[0]?.id || ''
   );
-  const [openFaqId, setOpenFaqId] = useState<string | null>(FAQS[0].id);
 
   const activeCategory =
     publishedCategories.find((c) => c.id === selectedCatId) ||
@@ -66,11 +65,9 @@ export function PackagesFaqSection({
   };
 
   return (
-    <>
-      {/* PACKAGES SECTION (CreatorCut "Simple Pricing" merged with category packages) */}
       <section
         id="pricing"
-        className="relative w-full max-w-[1380px] mx-auto px-4 sm:px-8 py-14 sm:py-20 scroll-mt-24"
+        className="relative w-full max-w-[1100px] mx-auto px-4 sm:px-8 py-14 sm:py-20 scroll-mt-24"
       >
         <div className="text-center max-w-2xl mx-auto mb-8">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#10b981] mb-4">
@@ -173,11 +170,16 @@ export function PackagesFaqSection({
           </div>
         )}
       </section>
+  );
+}
 
-      {/* FAQ SECTION (CreatorCut "Frequently Asked Questions.") */}
+export function FaqSection() {
+  const [openFaqId, setOpenFaqId] = useState<string | null>(FAQS[0].id);
+
+  return (
       <section
         id="faq"
-        className="relative w-full max-w-[1000px] mx-auto px-4 sm:px-8 py-12 sm:py-16 scroll-mt-24"
+        className="relative w-full max-w-[960px] mx-auto px-4 sm:px-8 py-12 sm:py-16 scroll-mt-24"
       >
         <div className="text-center max-w-2xl mx-auto mb-10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#10b981] mb-4">
@@ -236,6 +238,5 @@ export function PackagesFaqSection({
           })}
         </div>
       </section>
-    </>
   );
 }
