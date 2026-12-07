@@ -7,6 +7,7 @@ import {
   ProfileConfig,
 } from '@/types/portfolio';
 import { IntroShowreelSection } from './IntroShowreelSection';
+import { Hero3DStage } from './ScrollReveal3D';
 
 interface HeroSectionProps {
   profile: ProfileConfig;
@@ -118,19 +119,21 @@ export function HeroSection({
           </div>
         </div>
 
-        {/* RIGHT COLUMN (CreatorCut Featured Glowing Showcase Player in Emerald Green) */}
-        <div className="lg:col-span-6 w-full">
-          {showreel?.enabled ? (
-            <IntroShowreelSection showreel={showreel} inHero />
-          ) : profile.showPhoto && profile.portraitUrl ? (
-            <div className="rounded-[28px] overflow-hidden border border-[#10b981]/35 bg-[var(--surface)] shadow-[0_0_50px_rgba(16,185,129,0.2)] flex items-end justify-center max-h-[460px]">
-              <img
-                src={profile.portraitUrl}
-                alt={`${profile.line1} ${profile.line2}`}
-                className="max-h-[440px] w-auto object-contain"
-              />
-            </div>
-          ) : null}
+        {/* RIGHT COLUMN (CreatorCut Featured Glowing Showcase Player in Emerald Green + 3D Stage) */}
+        <div className="lg:col-span-6 w-full perspective-1200">
+          <Hero3DStage>
+            {showreel?.enabled ? (
+              <IntroShowreelSection showreel={showreel} inHero />
+            ) : profile.showPhoto && profile.portraitUrl ? (
+              <div className="rounded-[28px] overflow-hidden border border-[#10b981]/35 bg-[var(--surface)] shadow-[0_0_50px_rgba(16,185,129,0.2)] flex items-end justify-center max-h-[460px]">
+                <img
+                  src={profile.portraitUrl}
+                  alt={`${profile.line1} ${profile.line2}`}
+                  className="max-h-[440px] w-auto object-contain"
+                />
+              </div>
+            ) : null}
+          </Hero3DStage>
         </div>
       </div>
     </section>

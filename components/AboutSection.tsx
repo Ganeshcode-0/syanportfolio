@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Plus, Minus, Instagram, MessageCircle, Film, Lock } from 'lucide-react';
 import { ContactSettings, ProfileConfig } from '@/types/portfolio';
+import { ScrollReveal3D } from './ScrollReveal3D';
 
 interface AboutSectionProps {
   profile: ProfileConfig;
@@ -28,10 +29,10 @@ export function AboutSection({ profile, contact }: AboutSectionProps) {
         id="about"
         className="relative w-full max-w-[1100px] mx-auto px-4 sm:px-8 py-14 sm:py-20 scroll-mt-24"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center perspective-1200">
           {/* Left Portrait Frame */}
-          <div className="lg:col-span-5">
-            <div className="rounded-[28px] bg-[var(--surface)] border border-[var(--border)] overflow-hidden aspect-[4/4.5] flex items-end justify-center relative shadow-md">
+          <ScrollReveal3D variant="tilt-left" className="lg:col-span-5">
+            <div className="rounded-[28px] bg-[var(--surface)] border border-[var(--border)] card-3d-hover overflow-hidden aspect-[4/4.5] flex items-end justify-center relative shadow-md">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"
@@ -55,10 +56,10 @@ export function AboutSection({ profile, contact }: AboutSectionProps) {
                 </div>
               )}
             </div>
-          </div>
+          </ScrollReveal3D>
 
           {/* Right Bio, Editable Accordion Highlights, Socials & Orange CTA */}
-          <div className="lg:col-span-7 space-y-5 text-left">
+          <ScrollReveal3D variant="tilt-right" delay={80} className="lg:col-span-7 space-y-5 text-left">
             <div>
               <h2 className="font-display font-bold tracking-tight text-3xl sm:text-5xl text-[var(--dark)]">
                 About Me
@@ -156,7 +157,7 @@ export function AboutSection({ profile, contact }: AboutSectionProps) {
                 </a>
               </div>
             </div>
-          </div>
+          </ScrollReveal3D>
         </div>
       </section>
 

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Sparkles, Plus, Minus, MessageCircle } from 'lucide-react';
 import { Category, ContactSettings } from '@/types/portfolio';
+import { ScrollReveal3D } from './ScrollReveal3D';
 
 interface PackagesFaqSectionProps {
   categories: Category[];
@@ -103,69 +104,75 @@ export function PackagesSection({
         </div>
 
         {activeCategory && activeCategory.packages?.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {activeCategory.packages.map((pkg) => (
-              <div
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 perspective-1200">
+            {activeCategory.packages.map((pkg, idx) => (
+              <ScrollReveal3D
                 key={pkg.id}
-                className={`rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-6 border transition-all ${
-                  pkg.popular
-                    ? 'border-[#10b981] shadow-[0_12px_36px_rgba(16,185,129,0.2)]'
-                    : 'bg-[var(--surface)] border-[var(--border)]'
-                }`}
-                style={
-                  pkg.popular
-                    ? { background: 'var(--popular-tint)' }
-                    : undefined
-                }
+                delay={idx * 80}
+                variant="flip-up"
+                className="flex"
               >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-black uppercase tracking-widest text-[#10b981]">
-                      {pkg.badge}
-                    </span>
-                    {pkg.popular && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[10px] font-bold text-[var(--dark)]">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse" />
-                        <span>3 spots left</span>
-                      </span>
-                    )}
-                  </div>
-
-                  <div>
-                    <h3 className="font-display font-black text-xl uppercase text-[var(--dark)]">
-                      {pkg.name}
-                    </h3>
-                    <div className="font-display font-black text-2xl sm:text-3xl text-[#10b981] mt-1">
-                      {pkg.priceLabel}
-                    </div>
-                    <p className="text-xs text-[var(--muted)] mt-1">
-                      {pkg.subLabel}
-                    </p>
-                  </div>
-
-                  <ul className="space-y-2.5 pt-3 border-t border-[var(--border)]">
-                    {pkg.features.map((feat) => (
-                      <li
-                        key={feat}
-                        className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--body)]"
-                      >
-                        <Sparkles className="w-3.5 h-3.5 text-[#10b981] shrink-0 mt-1" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <a
-                  href={buildPackageWa(pkg.name)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-gradient-to-r from-[#f97316] to-[#fb923c] hover:from-[#ea580c] hover:to-[#f97316] text-black font-extrabold text-xs uppercase tracking-wider shadow-[0_6px_18px_rgba(249,115,22,0.35)] hover:scale-[1.02] transition-all"
+                <div
+                  className={`w-full rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-6 border card-3d-hover transition-all ${
+                    pkg.popular
+                      ? 'border-[#10b981] shadow-[0_12px_36px_rgba(16,185,129,0.2)]'
+                      : 'bg-[var(--surface)] border-[var(--border)]'
+                  }`}
+                  style={
+                    pkg.popular
+                      ? { background: 'var(--popular-tint)' }
+                      : undefined
+                  }
                 >
-                  <MessageCircle className="w-3.5 h-3.5 text-black" />
-                  <span>{pkg.ctaLabel || 'Get Started'}</span>
-                </a>
-              </div>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-black uppercase tracking-widest text-[#10b981]">
+                        {pkg.badge}
+                      </span>
+                      {pkg.popular && (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[10px] font-bold text-[var(--dark)]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse" />
+                          <span>3 spots left</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <div>
+                      <h3 className="font-display font-black text-xl uppercase text-[var(--dark)]">
+                        {pkg.name}
+                      </h3>
+                      <div className="font-display font-black text-2xl sm:text-3xl text-[#10b981] mt-1">
+                        {pkg.priceLabel}
+                      </div>
+                      <p className="text-xs text-[var(--muted)] mt-1">
+                        {pkg.subLabel}
+                      </p>
+                    </div>
+
+                    <ul className="space-y-2.5 pt-3 border-t border-[var(--border)]">
+                      {pkg.features.map((feat) => (
+                        <li
+                          key={feat}
+                          className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--body)]"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-[#10b981] shrink-0 mt-1" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <a
+                    href={buildPackageWa(pkg.name)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-gradient-to-r from-[#f97316] to-[#fb923c] hover:from-[#ea580c] hover:to-[#f97316] text-black font-extrabold text-xs uppercase tracking-wider shadow-[0_6px_18px_rgba(249,115,22,0.35)] hover:scale-[1.02] transition-all"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 text-black" />
+                    <span>{pkg.ctaLabel || 'Get Started'}</span>
+                  </a>
+                </div>
+              </ScrollReveal3D>
             ))}
           </div>
         )}

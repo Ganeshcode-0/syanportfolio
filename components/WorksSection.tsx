@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Film } from 'lucide-react';
 import { Category, VideoWork } from '@/types/portfolio';
 import { LiveVideoTile } from './LiveVideoTile';
+import { ScrollReveal3D } from './ScrollReveal3D';
 
 interface WorksSectionProps {
   categories: Category[];
@@ -57,7 +58,7 @@ export function WorksSection({
       className="relative w-full max-w-[1160px] mx-auto px-4 sm:px-8 py-14 sm:py-20 scroll-mt-24"
     >
       {/* CreatorCut Centered Projects Header */}
-      <div className="text-center max-w-xl mx-auto mb-8 sm:mb-10">
+      <ScrollReveal3D className="text-center max-w-xl mx-auto mb-8 sm:mb-10">
         <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] text-xs font-medium text-[var(--muted)] mb-4">
           Projects
         </div>
@@ -67,7 +68,7 @@ export function WorksSection({
         <p className="text-sm sm:text-base text-[var(--muted)] mt-3">
           A showcase of visual styles and creative editing across short-form reels and widescreen showcases.
         </p>
-      </div>
+      </ScrollReveal3D>
 
       {/* Category Tabs: One Category At A Time (Orange Active) */}
       <div className="flex flex-wrap items-center justify-center gap-2.5 pb-4 mb-8">
@@ -101,12 +102,18 @@ export function WorksSection({
               : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
           }`}
         >
-          {displayedWorks.map((work) => (
-            <LiveVideoTile
+          {displayedWorks.map((work, idx) => (
+            <ScrollReveal3D
               key={work.id}
-              work={work}
-              isVerticalDefault={isCategoryVertical}
-            />
+              variant="zoom-depth"
+              delay={Math.min(idx * 65, 260)}
+              className="card-3d-hover rounded-[22px]"
+            >
+              <LiveVideoTile
+                work={work}
+                isVerticalDefault={isCategoryVertical}
+              />
+            </ScrollReveal3D>
           ))}
         </div>
       ) : (

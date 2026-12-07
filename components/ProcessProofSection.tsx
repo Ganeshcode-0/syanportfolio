@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { ContactSettings, HeroStat } from '@/types/portfolio';
+import { ScrollReveal3D } from './ScrollReveal3D';
 
 interface ProcessProofSectionProps {
   contact: ContactSettings;
@@ -95,7 +96,7 @@ export function ProcessProofSection({ contact, stats }: ProcessProofSectionProps
         id="process"
         className="relative w-full max-w-[1160px] mx-auto px-4 sm:px-8 py-14 sm:py-20 scroll-mt-24"
       >
-        <div className="text-center max-w-2xl mx-auto mb-12">
+        <ScrollReveal3D className="text-center max-w-2xl mx-auto mb-12">
           <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] text-xs font-medium text-[var(--muted)] mb-4">
             Process
           </div>
@@ -105,41 +106,40 @@ export function ProcessProofSection({ contact, stats }: ProcessProofSectionProps
           <p className="text-sm sm:text-base text-[var(--muted)] mt-3">
             A showcase of visual styles, pacing, and creative editing across different content formats — from cinematic long-form videos to fast-paced short-form cuts.
           </p>
-        </div>
+        </ScrollReveal3D>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {PROCESS_STEPS.map((step) => (
-            <div
-              key={step.num}
-              className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/60 p-6 flex flex-col justify-between gap-7 transition-colors"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                  {[1, 2, 3, 4].map((dot) => (
-                    <span
-                      key={dot}
-                      className={`w-2 h-2 rounded-full ${
-                        dot <= step.dots
-                          ? 'bg-[#10b981]'
-                          : 'bg-[var(--border)]'
-                      }`}
-                    />
-                  ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 perspective-1200">
+          {PROCESS_STEPS.map((step, idx) => (
+            <ScrollReveal3D key={step.num} delay={idx * 75} variant="flip-up" className="flex">
+              <div className="w-full rounded-3xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/60 card-3d-hover p-6 flex flex-col justify-between gap-7 transition-colors">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    {[1, 2, 3, 4].map((dot) => (
+                      <span
+                        key={dot}
+                        className={`w-2 h-2 rounded-full ${
+                          dot <= step.dots
+                            ? 'bg-[#10b981]'
+                            : 'bg-[var(--border)]'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="font-display font-semibold text-xs text-[var(--muted)]">
+                    {step.num}
+                  </span>
                 </div>
-                <span className="font-display font-semibold text-xs text-[var(--muted)]">
-                  {step.num}
-                </span>
-              </div>
 
-              <div>
-                <h3 className="font-display font-bold text-lg text-[var(--dark)] mb-2">
-                  {step.title}
-                </h3>
-                <p className="text-xs sm:text-sm leading-relaxed text-[var(--muted)]">
-                  {step.desc}
-                </p>
+                <div>
+                  <h3 className="font-display font-bold text-lg text-[var(--dark)] mb-2">
+                    {step.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm leading-relaxed text-[var(--muted)]">
+                    {step.desc}
+                  </p>
+                </div>
               </div>
-            </div>
+            </ScrollReveal3D>
           ))}
         </div>
 
@@ -179,16 +179,21 @@ export function ProcessProofSection({ contact, stats }: ProcessProofSectionProps
             Numbers That Speak Volumes
           </h2>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-            {displayMetrics.map((m) => (
-              <div key={m.label} className="space-y-1.5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 perspective-1200">
+            {displayMetrics.map((m, idx) => (
+              <ScrollReveal3D
+                key={m.label}
+                delay={idx * 65}
+                variant="zoom-depth"
+                className="space-y-1.5"
+              >
                 <div className="font-display font-bold text-4xl sm:text-5xl text-[var(--dark)] tracking-tight">
                   {m.value}
                 </div>
                 <div className="text-xs sm:text-sm text-[var(--muted)]">
                   {m.label}
                 </div>
-              </div>
+              </ScrollReveal3D>
             ))}
           </div>
         </div>
@@ -196,7 +201,7 @@ export function ProcessProofSection({ contact, stats }: ProcessProofSectionProps
 
       {/* TESTIMONIALS (Exact CreatorCut 2x2 Grid) */}
       <section className="relative w-full max-w-[1060px] mx-auto px-4 sm:px-8 py-12 sm:py-16">
-        <div className="text-center max-w-xl mx-auto mb-12">
+        <ScrollReveal3D className="text-center max-w-xl mx-auto mb-12">
           <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] text-xs font-medium text-[var(--muted)] mb-4">
             Testimonials
           </div>
@@ -206,30 +211,33 @@ export function ProcessProofSection({ contact, stats }: ProcessProofSectionProps
           <p className="text-sm sm:text-base text-[var(--muted)] mt-3">
             Feedback from creators and brands who rely on consistent, high-quality editing and a smooth creative workflow.
           </p>
-        </div>
+        </ScrollReveal3D>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {TESTIMONIALS.map((t) => (
-            <div
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 perspective-1200">
+          {TESTIMONIALS.map((t, idx) => (
+            <ScrollReveal3D
               key={t.name}
-              className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-7 space-y-4"
+              delay={idx * 75}
+              variant={idx % 2 === 0 ? 'tilt-left' : 'tilt-right'}
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#10b981]/15 border border-[#10b981]/40 text-[#10b981] font-display font-bold text-xs flex items-center justify-center shrink-0">
-                  {t.name
-                    .split(' ')
-                    .map((n) => n[0])
-                    .join('')}
+              <div className="h-full rounded-3xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/45 card-3d-hover p-6 sm:p-7 space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-[#10b981]/15 border border-[#10b981]/40 text-[#10b981] font-display font-bold text-xs flex items-center justify-center shrink-0">
+                    {t.name
+                      .split(' ')
+                      .map((n) => n[0])
+                      .join('')}
+                  </div>
+                  <div className="font-display font-bold text-base text-[var(--dark)]">
+                    {t.name}
+                  </div>
                 </div>
-                <div className="font-display font-bold text-base text-[var(--dark)]">
-                  {t.name}
-                </div>
-              </div>
 
-              <p className="text-sm leading-relaxed text-[var(--muted)]">
-                {t.quote}
-              </p>
-            </div>
+                <p className="text-sm leading-relaxed text-[var(--muted)]">
+                  {t.quote}
+                </p>
+              </div>
+            </ScrollReveal3D>
           ))}
         </div>
       </section>

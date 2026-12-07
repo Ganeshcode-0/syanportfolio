@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Brain,
   Zap,
@@ -9,6 +9,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { Category, ContactSettings, VideoWork } from '@/types/portfolio';
+import { ScrollReveal3D } from './ScrollReveal3D';
 
 interface ServicesWhyMeSectionProps {
   categories: Category[];
@@ -24,10 +25,74 @@ export function ServicesSection({
   onSelectCategory,
 }: ServicesWhyMeSectionProps) {
   const [gradeSplit, setGradeSplit] = useState(55);
+  const stickyRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const innerRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const publishedCategories = categories
     .filter((c) => c.published)
     .sort((a, b) => a.displayOrder - b.displayOrder);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let rafId = 0;
+
+    const updateCards = () => {
+      rafId = 0;
+      const count = publishedCategories.length;
+      if (count === 0) return;
+
+      const vh = window.innerHeight || 800;
+      const rects = stickyRefs.current.slice(0, count).map((el) =>
+        el ? el.getBoundingClientRect() : null
+      );
+
+      for (let i = 0; i < count; i++) {
+        const inner = innerRefs.current[i];
+        const rect = rects[i];
+        if (!inner || !rect) continue;
+
+        const stickyTop = 82 + i * 16;
+        let stackProgress = 0;
+        const nextRect = rects[i + 1];
+        if (nextRect) {
+          const dist = nextRect.top - stickyTop;
+          stackProgress = Math.min(1, Math.max(0, 1 - dist / 460));
+        }
+
+        // Subtle 3D entry pitch when arriving from bottom of viewport
+        const enterStart = vh * 0.62;
+        const enterSpan = vh * 0.38 || 300;
+        const enterProgress =
+          rect.top > enterStart
+            ? Math.min(1, Math.max(0, (rect.top - enterStart) / enterSpan))
+            : 0;
+
+        const scale = 1 - stackProgress * 0.065 - enterProgress * 0.03;
+        const rotateX = stackProgress * 5.5 - enterProgress * 5.5;
+        const translateY = -stackProgress * 10 + enterProgress * 18;
+        const opacity = 1 - stackProgress * 0.16;
+
+        inner.style.transform = `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+        inner.style.opacity = opacity.toFixed(3);
+      }
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateCards);
+      }
+    };
+
+    updateCards();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [publishedCategories.length]);
 
   const baseWa =
     contact.whatsappUrl && contact.whatsappUrl !== 'https://wa.me/'
@@ -44,9 +109,9 @@ export function ServicesSection({
   return (
       <section
         id="services"
-        className="relative w-full max-w-[1100px] mx-auto px-4 sm:px-8 py-14 sm:py-20 scroll-mt-24"
+        className="relative w-full max-w-[1100px] mx-auto px-4 sm:px-8 py-14 sm:py-20 scroll-mt-24 overflow-x-clip"
       >
-        <div className="text-center max-w-xl mx-auto mb-12">
+        <ScrollReveal3D className="text-center max-w-xl mx-auto mb-12">
           <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] text-xs font-medium text-[var(--muted)] mb-4">
             Services
           </div>
@@ -56,20 +121,35 @@ export function ServicesSection({
           <p className="text-sm sm:text-base text-[var(--muted)] mt-3">
             Everything you need to scale your content
           </p>
-        </div>
+        </ScrollReveal3D>
 
-        <div className="space-y-6">
+        <div className="relative perspective-1200 pb-6 sm:pb-10">
           {publishedCategories.map((cat, idx) => {
             const leadWork = works
               .filter((w) => w.published && w.categoryId === cat.id)
               .sort((a, b) => a.displayOrder - b.displayOrder)[0];
             const isColorSliderCard = idx === publishedCategories.length - 1;
+            const stickyTopPx = 82 + idx * 16;
 
             return (
               <div
                 key={cat.id}
-                className="rounded-[28px] bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/50 p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center transition-colors"
+                ref={(el) => {
+                  stickyRefs.current[idx] = el;
+                }}
+                className="sticky mb-8 sm:mb-10 last:mb-0"
+                style={{ top: `${stickyTopPx}px`, zIndex: 10 + idx }}
               >
+                <div
+                  ref={(el) => {
+                    innerRefs.current[idx] = el;
+                  }}
+                  style={{
+                    transformOrigin: 'center top',
+                    willChange: 'transform, opacity',
+                  }}
+                  className="rounded-[28px] bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/50 p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center transition-colors shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)]"
+                >
                 {/* Left Copy + Orange Book Edit Button */}
                 <div className="lg:col-span-6 space-y-4 text-left">
                   <h3 className="font-display font-bold text-2xl sm:text-3xl tracking-tight text-[var(--dark)]">
@@ -178,6 +258,7 @@ export function ServicesSection({
                   )}
                 </div>
               </div>
+              </div>
             );
           })}
         </div>
@@ -187,8 +268,8 @@ export function ServicesSection({
 
 export function WhyMeSection() {
   return (
-      <section className="relative w-full max-w-[1100px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
-        <div className="text-center max-w-xl mx-auto mb-12">
+      <section className="relative w-full max-w-[1100px] mx-auto px-4 sm:px-8 py-14 sm:py-20 overflow-x-clip">
+        <ScrollReveal3D className="text-center max-w-xl mx-auto mb-12">
           <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] text-xs font-medium text-[var(--muted)] mb-4">
             Why Me
           </div>
@@ -198,63 +279,73 @@ export function WhyMeSection() {
           <p className="text-sm sm:text-base text-[var(--muted)] mt-3">
             Every frame is shaped with intention — from clean cuts and motion to balanced color and sound.
           </p>
-        </div>
+        </ScrollReveal3D>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch perspective-1200">
           {/* Left Tall Card */}
-          <div className="lg:col-span-5 min-h-[380px] sm:min-h-[460px] rounded-[28px] bg-[var(--surface)] border border-[var(--border)] p-7 sm:p-8 flex flex-col justify-between relative overflow-hidden">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'radial-gradient(circle at 60% 28%, rgba(16,185,129,0.22) 0%, transparent 65%)',
-              }}
-            />
+          <ScrollReveal3D
+            variant="tilt-left"
+            delay={40}
+            className="lg:col-span-5 flex"
+          >
+            <div className="w-full min-h-[380px] sm:min-h-[460px] rounded-[28px] bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/45 card-3d-hover p-7 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    'radial-gradient(circle at 60% 28%, rgba(16,185,129,0.22) 0%, transparent 65%)',
+                }}
+              />
 
-            <div className="relative z-10 w-11 h-11 rounded-xl bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_24px_rgba(16,185,129,0.45)]">
-              <Brain className="w-5 h-5" />
-            </div>
+              <div className="relative z-10 w-11 h-11 rounded-xl bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_24px_rgba(16,185,129,0.45)]">
+                <Brain className="w-5 h-5" />
+              </div>
 
-            <div className="relative z-10 space-y-2 mt-auto pt-24">
-              <h3 className="font-display font-bold text-2xl text-[var(--dark)]">
-                Psychology-Driven
-              </h3>
-              <p className="text-sm leading-relaxed text-[var(--muted)]">
-                I edit based on viewer retention graphs to keep eyes on the screen.
-              </p>
+              <div className="relative z-10 space-y-2 mt-auto pt-24">
+                <h3 className="font-display font-bold text-2xl text-[var(--dark)]">
+                  Psychology-Driven
+                </h3>
+                <p className="text-sm leading-relaxed text-[var(--muted)]">
+                  I edit based on viewer retention graphs to keep eyes on the screen.
+                </p>
+              </div>
             </div>
-          </div>
+          </ScrollReveal3D>
 
           {/* Right Stacked 2 Cards */}
           <div className="lg:col-span-7 grid grid-cols-1 gap-5">
-            <div className="rounded-[28px] bg-[var(--surface)] border border-[var(--border)] p-7 sm:p-8 flex flex-col justify-center gap-4">
-              <div className="w-11 h-11 rounded-xl bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.4)]">
-                <Layers className="w-5 h-5" />
+            <ScrollReveal3D variant="tilt-right" delay={110}>
+              <div className="h-full rounded-[28px] bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/45 card-3d-hover p-7 sm:p-8 flex flex-col justify-center gap-4">
+                <div className="w-11 h-11 rounded-xl bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.4)]">
+                  <Layers className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-display font-bold text-xl sm:text-2xl text-[var(--dark)] mb-1.5">
+                    Native Style
+                  </h3>
+                  <p className="text-sm leading-relaxed text-[var(--muted)]">
+                    I know the difference between an Instagram Reels &ldquo;Zoom-cut&rdquo;, a 3D Motion title sequence, and a luxury Real Estate walkthrough.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-display font-bold text-xl sm:text-2xl text-[var(--dark)] mb-1.5">
-                  Native Style
-                </h3>
-                <p className="text-sm leading-relaxed text-[var(--muted)]">
-                  I know the difference between an Instagram Reels &ldquo;Zoom-cut&rdquo;, a 3D Motion title sequence, and a luxury Real Estate walkthrough.
-                </p>
-              </div>
-            </div>
+            </ScrollReveal3D>
 
-            <div className="rounded-[28px] bg-[var(--surface)] border border-[var(--border)] p-7 sm:p-8 flex flex-col justify-center gap-4">
-              <div className="w-11 h-11 rounded-xl bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.4)]">
-                <Zap className="w-5 h-5" />
+            <ScrollReveal3D variant="tilt-right" delay={180}>
+              <div className="h-full rounded-[28px] bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/45 card-3d-hover p-7 sm:p-8 flex flex-col justify-center gap-4">
+                <div className="w-11 h-11 rounded-xl bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.4)]">
+                  <Zap className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-display font-bold text-xl sm:text-2xl text-[var(--dark)] mb-1.5">
+                    Fast Turnaround
+                  </h3>
+                  <p className="text-sm leading-relaxed text-[var(--muted)]">
+                    48–72 hour delivery for short-form content. No more missed upload dates.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-display font-bold text-xl sm:text-2xl text-[var(--dark)] mb-1.5">
-                  Fast Turnaround
-                </h3>
-                <p className="text-sm leading-relaxed text-[var(--muted)]">
-                  48–72 hour delivery for short-form content. No more missed upload dates.
-                </p>
-              </div>
-            </div>
+            </ScrollReveal3D>
           </div>
         </div>
       </section>

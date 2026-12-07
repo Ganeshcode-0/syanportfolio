@@ -12,6 +12,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { Category, ContactSettings } from '@/types/portfolio';
+import { ScrollReveal3D } from './ScrollReveal3D';
 
 interface ContactSectionProps {
   contact: ContactSettings;
@@ -241,9 +242,10 @@ export function ContactSection({
       {showBookSection && contact.contactFormEnabled && (
         <section
           id="contact"
-          className="relative w-full max-w-[1100px] mx-auto px-4 sm:px-8 py-12 sm:py-16 scroll-mt-24"
+          className="relative w-full max-w-[1100px] mx-auto px-4 sm:px-8 py-12 sm:py-16 scroll-mt-24 perspective-1200"
         >
-          <div className="rounded-[28px] bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center shadow-sm">
+          <ScrollReveal3D variant="flip-up">
+            <div className="rounded-[28px] bg-[var(--surface)] border border-[var(--border)] card-3d-hover p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center shadow-sm">
             <div className="lg:col-span-5 space-y-5 text-left">
               <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-black/15 border border-[var(--border)] text-xs font-medium text-[var(--muted)]">
                 Contact Us
@@ -296,7 +298,8 @@ export function ContactSection({
             <div className="lg:col-span-7 rounded-2xl bg-black/15 dark:bg-black/35 border border-[var(--border)] p-5 sm:p-6">
               {renderInquiryForm()}
             </div>
-          </div>
+            </div>
+          </ScrollReveal3D>
         </section>
       )}
 
