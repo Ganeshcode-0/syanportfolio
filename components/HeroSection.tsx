@@ -101,7 +101,7 @@ export function HeroSection({
                 </div>
               ))}
               <div className="w-9 h-9 rounded-full border-2 border-[var(--bg)] bg-white text-black flex items-center justify-center text-[11px] font-black shadow-sm">
-                +95
+                20+
               </div>
             </div>
 
@@ -113,7 +113,7 @@ export function HeroSection({
                 ★★★★★
               </div>
               <div className="text-xs font-medium text-[var(--muted)]">
-                Worked with 100+ Creators
+                Worked with 20+ Clients
               </div>
             </div>
           </div>

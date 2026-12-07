@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { MessageCircle } from 'lucide-react';
 import { ContactSettings, HeroStat } from '@/types/portfolio';
 import { ScrollReveal3D } from './ScrollReveal3D';
 
@@ -40,7 +41,7 @@ const METRICS = [
   { value: '500+', label: 'Videos Delivered.' },
   { value: '7+', label: 'Years Editing Experience' },
   { value: '99%', label: 'Happy client' },
-  { value: '60+', label: 'Creators Supported' },
+  { value: '20+', label: 'Clients Worked With' },
 ];
 
 const CREATOR_STRIP = [
@@ -83,6 +84,10 @@ export function ProcessProofSection({ contact, stats }: ProcessProofSectionProps
     contact.whatsappUrl && contact.whatsappUrl !== 'https://wa.me/'
       ? contact.whatsappUrl
       : 'https://wa.me/919381488479';
+
+  const bookCallHref = `${whatsappHref}${whatsappHref.includes('?') ? '&' : '?'}text=${encodeURIComponent(
+    'Hi SAYN EDITS! I would like to book a 15-min call.'
+  )}`;
 
   const displayMetrics =
     Array.isArray(stats) && stats.length > 0
@@ -143,23 +148,32 @@ export function ProcessProofSection({ contact, stats }: ProcessProofSectionProps
           ))}
         </div>
 
-        <div className="mt-10 flex justify-center">
+        <div className="mt-10 flex flex-col items-center gap-2.5">
           <a
-            href={whatsappHref}
+            href={bookCallHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center whitespace-nowrap bg-gradient-to-r from-[#f97316] to-[#fb923c] hover:from-[#ea580c] hover:to-[#f97316] text-black font-extrabold text-sm px-7 py-3.5 rounded-full shadow-[0_8px_24px_rgba(249,115,22,0.4)] hover:scale-[1.02] transition-all"
+            className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-gradient-to-r from-[#f97316] to-[#fb923c] hover:from-[#ea580c] hover:to-[#f97316] text-black font-extrabold text-sm px-7 py-3.5 rounded-full shadow-[0_8px_24px_rgba(249,115,22,0.4)] hover:scale-[1.02] transition-all"
           >
-            Book A 15-min Call
+            <MessageCircle className="w-4 h-4 text-black" />
+            <span>Book A 15-min Call</span>
+          </a>
+          <a
+            href={bookCallHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-semibold text-[#10b981] hover:text-[#4ade80] transition-colors"
+          >
+            WhatsApp: +91 93814 88479
           </a>
         </div>
       </section>
 
-      {/* CREATORS WORKED WITH + NUMBERS THAT SPEAK VOLUMES (Minimalist CreatorCut style) */}
+      {/* CLIENTS WORKED WITH + NUMBERS THAT SPEAK VOLUMES (Minimalist CreatorCut style) */}
       <section className="relative w-full max-w-[1060px] mx-auto px-4 sm:px-8 py-12 sm:py-16">
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 mb-14">
           <span className="text-xs font-medium text-[var(--muted)] whitespace-nowrap">
-            Creators Worked With
+            Clients Worked With
           </span>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             {CREATOR_STRIP.map((code, i) => (
