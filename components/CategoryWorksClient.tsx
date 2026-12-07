@@ -44,6 +44,7 @@ export function CategoryWorksClient({
       <Navbar
         monogram={profile.monogram}
         brandName={`${profile.line1} ${profile.line2}`}
+        whatsappUrl={contact.whatsappUrl}
       />
 
       <main className="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-8 pt-28 sm:pt-32">

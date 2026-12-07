@@ -7,6 +7,7 @@ import { Sun, Moon, Menu, X, Film, MessageCircle } from 'lucide-react';
 interface NavbarProps {
   monogram: string;
   brandName: string;
+  whatsappUrl?: string;
 }
 
 const NAV_ITEMS = [
@@ -17,9 +18,14 @@ const NAV_ITEMS = [
   { id: 'about', label: 'About', href: '/#about' },
 ];
 
-export function Navbar({ monogram, brandName }: NavbarProps) {
+export function Navbar({ monogram, brandName, whatsappUrl }: NavbarProps) {
   const [isDark, setIsDark] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const hireHref =
+    whatsappUrl && whatsappUrl !== 'https://wa.me/'
+      ? whatsappUrl
+      : 'https://wa.me/919381488479';
 
   useEffect(() => {
     const saved = localStorage.getItem('portfolio_theme');
@@ -104,7 +110,7 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
             </button>
 
             <a
-              href="https://wa.me/919381488479"
+              href={hireHref}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:inline-flex items-center gap-1.5 hire-gradient-btn text-black font-extrabold text-xs px-4 py-2 rounded-full shadow-[0_4px_16px_rgba(249,115,22,0.45)] hover:scale-105 transition-transform whitespace-nowrap"
@@ -152,7 +158,7 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
 
               <div className="pt-6 border-t border-white/10 mt-2">
                 <a
-                  href="https://wa.me/919381488479"
+                  href={hireHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileOpen(false)}

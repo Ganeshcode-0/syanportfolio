@@ -32,6 +32,7 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
         <Navbar
           monogram={data.profile.monogram}
           brandName={`${data.profile.line1} ${data.profile.line2}`}
+          whatsappUrl={data.contact.whatsappUrl}
         />
 
         <main className="flex-1">
@@ -62,7 +63,10 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
           <WhyMeSection />
 
           {/* 5. Process + Creators Strip + Numbers + Testimonials */}
-          <ProcessProofSection contact={data.contact} />
+          <ProcessProofSection
+            contact={data.contact}
+            stats={data.profile.stats}
+          />
 
           {/* 6. Simple Pricing / Packages */}
           <PackagesSection

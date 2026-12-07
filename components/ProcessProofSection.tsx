@@ -1,10 +1,11 @@
 'use client';
 
 import React from 'react';
-import { ContactSettings } from '@/types/portfolio';
+import { ContactSettings, HeroStat } from '@/types/portfolio';
 
 interface ProcessProofSectionProps {
   contact: ContactSettings;
+  stats?: HeroStat[];
 }
 
 const PROCESS_STEPS = [
@@ -76,11 +77,16 @@ const TESTIMONIALS = [
   },
 ];
 
-export function ProcessProofSection({ contact }: ProcessProofSectionProps) {
+export function ProcessProofSection({ contact, stats }: ProcessProofSectionProps) {
   const whatsappHref =
     contact.whatsappUrl && contact.whatsappUrl !== 'https://wa.me/'
       ? contact.whatsappUrl
       : 'https://wa.me/919381488479';
+
+  const displayMetrics =
+    Array.isArray(stats) && stats.length > 0
+      ? stats.slice(0, 4).map((s) => ({ value: s.value, label: s.label }))
+      : METRICS;
 
   return (
     <>
@@ -174,7 +180,7 @@ export function ProcessProofSection({ contact }: ProcessProofSectionProps) {
           </h2>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-            {METRICS.map((m) => (
+            {displayMetrics.map((m) => (
               <div key={m.label} className="space-y-1.5">
                 <div className="font-display font-bold text-4xl sm:text-5xl text-[var(--dark)] tracking-tight">
                   {m.value}
