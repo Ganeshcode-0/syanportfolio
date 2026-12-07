@@ -6,11 +6,118 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     line2: 'EDITS',
     monogram: 'SE',
     greeting: "Hi, I'm",
+    heroAvailabilityText: 'Hurry, only 3 spots left.',
+    heroHeadlineLine1: 'Editing That',
+    heroHeadlineAccent: 'Grows Channels.',
+    heroClientsBadge: '20+',
+    heroClientsLabel: 'Worked with 20+ Clients',
     roles: ['VIDEO EDITOR', 'MOTION DESIGNER', 'REELS SPECIALIST'],
     bio: 'Video editor crafting high-retention Head Talking reels, sharp Motion Graphics, cinematic Real Estate tours, and modern SaaS Animations that make brands stand out.',
     quote: 'Retention is engineered in the first three seconds.',
     portraitUrl: '/images/portrait.png',
     showPhoto: true,
+    whyMeHeading: 'More than just "cutting" footage.',
+    whyMeSubheading:
+      'Every frame is shaped with intention — from clean cuts and motion to balanced color and sound.',
+    whyMeCards: [
+      {
+        id: 'why-1',
+        title: 'Psychology-Driven',
+        desc: 'I edit based on viewer retention graphs to keep eyes on the screen.',
+      },
+      {
+        id: 'why-2',
+        title: 'Native Style',
+        desc: 'I know the difference between an Instagram Reels "Zoom-cut", a 3D Motion title sequence, and a luxury Real Estate walkthrough.',
+      },
+      {
+        id: 'why-3',
+        title: 'Fast Turnaround',
+        desc: '48–72 hour delivery for short-form content. No more missed upload dates.',
+      },
+    ],
+    processHeading: 'From Raw File to Render.',
+    processSubheading:
+      'A showcase of visual styles, pacing, and creative editing across different content formats — from cinematic long-form videos to fast-paced short-form cuts.',
+    processSteps: [
+      {
+        id: 'proc-1',
+        num: '01',
+        title: 'Content received',
+        desc: 'Drop your footage in our shared Google Drive, Dropbox, or WhatsApp.',
+      },
+      {
+        id: 'proc-2',
+        num: '02',
+        title: 'Edit & Flow',
+        desc: 'I apply pacing, sound design, and crisp motion graphics.',
+      },
+      {
+        id: 'proc-3',
+        num: '03',
+        title: 'Revisions',
+        desc: 'You get fast revision rounds until every frame hits right.',
+      },
+      {
+        id: 'proc-4',
+        num: '04',
+        title: 'Delivery & Reuse',
+        desc: 'High-resolution 4K files built for retention and ready to go viral.',
+      },
+    ],
+    testimonialsHeading: 'Trusted by Creators.',
+    testimonials: [
+      {
+        id: 'test-1',
+        name: 'Daniel Brooks',
+        quote:
+          'Working together has made content production much easier, with clean, well-paced edits always delivered on time.',
+      },
+      {
+        id: 'test-2',
+        name: 'Maya Rodriguez',
+        quote:
+          'The attention to detail — from sound to motion graphics — makes every video feel polished and professional.',
+      },
+      {
+        id: 'test-3',
+        name: 'Sophie Turner',
+        quote:
+          'The edits strike a great balance between creativity and professionalism while keeping the content refined.',
+      },
+      {
+        id: 'test-4',
+        name: 'Olivia Bennett',
+        quote:
+          'I appreciate how the edits balance creativity and consistency while keeping everything clean and high-retention.',
+      },
+    ],
+    faqs: [
+      {
+        id: 'faq-turnaround',
+        question: 'What is your typical turnaround time?',
+        answer:
+          'Short-form Head Talking reels and Real Estate vertical tours are usually delivered within 48 hours. Larger Motion Graphics and 16:9 SaaS product launch films typically take 3–5 business days with agreed milestones.',
+      },
+      {
+        id: 'faq-revisions',
+        question: 'Do you offer revisions?',
+        answer:
+          'Yes! Revisions are included across all packages so the final pacing, captions, SFX, and motion timings match your vision completely.',
+      },
+      {
+        id: 'faq-style',
+        question: 'Can you match my existing editing style or reference creator?',
+        answer:
+          'Absolutely. Send over 1–2 reference links when booking on WhatsApp, and we will match or elevate that visual rhythm, typography, and color style for your brand.',
+      },
+      {
+        id: 'faq-start',
+        question: 'What do you need from me to start?',
+        answer:
+          'Just drop your raw footage via Google Drive, Dropbox, or iCloud along with your script/brief notes and any brand fonts/logos. We handle everything from cut to final 4K delivery.',
+      },
+    ],
     aboutHeadline:
       'I CUT FOR RETENTION, ANIMATE WITH PRECISION, TURN FOOTAGE INTO IMPACT.',
     aboutItems: [

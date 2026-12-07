@@ -7,6 +7,31 @@ export interface HeroStat {
   icon: 'film' | 'sparkles' | 'clock' | 'layers';
 }
 
+export interface WhyMeCardItem {
+  id: string;
+  title: string;
+  desc: string;
+}
+
+export interface ProcessStepItem {
+  id: string;
+  num: string;
+  title: string;
+  desc: string;
+}
+
+export interface TestimonialItem {
+  id: string;
+  name: string;
+  quote: string;
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
 export interface AboutAccordionItem {
   id: string;
   number: string;
@@ -82,11 +107,25 @@ export interface ProfileConfig {
   line2: string;
   monogram: string;
   greeting: string;
+  heroAvailabilityText?: string;
+  heroHeadlineLine1?: string;
+  heroHeadlineAccent?: string;
+  heroClientsBadge?: string;
+  heroClientsLabel?: string;
   roles: string[];
   bio: string;
   quote: string;
   portraitUrl: string;
   showPhoto: boolean;
+  whyMeHeading?: string;
+  whyMeSubheading?: string;
+  whyMeCards?: WhyMeCardItem[];
+  processHeading?: string;
+  processSubheading?: string;
+  processSteps?: ProcessStepItem[];
+  testimonialsHeading?: string;
+  testimonials?: TestimonialItem[];
+  faqs?: FaqItem[];
   aboutHeadline: string;
   aboutItems: AboutAccordionItem[];
   marqueeItems: string[];

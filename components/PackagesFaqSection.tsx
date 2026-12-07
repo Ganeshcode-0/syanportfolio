@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Sparkles, Plus, Minus, MessageCircle } from 'lucide-react';
-import { Category, ContactSettings } from '@/types/portfolio';
+import { Category, ContactSettings, FaqItem } from '@/types/portfolio';
 import { ScrollReveal3D } from './ScrollReveal3D';
 
 interface PackagesFaqSectionProps {
@@ -180,8 +180,9 @@ export function PackagesSection({
   );
 }
 
-export function FaqSection() {
-  const [openFaqId, setOpenFaqId] = useState<string | null>(FAQS[0].id);
+export function FaqSection({ faqs }: { faqs?: FaqItem[] }) {
+  const faqList = Array.isArray(faqs) && faqs.length > 0 ? faqs : FAQS;
+  const [openFaqId, setOpenFaqId] = useState<string | null>(faqList[0]?.id || null);
 
   return (
       <section
@@ -202,7 +203,7 @@ export function FaqSection() {
         </div>
 
         <div className="space-y-3">
-          {FAQS.map((faq) => {
+          {faqList.map((faq) => {
             const isOpen = openFaqId === faq.id;
             return (
               <div

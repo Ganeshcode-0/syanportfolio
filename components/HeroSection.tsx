@@ -39,14 +39,17 @@ export function HeroSection({
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] mb-5 shadow-sm">
             <span className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse" />
             <span className="text-xs font-medium text-[var(--dark)]">
-              Hurry, only 3 spots left.
+              {profile.heroAvailabilityText || 'Hurry, only 3 spots left.'}
             </span>
           </div>
 
           {/* Crisp Display Headline (Clean editorial mixed case + SAYN EDITS brand) */}
           <h1 className="font-display font-bold tracking-tight leading-[1.05] text-4xl sm:text-5xl lg:text-[3.6rem] text-[var(--dark)] mb-4">
-            Editing That <br className="hidden sm:inline" />
-            <span className="text-[#10b981]">Grows Channels.</span>
+            {profile.heroHeadlineLine1 || 'Editing That'}{' '}
+            <br className="hidden sm:inline" />
+            <span className="text-[#10b981]">
+              {profile.heroHeadlineAccent || 'Grows Channels.'}
+            </span>
           </h1>
 
           {/* Subheading */}
@@ -101,7 +104,7 @@ export function HeroSection({
                 </div>
               ))}
               <div className="w-9 h-9 rounded-full border-2 border-[var(--bg)] bg-white text-black flex items-center justify-center text-[11px] font-black shadow-sm">
-                20+
+                {profile.heroClientsBadge || '20+'}
               </div>
             </div>
 
@@ -113,7 +116,7 @@ export function HeroSection({
                 ★★★★★
               </div>
               <div className="text-xs font-medium text-[var(--muted)]">
-                Worked with 20+ Clients
+                {profile.heroClientsLabel || 'Worked with 20+ Clients'}
               </div>
             </div>
           </div>

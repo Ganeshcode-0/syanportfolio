@@ -12,6 +12,18 @@ function normalizePortfolioData(parsed: Partial<PortfolioData>): PortfolioData {
     profile: {
       ...DEFAULT_PORTFOLIO_DATA.profile,
       ...(parsed.profile || {}),
+      whyMeCards: Array.isArray(parsed.profile?.whyMeCards) && parsed.profile.whyMeCards.length > 0
+        ? parsed.profile.whyMeCards
+        : DEFAULT_PORTFOLIO_DATA.profile.whyMeCards,
+      processSteps: Array.isArray(parsed.profile?.processSteps) && parsed.profile.processSteps.length > 0
+        ? parsed.profile.processSteps
+        : DEFAULT_PORTFOLIO_DATA.profile.processSteps,
+      testimonials: Array.isArray(parsed.profile?.testimonials)
+        ? parsed.profile.testimonials
+        : DEFAULT_PORTFOLIO_DATA.profile.testimonials,
+      faqs: Array.isArray(parsed.profile?.faqs)
+        ? parsed.profile.faqs
+        : DEFAULT_PORTFOLIO_DATA.profile.faqs,
     },
     showreel: {
       ...DEFAULT_PORTFOLIO_DATA.showreel,

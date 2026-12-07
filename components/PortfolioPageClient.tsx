@@ -60,12 +60,13 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
           />
 
           {/* 4. Why Me (CreatorCut 3-Card Asymmetric Bento) */}
-          <WhyMeSection />
+          <WhyMeSection profile={data.profile} />
 
-          {/* 5. Process + Creators Strip + Numbers + Testimonials */}
+          {/* 5. Process + Clients Strip + Numbers + Testimonials */}
           <ProcessProofSection
             contact={data.contact}
             stats={data.profile.stats}
+            profile={data.profile}
           />
 
           {/* 6. Simple Pricing / Packages */}
@@ -87,7 +88,7 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
           />
 
           {/* 8. Frequently Asked Questions */}
-          <FaqSection />
+          <FaqSection faqs={data.profile.faqs} />
 
           {/* 9. About Me (At Last) + Diagonal Emerald Footer */}
           <AboutSection

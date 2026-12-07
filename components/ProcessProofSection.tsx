@@ -2,12 +2,13 @@
 
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
-import { ContactSettings, HeroStat } from '@/types/portfolio';
+import { ContactSettings, HeroStat, ProfileConfig } from '@/types/portfolio';
 import { ScrollReveal3D } from './ScrollReveal3D';
 
 interface ProcessProofSectionProps {
   contact: ContactSettings;
   stats?: HeroStat[];
+  profile?: ProfileConfig;
 }
 
 const PROCESS_STEPS = [
@@ -79,7 +80,7 @@ const TESTIMONIALS = [
   },
 ];
 
-export function ProcessProofSection({ contact, stats }: ProcessProofSectionProps) {
+export function ProcessProofSection({ contact, stats, profile }: ProcessProofSectionProps) {
   const whatsappHref =
     contact.whatsappUrl && contact.whatsappUrl !== 'https://wa.me/'
       ? contact.whatsappUrl
@@ -94,6 +95,21 @@ export function ProcessProofSection({ contact, stats }: ProcessProofSectionProps
       ? stats.slice(0, 4).map((s) => ({ value: s.value, label: s.label }))
       : METRICS;
 
+  const displaySteps =
+    profile?.processSteps && profile.processSteps.length > 0
+      ? profile.processSteps.map((s, idx) => ({
+          num: s.num || String(idx + 1).padStart(2, '0'),
+          title: s.title,
+          desc: s.desc,
+          dots: Math.min(4, idx + 1),
+        }))
+      : PROCESS_STEPS;
+
+  const displayTestimonials =
+    Array.isArray(profile?.testimonials) && profile.testimonials.length > 0
+      ? profile.testimonials
+      : TESTIMONIALS;
+
   return (
     <>
       {/* PROCESS SECTION (Exact CreatorCut "From Raw File to Render.") */}
@@ -106,15 +122,16 @@ export function ProcessProofSection({ contact, stats }: ProcessProofSectionProps
             Process
           </div>
           <h2 className="font-display font-bold tracking-tight text-3xl sm:text-5xl text-[var(--dark)]">
-            From Raw File to Render.
+            {profile?.processHeading || 'From Raw File to Render.'}
           </h2>
           <p className="text-sm sm:text-base text-[var(--muted)] mt-3">
-            A showcase of visual styles, pacing, and creative editing across different content formats — from cinematic long-form videos to fast-paced short-form cuts.
+            {profile?.processSubheading ||
+              'A showcase of visual styles, pacing, and creative editing across different content formats — from cinematic long-form videos to fast-paced short-form cuts.'}
           </p>
         </ScrollReveal3D>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 perspective-1200">
-          {PROCESS_STEPS.map((step, idx) => (
+          {displaySteps.map((step, idx) => (
             <ScrollReveal3D key={step.num} delay={idx * 75} variant="flip-up" className="flex">
               <div className="w-full rounded-3xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/60 card-3d-hover p-6 flex flex-col justify-between gap-7 transition-colors">
                 <div className="flex items-center justify-between">
@@ -220,7 +237,7 @@ export function ProcessProofSection({ contact, stats }: ProcessProofSectionProps
             Testimonials
           </div>
           <h2 className="font-display font-bold tracking-tight text-3xl sm:text-5xl text-[var(--dark)]">
-            Trusted by Creators.
+            {profile?.testimonialsHeading || 'Trusted by Creators.'}
           </h2>
           <p className="text-sm sm:text-base text-[var(--muted)] mt-3">
             Feedback from creators and brands who rely on consistent, high-quality editing and a smooth creative workflow.
@@ -228,7 +245,7 @@ export function ProcessProofSection({ contact, stats }: ProcessProofSectionProps
         </ScrollReveal3D>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 perspective-1200">
-          {TESTIMONIALS.map((t, idx) => (
+          {displayTestimonials.map((t, idx) => (
             <ScrollReveal3D
               key={t.name}
               delay={idx * 75}

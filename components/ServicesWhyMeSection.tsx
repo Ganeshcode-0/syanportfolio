@@ -8,7 +8,7 @@ import {
   ArrowRight,
   SlidersHorizontal,
 } from 'lucide-react';
-import { Category, ContactSettings, VideoWork } from '@/types/portfolio';
+import { Category, ContactSettings, ProfileConfig, VideoWork } from '@/types/portfolio';
 import { ScrollReveal3D } from './ScrollReveal3D';
 
 interface ServicesWhyMeSectionProps {
@@ -266,7 +266,28 @@ export function ServicesSection({
   );
 }
 
-export function WhyMeSection() {
+export function WhyMeSection({ profile }: { profile?: ProfileConfig }) {
+  const cards =
+    profile?.whyMeCards && profile.whyMeCards.length >= 3
+      ? profile.whyMeCards
+      : [
+          {
+            id: 'why-1',
+            title: 'Psychology-Driven',
+            desc: 'I edit based on viewer retention graphs to keep eyes on the screen.',
+          },
+          {
+            id: 'why-2',
+            title: 'Native Style',
+            desc: 'I know the difference between an Instagram Reels "Zoom-cut", a 3D Motion title sequence, and a luxury Real Estate walkthrough.',
+          },
+          {
+            id: 'why-3',
+            title: 'Fast Turnaround',
+            desc: '48–72 hour delivery for short-form content. No more missed upload dates.',
+          },
+        ];
+
   return (
       <section className="relative w-full max-w-[1100px] mx-auto px-4 sm:px-8 py-14 sm:py-20 overflow-x-clip">
         <ScrollReveal3D className="text-center max-w-xl mx-auto mb-12">
@@ -274,10 +295,11 @@ export function WhyMeSection() {
             Why Me
           </div>
           <h2 className="font-display font-bold tracking-tight text-3xl sm:text-5xl text-[var(--dark)]">
-            More than just &ldquo;cutting&rdquo; footage.
+            {profile?.whyMeHeading || 'More than just "cutting" footage.'}
           </h2>
           <p className="text-sm sm:text-base text-[var(--muted)] mt-3">
-            Every frame is shaped with intention — from clean cuts and motion to balanced color and sound.
+            {profile?.whyMeSubheading ||
+              'Every frame is shaped with intention — from clean cuts and motion to balanced color and sound.'}
           </p>
         </ScrollReveal3D>
 
@@ -304,10 +326,10 @@ export function WhyMeSection() {
 
               <div className="relative z-10 space-y-2 mt-auto pt-24">
                 <h3 className="font-display font-bold text-2xl text-[var(--dark)]">
-                  Psychology-Driven
+                  {cards[0].title}
                 </h3>
                 <p className="text-sm leading-relaxed text-[var(--muted)]">
-                  I edit based on viewer retention graphs to keep eyes on the screen.
+                  {cards[0].desc}
                 </p>
               </div>
             </div>
@@ -322,10 +344,10 @@ export function WhyMeSection() {
                 </div>
                 <div>
                   <h3 className="font-display font-bold text-xl sm:text-2xl text-[var(--dark)] mb-1.5">
-                    Native Style
+                    {cards[1].title}
                   </h3>
                   <p className="text-sm leading-relaxed text-[var(--muted)]">
-                    I know the difference between an Instagram Reels &ldquo;Zoom-cut&rdquo;, a 3D Motion title sequence, and a luxury Real Estate walkthrough.
+                    {cards[1].desc}
                   </p>
                 </div>
               </div>
@@ -338,10 +360,10 @@ export function WhyMeSection() {
                 </div>
                 <div>
                   <h3 className="font-display font-bold text-xl sm:text-2xl text-[var(--dark)] mb-1.5">
-                    Fast Turnaround
+                    {cards[2].title}
                   </h3>
                   <p className="text-sm leading-relaxed text-[var(--muted)]">
-                    48–72 hour delivery for short-form content. No more missed upload dates.
+                    {cards[2].desc}
                   </p>
                 </div>
               </div>
