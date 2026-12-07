@@ -7,8 +7,10 @@ import { parseVideoUrl, buildYouTubeEmbedUrl } from '@/lib/video-url';
 
 export function IntroShowreelSection({
   showreel,
+  inHero = false,
 }: {
   showreel: IntroShowreelConfig;
+  inHero?: boolean;
 }) {
   const parsed = parseVideoUrl(showreel?.videoUrl || '');
   const [isMuted, setIsMuted] = useState(parsed.type === 'youtube');
@@ -236,23 +238,23 @@ export function IntroShowreelSection({
     }
   };
 
-  return (
-    <section
-      id="showreel"
-      className="relative w-full max-w-[760px] mx-auto px-4 sm:px-6 pt-2 pb-10 scroll-mt-24"
-    >
-      {/* Sleek, Proportional 16:9 Showcase Frame with Precision Curved Fit */}
+  const playerCard = (
       <div
         ref={containerRef}
+        id={inHero ? 'showreel' : undefined}
         onClick={() => handleTogglePlay()}
         style={{
           WebkitMaskImage: '-webkit-radial-gradient(white, black)',
           maskImage: 'radial-gradient(white, black)',
           isolation: 'isolate',
           transform: 'translateZ(0)',
-          borderRadius: '1.5rem',
+          borderRadius: '1.75rem',
         }}
-        className="group cursor-pointer relative w-full aspect-video rounded-3xl overflow-hidden bg-black border border-[var(--border)] hover:border-[#10b981]/80 shadow-lg hover:shadow-xl transition-all duration-200 select-none"
+        className={`group cursor-pointer relative w-full aspect-video rounded-[28px] overflow-hidden bg-black border transition-all duration-200 select-none ${
+          inHero
+            ? 'border-[#10b981]/40 hover:border-[#4ade80] shadow-[0_0_55px_rgba(16,185,129,0.22)]'
+            : 'border-[var(--border)] hover:border-[#10b981]/80 shadow-lg hover:shadow-xl'
+        }`}
       >
         {parsed.embedUrl && parsed.type === 'mp4' ? (
           <video
@@ -376,6 +378,16 @@ export function IntroShowreelSection({
           </div>
         )}
       </div>
+  );
+
+  if (inHero) return playerCard;
+
+  return (
+    <section
+      id="showreel"
+      className="relative w-full max-w-[760px] mx-auto px-4 sm:px-6 pt-2 pb-10 scroll-mt-24"
+    >
+      {playerCard}
     </section>
   );
 }

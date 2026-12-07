@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Sun, Moon, ArrowRight, Menu, X, Lock, MessageCircle } from 'lucide-react';
+import { Sun, Moon, Menu, X, Film, MessageCircle } from 'lucide-react';
 
 interface NavbarProps {
   monogram: string;
@@ -10,11 +10,11 @@ interface NavbarProps {
 }
 
 const NAV_ITEMS = [
-  { id: 'home', label: 'HOME', href: '/#home' },
-  { id: 'services', label: 'SERVICES', href: '/#services' },
-  { id: 'works', label: 'CATEGORIES', href: '/#works' },
-  { id: 'process', label: 'PROCESS', href: '/#process' },
-  { id: 'about', label: 'ABOUT', href: '/#about' },
+  { id: 'works', label: 'Work', href: '/#works' },
+  { id: 'services', label: 'Services', href: '/#services' },
+  { id: 'categories', label: 'Categories', href: '/#works' },
+  { id: 'process', label: 'Process', href: '/#process' },
+  { id: 'about', label: 'About', href: '/#about' },
 ];
 
 export function Navbar({ monogram, brandName }: NavbarProps) {
@@ -58,50 +58,33 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
 
   return (
     <>
-      <header className="fixed top-3 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
-        <div className="glass-nav-pill pointer-events-auto w-full max-w-[1160px] xl:w-[78%] h-[60px] xl:h-[70px] px-4 sm:px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/#home"
-              className="flex items-center gap-2.5 group focus:outline-none"
-              aria-label={brandName}
-            >
-              <div className="relative w-10 h-9 flex items-center justify-center">
-                <svg
-                  viewBox="0 0 48 36"
-                  className="w-10 h-8"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M6 6H24L18 18L24 30H6L12 18L6 6Z"
-                    fill="var(--dark)"
-                    className="transition-colors"
-                  />
-                  <path
-                    d="M25 6H37C41.4183 6 44 8.58172 44 13C44 16.4 41.8 18.8 38.5 19.6L44 30H35L30 20H25V6Z"
-                    fill="#10b981"
-                  />
-                </svg>
-                <span className="sr-only">{monogram}</span>
-              </div>
-              <span className="hidden sm:inline-block font-display font-extrabold text-sm tracking-tight text-[var(--dark)]">
-                {monogram}
-              </span>
-            </Link>
+      <header className="fixed top-4 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
+        <div className="glass-nav-pill pointer-events-auto w-full max-w-[820px] h-[56px] sm:h-[60px] px-3 sm:px-4 flex items-center justify-between gap-3">
+          {/* Brand Logo (Emerald icon + SAYN EDITS matching CreatorCut left header) */}
+          <Link
+            href="/#home"
+            className="flex items-center gap-2.5 group focus:outline-none shrink-0 pl-1"
+            aria-label={brandName}
+          >
+            <span className="w-8 h-8 rounded-lg bg-[#10b981] text-black flex items-center justify-center shadow-[0_0_16px_rgba(16,185,129,0.5)]">
+              <Film className="w-4 h-4" />
+            </span>
+            <span className="font-display font-extrabold text-sm tracking-tight text-[var(--dark)]">
+              {brandName || 'SAYN EDITS'}
+            </span>
+            <span className="sr-only">{monogram}</span>
+          </Link>
 
-            <div className="hidden xl:block h-7 w-[1px] bg-[var(--border)]" />
-          </div>
-
-          <nav className="hidden xl:flex items-center gap-6" aria-label="Main navigation">
+          {/* Center Nav Links */}
+          <nav className="hidden md:flex items-center gap-4 lg:gap-5" aria-label="Main navigation">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.id}
                 href={item.href}
                 className={
-                  item.id === 'works'
-                    ? 'text-[11px] font-extrabold tracking-[0.08em] bg-gradient-to-r from-[#f97316] to-[#fb923c] text-black px-4 py-1.5 rounded-full shadow-[0_4px_14px_rgba(249,115,22,0.35)] hover:scale-105 transition-transform whitespace-nowrap'
-                    : 'text-[12px] font-semibold tracking-[0.08em] text-[var(--body)] hover:text-[#10b981] transition-colors whitespace-nowrap'
+                  item.id === 'categories'
+                    ? 'text-[12px] font-extrabold bg-gradient-to-r from-[#f97316] to-[#fb923c] text-black px-3.5 py-1 rounded-full shadow-[0_4px_12px_rgba(249,115,22,0.35)] hover:scale-105 transition-transform whitespace-nowrap'
+                    : 'text-[13px] font-medium text-[var(--body)] hover:text-[#10b981] transition-colors whitespace-nowrap'
                 }
               >
                 {item.label}
@@ -109,23 +92,24 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          {/* Right CTAs */}
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle Dark Mode"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[var(--border)] text-[var(--dark)] hover:border-[#10b981]/60 hover:text-[#10b981] transition-colors"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[var(--border)] text-[var(--dark)] hover:border-[#10b981]/60 hover:text-[#10b981] transition-colors"
             >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
 
             <a
               href="https://wa.me/919381488479"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-2 hire-gradient-btn text-black font-extrabold text-xs tracking-wider px-5 py-2.5 rounded-full shadow-[0_4px_16px_rgba(249,115,22,0.45)] hover:scale-105 transition-transform"
+              className="hidden sm:inline-flex items-center gap-1.5 hire-gradient-btn text-black font-extrabold text-xs px-4 py-2 rounded-full shadow-[0_4px_16px_rgba(249,115,22,0.45)] hover:scale-105 transition-transform whitespace-nowrap"
             >
-              <span>HIRE ME</span>
+              <span>Hire Me</span>
               <MessageCircle className="w-3.5 h-3.5 text-black" />
             </a>
 
@@ -133,7 +117,7 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? 'Close Mobile Menu' : 'Toggle Mobile Menu'}
-              className="xl:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-[var(--border)] text-[var(--dark)] hover:text-[#10b981] transition-colors"
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-[var(--border)] text-[var(--dark)] hover:text-[#10b981] transition-colors"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -143,7 +127,7 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
 
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 xl:hidden bg-black/85 flex overscroll-contain"
+          className="fixed inset-0 z-50 md:hidden bg-black/85 flex overscroll-contain"
           onClick={() => setMobileOpen(false)}
         >
           <div
@@ -157,7 +141,7 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
                   className={
-                    item.id === 'works'
+                    item.id === 'categories'
                       ? 'font-display text-xl font-extrabold tracking-tight text-[#fb923c] hover:text-[#f97316] transition-colors'
                       : 'font-display text-xl font-extrabold tracking-tight text-white hover:text-[#4ade80] transition-colors'
                   }
@@ -175,7 +159,7 @@ export function Navbar({ monogram, brandName }: NavbarProps) {
                   className="w-full inline-flex items-center justify-center gap-2.5 py-3 rounded-full bg-gradient-to-r from-[#f97316] to-[#fb923c] text-black font-extrabold text-xs tracking-wider shadow-[0_6px_20px_rgba(249,115,22,0.4)]"
                 >
                   <MessageCircle className="w-4 h-4 text-black" />
-                  <span>HIRE ME (+91 93814 88479)</span>
+                  <span>Hire Me (+91 93814 88479)</span>
                 </a>
               </div>
             </div>

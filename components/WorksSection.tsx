@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, FolderKanban, Film, Sparkles } from 'lucide-react';
+import { Film } from 'lucide-react';
 import { Category, VideoWork } from '@/types/portfolio';
-import { CategoryBadgeGraphic } from './CategoryBadgeGraphic';
 import { LiveVideoTile } from './LiveVideoTile';
 
 interface WorksSectionProps {
@@ -55,25 +54,23 @@ export function WorksSection({
   return (
     <section
       id="works"
-      className="relative w-full max-w-[1380px] mx-auto px-4 sm:px-8 pt-4 pb-16 sm:pb-20 scroll-mt-24"
+      className="relative w-full max-w-[1160px] mx-auto px-4 sm:px-8 py-14 sm:py-20 scroll-mt-24"
     >
-      {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
-        <div className="glass-nav-pill px-5 py-2.5 inline-flex items-center gap-3 text-xs sm:text-sm font-bold tracking-widest uppercase text-[var(--dark)] self-start">
-          <FolderKanban className="w-4 h-4 text-[#10b981]" />
-          <span>EXPLORE MY WORKS</span>
-          <span className="w-5 h-5 rounded-full bg-[#10b981]/20 border border-[#10b981]/40 flex items-center justify-center">
-            <ArrowRight className="w-3 h-3 text-[#10b981]" />
-          </span>
+      {/* CreatorCut Centered Projects Header */}
+      <div className="text-center max-w-xl mx-auto mb-8 sm:mb-10">
+        <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] text-xs font-medium text-[var(--muted)] mb-4">
+          Projects
         </div>
-
-        <span className="text-xs text-[var(--muted)] font-medium">
-          Tap any video to play inline • Clean audio &amp; zero YouTube clutter
-        </span>
+        <h2 className="font-display font-bold tracking-tight text-3xl sm:text-5xl text-[var(--dark)]">
+          Selected Editing Work
+        </h2>
+        <p className="text-sm sm:text-base text-[var(--muted)] mt-3">
+          A showcase of visual styles and creative editing across short-form reels and widescreen showcases.
+        </p>
       </div>
 
-      {/* Category Tabs: One Category At A Time */}
-      <div className="flex items-center gap-2.5 overflow-x-auto pb-3 mb-8 no-scrollbar">
+      {/* Category Tabs: One Category At A Time (Orange Active) */}
+      <div className="flex flex-wrap items-center justify-center gap-2.5 pb-4 mb-8">
         {publishedCategories.map((cat) => {
           const count = works.filter((w) => w.published && w.categoryId === cat.id).length;
           const active = selectedCategory?.id === cat.id;
@@ -82,9 +79,9 @@ export function WorksSection({
               key={cat.id}
               type="button"
               onClick={() => handleSelectTab(cat.id)}
-              className={`px-5 py-2.5 rounded-full text-xs font-extrabold uppercase tracking-wider transition-all whitespace-nowrap border ${
+              className={`px-5 py-2 rounded-full text-xs font-extrabold tracking-wide transition-all whitespace-nowrap border ${
                 active
-                  ? 'bg-gradient-to-r from-[#f97316] to-[#fb923c] text-black border-[#f97316] shadow-[0_4px_16px_rgba(249,115,22,0.4)] scale-[1.02]'
+                  ? 'bg-gradient-to-r from-[#f97316] to-[#fb923c] text-black border-[#f97316] shadow-[0_4px_16px_rgba(249,115,22,0.4)]'
                   : 'bg-[var(--surface)] text-[var(--dark)] border-[#f97316]/35 hover:border-[#f97316] hover:text-[#fb923c]'
               }`}
             >
@@ -94,33 +91,6 @@ export function WorksSection({
           );
         })}
       </div>
-
-      {/* Category Header Banner */}
-      {selectedCategory && (
-        <div className="rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-5 sm:p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-          <div className="flex items-center gap-4">
-            <CategoryBadgeGraphic iconKey={selectedCategory.iconKey} />
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse" />
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#10b981]">
-                  {isCategoryVertical ? '📱 9:16 VERTICAL REELS' : '🎬 16:9 WIDESCREEN SHOWCASE'}
-                </span>
-              </div>
-              <h3 className="font-display font-black text-xl sm:text-2xl uppercase text-[var(--dark)]">
-                {selectedCategory.name}
-              </h3>
-              <p className="text-xs text-[var(--muted)] max-w-xl mt-1">
-                {selectedCategory.tagline}
-              </p>
-            </div>
-          </div>
-
-          <div className="self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-black/60 border border-white/10 text-xs font-bold text-[#86efac]">
-            {displayedWorks.length} {displayedWorks.length === 1 ? 'Reel' : 'Reels'}
-          </div>
-        </div>
-      )}
 
       {/* Videos Grid for Selected Category ONLY: Exact Frame Matching */}
       {displayedWorks.length > 0 ? (

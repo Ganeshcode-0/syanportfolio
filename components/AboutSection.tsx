@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { User, Plus, Minus, MessageCircle, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+import { Plus, Minus, Instagram, MessageCircle, Film } from 'lucide-react';
 import { ContactSettings, ProfileConfig } from '@/types/portfolio';
 
 interface AboutSectionProps {
@@ -18,137 +19,192 @@ export function AboutSection({ profile, contact }: AboutSectionProps) {
       ? contact.whatsappUrl
       : 'https://wa.me/919381488479';
 
+  const instagramHref = contact.instagramUrl || 'https://www.instagram.com/';
+
   return (
-    <section
-      id="about"
-      className="relative w-full max-w-[1380px] mx-auto px-4 sm:px-8 pt-6 pb-28 sm:pb-32 scroll-mt-24"
-    >
-      {/* Section Header Pill */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
-        <div className="glass-nav-pill px-5 py-2.5 inline-flex items-center gap-3 text-xs sm:text-sm font-bold tracking-widest uppercase text-[var(--dark)] self-start">
-          <User className="w-4 h-4 text-[#10b981]" />
-          <span>ABOUT ME</span>
-          <span className="w-5 h-5 rounded-full bg-[#10b981]/20 border border-[#10b981]/40 flex items-center justify-center">
-            <ArrowRight className="w-3 h-3 text-[#10b981]" />
-          </span>
-        </div>
+    <>
+      {/* ABOUT ME SECTION (Exact CreatorCut 2-column Portrait + Bio, Editable from /admin) */}
+      <section
+        id="about"
+        className="relative w-full max-w-[1100px] mx-auto px-4 sm:px-8 py-14 sm:py-20 scroll-mt-24"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left Portrait Frame */}
+          <div className="lg:col-span-5">
+            <div className="rounded-[28px] bg-[var(--surface)] border border-[var(--border)] overflow-hidden aspect-[4/4.5] flex items-end justify-center relative shadow-md">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    'radial-gradient(circle at 50% 35%, rgba(16,185,129,0.22) 0%, transparent 70%)',
+                }}
+              />
+              {profile.showPhoto && profile.portraitUrl ? (
+                <img
+                  src={profile.portraitUrl}
+                  alt={`${profile.line1} ${profile.line2}`}
+                  className="relative z-10 w-full h-full object-contain pt-6 select-none"
+                />
+              ) : (
+                <div className="relative z-10 flex flex-col items-center justify-center h-full p-8 text-center">
+                  <Film className="w-12 h-12 text-[#10b981] mb-3" />
+                  <span className="font-display font-bold text-2xl text-[var(--dark)]">
+                    {profile.line1} {profile.line2}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
 
-        <span className="text-xs text-[var(--muted)] font-medium">
-          Craft, workflow &amp; storytelling philosophy
-        </span>
-      </div>
-
-      {/* Main 2-Column Editorial Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-start">
-        {/* Left: Headline, Bio, Quote & CTA */}
-        <div className="lg:col-span-5 rounded-3xl bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-8 space-y-5 shadow-sm relative overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(16,185,129,0.16) 0%, transparent 70%)',
-            }}
-          />
-
-          <div className="relative z-10 space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#10b981]/15 border border-[#10b981]/35 text-[#10b981] text-[10px] font-black tracking-widest uppercase">
-              <span>{profile.line1} {profile.line2}</span>
+          {/* Right Bio, Editable Accordion Highlights, Socials & Orange CTA */}
+          <div className="lg:col-span-7 space-y-5 text-left">
+            <div>
+              <h2 className="font-display font-bold tracking-tight text-3xl sm:text-5xl text-[var(--dark)]">
+                About Me
+              </h2>
+              <p className="font-display font-bold text-base sm:text-lg text-[#10b981] mt-1.5">
+                {profile.line1} {profile.line2}
+              </p>
             </div>
 
-            <h2 className="font-display font-black uppercase text-2xl sm:text-3xl leading-[1.12] tracking-tight text-[var(--dark)]">
+            <p className="text-sm sm:text-base font-medium leading-relaxed text-[var(--dark)]">
               {profile.aboutHeadline}
-            </h2>
+            </p>
 
-            <p className="text-sm leading-relaxed text-[var(--body)]">
+            <p className="text-sm leading-relaxed text-[var(--muted)]">
               {profile.bio}
             </p>
 
-            {profile.quote && (
-              <div className="rounded-2xl bg-black/5 dark:bg-black/40 border border-[var(--border)] p-4">
-                <p className="text-xs font-semibold italic text-[var(--dark)] leading-relaxed">
-                  &ldquo;{profile.quote}&rdquo;
-                </p>
+            {/* Editable About Items from /admin */}
+            {items.length > 0 && (
+              <div className="space-y-2.5 pt-1">
+                {items.map((item, idx) => {
+                  const isOpen = openId === item.id;
+                  const numLabel = item.number || String(idx + 1).padStart(2, '0');
+                  return (
+                    <div
+                      key={item.id}
+                      data-open={isOpen ? 'true' : 'false'}
+                      className="about-item-row rounded-2xl bg-[var(--surface)] border border-[var(--border)] transition-all"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenId(isOpen ? null : item.id)}
+                        aria-expanded={isOpen}
+                        className="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 relative z-10"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="text-xs font-bold text-[#10b981] shrink-0">
+                            {numLabel}
+                          </span>
+                          <span className="font-display font-semibold text-sm text-[var(--dark)] truncate">
+                            {item.title}
+                          </span>
+                        </div>
+                        <span className="text-[var(--muted)] shrink-0">
+                          {isOpen ? (
+                            <Minus className="w-4 h-4 text-[#10b981]" />
+                          ) : (
+                            <Plus className="w-4 h-4" />
+                          )}
+                        </span>
+                      </button>
+
+                      {isOpen && (
+                        <div className="px-4 pb-4 pt-0.5 relative z-10">
+                          <p className="text-xs sm:text-sm leading-relaxed text-[var(--muted)] pl-7">
+                            {item.content}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
 
-            <div className="pt-1">
+            {/* Social Icons + Orange CTA Pill */}
+            <div className="flex flex-wrap items-center gap-4 pt-2">
               <a
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 bg-gradient-to-r from-[#f97316] to-[#fb923c] hover:from-[#ea580c] hover:to-[#f97316] text-black font-extrabold text-xs tracking-wider uppercase px-6 py-3.5 rounded-full shadow-[0_8px_24px_rgba(249,115,22,0.4)] transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center justify-center whitespace-nowrap bg-gradient-to-r from-[#f97316] to-[#fb923c] hover:from-[#ea580c] hover:to-[#f97316] text-black font-extrabold text-xs sm:text-sm px-6 py-3 rounded-full shadow-[0_6px_20px_rgba(249,115,22,0.4)] hover:scale-[1.02] transition-all"
               >
-                <MessageCircle className="w-4 h-4 text-black" />
-                <span>Let&apos;s Work Together</span>
+                Get In Touch
               </a>
+
+              <div className="flex items-center gap-2.5">
+                <a
+                  href={instagramHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  className="w-9 h-9 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981] flex items-center justify-center text-[var(--body)] hover:text-[#10b981] transition-colors"
+                >
+                  <Instagram className="w-4 h-4" />
+                </a>
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WhatsApp"
+                  className="w-9 h-9 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981] flex items-center justify-center text-[var(--body)] hover:text-[#10b981] transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                </a>
+              </div>
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Right: Editable Accordion Items */}
-        <div className="lg:col-span-7 space-y-3.5">
-          {items.map((item, idx) => {
-            const isOpen = openId === item.id;
-            const numLabel = item.number || String(idx + 1).padStart(2, '0');
-            return (
-              <div
-                key={item.id}
-                data-open={isOpen ? 'true' : 'false'}
-                className="about-item-row rounded-2xl bg-[var(--surface)] border border-[var(--border)] transition-all shadow-sm"
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenId(isOpen ? null : item.id)}
-                  aria-expanded={isOpen}
-                  className="w-full text-left px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-4 relative z-10"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <span className="font-display font-black text-xs px-2.5 py-1 rounded-lg bg-[#10b981]/15 border border-[#10b981]/35 text-[#10b981] shrink-0">
-                      {numLabel}
-                    </span>
-                    <h3 className="font-display font-extrabold text-base sm:text-lg text-[var(--dark)] truncate">
-                      {item.title}
-                    </h3>
-                  </div>
-
-                  <span
-                    className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                      isOpen
-                        ? 'bg-[#10b981] text-black border-[#10b981]'
-                        : 'border-[var(--border)] text-[var(--muted)]'
-                    }`}
-                  >
-                    {isOpen ? (
-                      <Minus className="w-4 h-4" />
-                    ) : (
-                      <Plus className="w-4 h-4" />
-                    )}
-                  </span>
-                </button>
-
-                {isOpen && (
-                  <div className="px-5 sm:px-6 pb-5 pt-0.5 relative z-10">
-                    <p className="text-sm leading-relaxed text-[var(--body)] pl-11 sm:pl-12">
-                      {item.content}
-                    </p>
-                  </div>
-                )}
+      {/* CREATORCUT DIAGONAL EMERALD FOOTER BAND */}
+      <footer className="relative w-full border-t border-[var(--border)] creatorcut-emerald-beams pt-12 pb-28 sm:pb-28 px-4 sm:px-8">
+        <div className="max-w-[1160px] mx-auto">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-8 border-b border-[var(--border)]">
+            <div className="space-y-2 max-w-sm">
+              <div className="flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-lg bg-[#10b981] text-black flex items-center justify-center">
+                  <Film className="w-4 h-4" />
+                </span>
+                <span className="font-display font-extrabold text-base text-[var(--dark)]">
+                  {profile.footerCopyright || 'SAYN EDITS'}
+                </span>
               </div>
-            );
-          })}
-        </div>
-      </div>
+              <p className="text-xs text-[var(--muted)] leading-relaxed">
+                High-retention Head Talking reels, dynamic Motion Graphics, luxury Real Estate tours &amp; SaaS Animations.
+              </p>
+            </div>
 
-      {/* Bottom Copyright Strip */}
-      <div className="mt-14 pt-6 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--muted)]">
-        <p className="font-semibold tracking-wide">
-          &copy; {new Date().getFullYear()} {profile.footerCopyright || 'SAYN EDITS'}. All rights reserved.
-        </p>
-        <p className="text-[11px] uppercase tracking-widest">
-          {(profile.roles || []).join(' • ')}
-        </p>
-      </div>
-    </section>
+            <div className="flex flex-wrap items-center gap-6 text-sm text-[var(--muted)] font-medium">
+              <Link href="/#works" className="hover:text-[#10b981] transition-colors">
+                Work
+              </Link>
+              <Link href="/#services" className="hover:text-[#10b981] transition-colors">
+                Services
+              </Link>
+              <Link href="/#process" className="hover:text-[#10b981] transition-colors">
+                Process
+              </Link>
+              <Link href="/#pricing" className="hover:text-[#10b981] transition-colors">
+                Pricing
+              </Link>
+              <Link href="/#about" className="hover:text-[#10b981] transition-colors">
+                About
+              </Link>
+            </div>
+          </div>
+
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--muted)]">
+            <p>&copy; {new Date().getFullYear()} {profile.footerCopyright || 'SAYN EDITS'}. All rights reserved.</p>
+            <p className="uppercase tracking-widest text-[10px]">
+              {(profile.roles || []).join(' • ')}
+            </p>
+          </div>
+        </div>
+      </footer>
+    </>
   );
 }

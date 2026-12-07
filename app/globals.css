@@ -25,13 +25,13 @@
 }
 
 html.dark {
-  --bg: #000000;
-  --surface: #111111;
-  --card-elevated: #151515;
+  --bg: #0a0a0a;
+  --surface: #111113;
+  --card-elevated: #161619;
   --dark: #f8fafc;
   --body: #cbd5e1;
   --muted: #94a3b8;
-  --border: #222222;
+  --border: #232329;
   --purple: #10b981;
   --purple-dark: #059669;
   --purple-light: #4ade80;
@@ -97,9 +97,17 @@ h4,
 .glass-nav-pill {
   background: var(--nav-bg);
   border: 1px solid var(--nav-border);
-  border-radius: 24px;
+  border-radius: 9999px;
   transform: translateZ(0);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Studio Diagonal Emerald Light Beams (CreatorCut template glow in Green) */
+.creatorcut-emerald-beams {
+  background-image:
+    radial-gradient(ellipse 65% 55% at 72% 45%, rgba(16, 185, 129, 0.2), transparent 70%),
+    linear-gradient(118deg, transparent 35%, rgba(16, 185, 129, 0.14) 50%, rgba(16, 185, 129, 0.04) 62%, transparent 76%),
+    linear-gradient(125deg, transparent 58%, rgba(74, 222, 128, 0.12) 70%, transparent 84%);
 }
 
 .hire-gradient-btn {

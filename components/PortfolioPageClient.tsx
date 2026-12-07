@@ -4,9 +4,8 @@ import React, { useState } from 'react';
 import { PortfolioData } from '@/types/portfolio';
 import { Navbar } from './Navbar';
 import { HeroSection } from './HeroSection';
-import { IntroShowreelSection } from './IntroShowreelSection';
-import { WorksSection } from './WorksSection';
 import { ServicesWhyMeSection } from './ServicesWhyMeSection';
+import { WorksSection } from './WorksSection';
 import { ProcessProofSection } from './ProcessProofSection';
 import { PackagesFaqSection } from './PackagesFaqSection';
 import { ClientsSection } from './ClientsSection';
@@ -38,25 +37,22 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
         <main className="flex-1">
           <HeroSection
             profile={data.profile}
+            showreel={data.showreel}
+            contact={data.contact}
+          />
+
+          <ServicesWhyMeSection
             categories={data.categories}
             works={data.works}
             contact={data.contact}
-            onOpenCategory={handleOpenCategory}
+            onSelectCategory={handleOpenCategory}
           />
-
-          <IntroShowreelSection showreel={data.showreel} />
 
           <WorksSection
             categories={data.categories}
             works={data.works}
             activeCategoryId={selectedCategoryId}
             onSelectCategory={(id) => setSelectedCategoryId(id)}
-          />
-
-          <ServicesWhyMeSection
-            categories={data.categories}
-            contact={data.contact}
-            onSelectCategory={handleOpenCategory}
           />
 
           <ProcessProofSection contact={data.contact} />
@@ -71,14 +67,15 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
             clients={data.clients}
           />
 
-          <AboutSection
-            profile={data.profile}
-            contact={data.contact}
-          />
-
           <ContactSection
             contact={data.contact}
             categories={data.categories}
+            showBookSection={true}
+          />
+
+          <AboutSection
+            profile={data.profile}
+            contact={data.contact}
           />
         </main>
       </div>
