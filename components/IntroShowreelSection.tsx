@@ -4,6 +4,14 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { Volume2, VolumeX, Play, Pause, RotateCcw, Film } from 'lucide-react';
 import { IntroShowreelConfig } from '@/types/portfolio';
 import { parseVideoUrl, buildYouTubeEmbedUrl } from '@/lib/video-url';
+import {
+  announceVideoPlay,
+  announceVideoPause,
+  getActiveVideoPlayerId,
+  subscribeToOtherVideoPlay,
+} from '@/lib/video-playback-sync';
+
+const SHOWREEL_PLAYER_ID = 'intro-showreel';
 
 export function IntroShowreelSection({
   showreel,
@@ -64,16 +72,21 @@ export function IntroShowreelSection({
 
   // Instant pause execution with 0ms delay
   const pausePlaybackImmediately = useCallback(() => {
-    if (videoRef.current) {
+    if (videoRef.current && !videoRef.current.paused) {
       videoRef.current.pause();
     }
     sendYouTubeCommand('pauseVideo');
     setIsPlaying(false);
+    announceVideoPause(SHOWREEL_PLAYER_ID);
   }, [sendYouTubeCommand]);
 
-  // Safe play execution (respects user manual pause)
+  // Safe play execution (respects user manual pause and never interrupts another active video)
   const resumePlayback = useCallback(() => {
     if (userPausedRef.current) return;
+    const activeId = getActiveVideoPlayerId();
+    if (activeId && activeId !== SHOWREEL_PLAYER_ID) return;
+
+    announceVideoPlay(SHOWREEL_PLAYER_ID);
     if (parsed.type === 'mp4' && videoRef.current) {
       videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
     } else if (parsed.type === 'youtube') {
@@ -82,8 +95,9 @@ export function IntroShowreelSection({
     }
   }, [parsed.type, sendYouTubeCommand]);
 
-  // Autoplay with voice on initial load
+  // Autoplay Showreel immediately when website opens
   useEffect(() => {
+    announceVideoPlay(SHOWREEL_PLAYER_ID);
     if (parsed.type === 'mp4') {
       const video = videoRef.current;
       if (!video) return;
@@ -100,7 +114,12 @@ export function IntroShowreelSection({
           setIsMuted(true);
           video.play().then(() => setIsPlaying(true)).catch(() => {});
         });
+    } else if (parsed.type === 'youtube') {
+      setIsPlaying(true);
     }
+    return () => {
+      announceVideoPause(SHOWREEL_PLAYER_ID);
+    };
   }, [parsed.type]);
 
   // Instant scroll-out pause & scroll-in auto resume
@@ -123,12 +142,17 @@ export function IntroShowreelSection({
         sendYouTubeCommand('pauseVideo');
         setIsPlaying(false);
       } else if (!userPausedRef.current && rect.top >= -20 && rect.bottom <= vh + 20) {
-        // Returned safely into full viewport
-        if (parsed.type === 'mp4' && videoRef.current && videoRef.current.paused) {
-          videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
-        } else if (parsed.type === 'youtube') {
-          sendYouTubeCommand('playVideo');
-          setIsPlaying(true);
+        // Returned safely into full viewport (only resume if no other video is currently playing)
+        const activeId = getActiveVideoPlayerId();
+        if (!activeId || activeId === SHOWREEL_PLAYER_ID) {
+          if (parsed.type === 'mp4' && videoRef.current && videoRef.current.paused) {
+            announceVideoPlay(SHOWREEL_PLAYER_ID);
+            videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+          } else if (parsed.type === 'youtube') {
+            announceVideoPlay(SHOWREEL_PLAYER_ID);
+            sendYouTubeCommand('playVideo');
+            setIsPlaying(true);
+          }
         }
       }
     };
@@ -163,11 +187,14 @@ export function IntroShowreelSection({
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
-    // Pause immediately on custom 'pause-showcase' event (e.g. when category modal opens)
+    // Pause immediately on custom 'pause-showcase' event or when ANY other video plays
     const handlePauseEvent = () => {
       pausePlaybackImmediately();
     };
     window.addEventListener('pause-showcase', handlePauseEvent);
+    const unsubOtherVideo = subscribeToOtherVideoPlay(SHOWREEL_PLAYER_ID, () => {
+      pausePlaybackImmediately();
+    });
 
     return () => {
       observer.disconnect();
@@ -175,6 +202,7 @@ export function IntroShowreelSection({
       window.removeEventListener('resize', handleScroll);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pause-showcase', handlePauseEvent);
+      unsubOtherVideo();
     };
   }, [parsed.type, pausePlaybackImmediately, resumePlayback, sendYouTubeCommand]);
 
@@ -187,12 +215,14 @@ export function IntroShowreelSection({
       setIsPlaying(false);
       setUserPaused(true);
       userPausedRef.current = true;
+      announceVideoPause(SHOWREEL_PLAYER_ID);
       if (parsed.type === 'mp4' && videoRef.current) {
         videoRef.current.pause();
       } else if (parsed.type === 'youtube') {
         sendYouTubeCommand('pauseVideo');
       }
     } else {
+      announceVideoPlay(SHOWREEL_PLAYER_ID);
       setIsPlaying(true);
       setUserPaused(false);
       userPausedRef.current = false;

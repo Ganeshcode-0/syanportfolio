@@ -1,9 +1,14 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo, useId } from 'react';
 import { Play, Pause, Volume2, VolumeX, ExternalLink, Film } from 'lucide-react';
 import { AspectRatio } from '@/types/portfolio';
 import { parseVideoUrl, buildYouTubeEmbedUrl } from '@/lib/video-url';
+import {
+  announceVideoPlay,
+  announceVideoPause,
+  subscribeToOtherVideoPlay,
+} from '@/lib/video-playback-sync';
 
 interface VideoEmbedProps {
   videoUrl: string;
@@ -20,6 +25,8 @@ export function VideoEmbed({
   aspectRatio,
   autoPlay = false,
 }: VideoEmbedProps) {
+  const reactId = useId();
+  const playerId = `embed-${reactId}`;
   const parsed = parseVideoUrl(videoUrl);
   const [isPlaying, setIsPlaying] = useState(autoPlay);
   const [isMuted, setIsMuted] = useState(parsed.type === 'youtube');
@@ -68,23 +75,34 @@ export function VideoEmbed({
 
   // Play handler
   const handlePlay = useCallback(() => {
+    announceVideoPlay(playerId);
     setIsPlaying(true);
     if (parsed.type === 'mp4' && videoRef.current) {
       videoRef.current.play().catch(() => {});
     } else if (parsed.type === 'youtube') {
       sendYouTubeCommand('playVideo');
     }
-  }, [parsed.type, sendYouTubeCommand]);
+  }, [playerId, parsed.type, sendYouTubeCommand]);
 
   // Pause handler
   const handlePause = useCallback(() => {
+    announceVideoPause(playerId);
     setIsPlaying(false);
     if (parsed.type === 'mp4' && videoRef.current) {
       videoRef.current.pause();
     } else if (parsed.type === 'youtube') {
       sendYouTubeCommand('pauseVideo');
     }
-  }, [parsed.type, sendYouTubeCommand]);
+  }, [playerId, parsed.type, sendYouTubeCommand]);
+
+  // Pause this embed whenever ANY other video plays
+  useEffect(() => {
+    const unsub = subscribeToOtherVideoPlay(playerId, handlePause);
+    return () => {
+      unsub();
+      announceVideoPause(playerId);
+    };
+  }, [playerId, handlePause]);
 
   // Toggle play/pause
   const handleTogglePlay = useCallback(

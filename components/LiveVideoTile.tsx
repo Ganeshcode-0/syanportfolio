@@ -1,9 +1,14 @@
 'use client';
 
-import React, { useState, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useCallback, useMemo, useEffect, useId } from 'react';
 import { Film, Play, Pause, Volume2, VolumeX, ExternalLink } from 'lucide-react';
 import { VideoWork } from '@/types/portfolio';
 import { parseVideoUrl, buildYouTubeEmbedUrl } from '@/lib/video-url';
+import {
+  announceVideoPlay,
+  announceVideoPause,
+  subscribeToOtherVideoPlay,
+} from '@/lib/video-playback-sync';
 
 interface LiveVideoTileProps {
   work: VideoWork;
@@ -24,7 +29,11 @@ export function LiveVideoTile({
   isVerticalDefault = false,
   compact = false,
 }: LiveVideoTileProps) {
-  const [isPlaying, setIsPlaying] = useState(true);
+  const reactId = useId();
+  const playerId = `tile-${work.id}-${reactId}`;
+
+  // Work tiles wait paused until clicked; only Hero Showreel autoplays on website open
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [posterError, setPosterError] = useState(false);
 
@@ -35,6 +44,10 @@ export function LiveVideoTile({
   const isVertical =
     work.aspectRatio === '9:16' || parsed.isVerticalHint || isVerticalDefault;
   const coverImage = !posterError ? (work.posterUrl || parsed.thumbnailUrl || '') : '';
+  const mp4Src =
+    parsed.type === 'mp4' && parsed.embedUrl && !parsed.embedUrl.includes('#')
+      ? `${parsed.embedUrl}#t=0.001`
+      : parsed.embedUrl;
 
   // PostMessage helper for YouTube iframe API
   const sendYouTubeCommand = useCallback((func: string, args: unknown = '') => {
@@ -59,11 +72,11 @@ export function LiveVideoTile({
     }
   }, []);
 
-  // Stable YouTube embed URL (Never reloads iframe on mute/unmute)
+  // Stable YouTube embed URL (Never reloads iframe on mute/unmute; stays paused until clicked)
   const youtubeEmbedSrc = useMemo(() => {
     if (!parsed.embedUrl || parsed.type !== 'youtube') return '';
     return buildYouTubeEmbedUrl(parsed.embedUrl, {
-      autoplay: true,
+      autoplay: false,
       mute: true,
       loop: true,
       controls: false,
@@ -71,18 +84,35 @@ export function LiveVideoTile({
     });
   }, [parsed.embedUrl, parsed.type]);
 
-  // Toggle Play / Pause inline (Zero modals, zero full-page takeovers)
+  // Pause this tile immediately whenever ANY other video on the page plays
+  useEffect(() => {
+    const unsub = subscribeToOtherVideoPlay(playerId, () => {
+      setIsPlaying(false);
+      if (parsed.type === 'mp4' && videoRef.current && !videoRef.current.paused) {
+        videoRef.current.pause();
+      } else if (parsed.type === 'youtube') {
+        sendYouTubeCommand('pauseVideo');
+      }
+    });
+    return () => {
+      unsub();
+      announceVideoPause(playerId);
+    };
+  }, [playerId, parsed.type, sendYouTubeCommand]);
+
+  // Toggle Play / Pause inline (Playing this tile automatically pauses all other videos)
   const handleTogglePlay = (e?: React.MouseEvent) => {
     e?.stopPropagation();
     if (isPlaying) {
       setIsPlaying(false);
+      announceVideoPause(playerId);
       if (parsed.type === 'mp4' && videoRef.current) {
         videoRef.current.pause();
       } else if (parsed.type === 'youtube') {
         sendYouTubeCommand('pauseVideo');
       }
     } else {
-      // Pause showcase reel whenever a reel starts playing
+      announceVideoPlay(playerId);
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('pause-showcase'));
       }
@@ -162,9 +192,8 @@ export function LiveVideoTile({
         {parsed.embedUrl && parsed.type === 'mp4' ? (
           <video
             ref={videoRef}
-            src={parsed.embedUrl}
+            src={mp4Src}
             poster={work.posterUrl || undefined}
-            autoPlay
             loop
             muted={isMuted}
             playsInline
