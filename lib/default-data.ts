@@ -10,7 +10,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     heroHeadlineLine1: 'Editing That',
     heroHeadlineAccent: 'Grows Channels.',
     heroClientsBadge: '20+',
-    heroClientsLabel: 'Worked with 20+ Clients',
+    heroClientsLabel: 'Worked with 20+ Creators',
     roles: ['VIDEO EDITOR', 'MOTION DESIGNER', 'REELS SPECIALIST'],
     bio: 'Video editor crafting high-retention Head Talking reels, sharp Motion Graphics, cinematic Real Estate tours, and modern SaaS Animations that make brands stand out.',
     quote: 'Retention is engineered in the first three seconds.',

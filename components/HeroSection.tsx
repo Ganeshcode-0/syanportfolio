@@ -116,7 +116,7 @@ export function HeroSection({
                 ★★★★★
               </div>
               <div className="text-xs font-medium text-[var(--muted)]">
-                {profile.heroClientsLabel || 'Worked with 20+ Clients'}
+                {profile.heroClientsLabel || 'Worked with 20+ Creators'}
               </div>
             </div>
           </div>

@@ -1306,7 +1306,7 @@ export function AdminDashboardClient({
                   </label>
                   <input
                     type="text"
-                    value={data.profile.heroClientsLabel ?? 'Worked with 20+ Clients'}
+                    value={data.profile.heroClientsLabel ?? 'Worked with 20+ Creators'}
                     onChange={(e) =>
                       setData({
                         ...data,

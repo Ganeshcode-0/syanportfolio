@@ -87,7 +87,7 @@ export function ProcessProofSection({ contact, stats, profile }: ProcessProofSec
       : 'https://wa.me/919381488479';
 
   const bookCallHref = `${whatsappHref}${whatsappHref.includes('?') ? '&' : '?'}text=${encodeURIComponent(
-    'Hi SAYN EDITS! I would like to book a 15-min call.'
+    'Hi SAYN EDITS! I would like to book a call.'
   )}`;
 
   const displayMetrics =
@@ -173,7 +173,7 @@ export function ProcessProofSection({ contact, stats, profile }: ProcessProofSec
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-gradient-to-r from-[#f97316] to-[#fb923c] hover:from-[#ea580c] hover:to-[#f97316] text-black font-extrabold text-sm px-7 py-3.5 rounded-full shadow-[0_8px_24px_rgba(249,115,22,0.4)] hover:scale-[1.02] transition-all"
           >
             <MessageCircle className="w-4 h-4 text-black" />
-            <span>Book A 15-min Call</span>
+            <span>Book a Call</span>
           </a>
           <a
             href={bookCallHref}
