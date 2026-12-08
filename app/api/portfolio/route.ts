@@ -32,6 +32,8 @@ export async function PUT(req: NextRequest) {
       body.contact?.whatsappUrl || '',
       body.contact?.instagramUrl || '',
       ...body.works.flatMap((w) => [w.videoUrl, w.posterUrl]),
+      ...(body.profile?.creatorLogos || []).map((c) => c.logoUrl || ''),
+      ...(body.profile?.testimonials || []).map((t) => t.avatarUrl || ''),
       ...(body.clients || []).map((c) => c.link),
     ];
 

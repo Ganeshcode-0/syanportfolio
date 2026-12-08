@@ -8,6 +8,7 @@ import {
 } from '@/types/portfolio';
 import { IntroShowreelSection } from './IntroShowreelSection';
 import { Hero3DStage } from './ScrollReveal3D';
+import { CreatorLogoMark } from './CreatorLogoMark';
 
 interface HeroSectionProps {
   profile: ProfileConfig;
@@ -89,10 +90,20 @@ export function HeroSection({
           {/* CreatorCut Social Proof Row */}
           <div className="flex items-center gap-3.5">
             <div className="flex items-center -space-x-2.5">
-              {CREATOR_BADGES.map((initials, idx) => (
+              {(profile.creatorLogos && profile.creatorLogos.length > 0
+                ? profile.creatorLogos.slice(0, 3)
+                : CREATOR_BADGES.map((initials, i) => ({
+                    id: initials,
+                    name: initials,
+                    initials,
+                    logoUrl: '',
+                    iconKey: i === 0 ? 'aperture' : i === 1 ? 'waves' : 'flame',
+                  }))
+              ).map((creator, idx) => (
                 <div
-                  key={initials}
-                  className={`w-9 h-9 rounded-full border-2 border-[var(--bg)] flex items-center justify-center text-[11px] font-extrabold text-black ${
+                  key={creator.id}
+                  title={creator.name || creator.initials}
+                  className={`w-9 h-9 rounded-full border-2 border-[var(--bg)] overflow-hidden flex items-center justify-center text-[11px] font-extrabold text-black ${
                     idx === 0
                       ? 'bg-[#4ade80]'
                       : idx === 1
@@ -100,7 +111,13 @@ export function HeroSection({
                         : 'bg-[#86efac]'
                   }`}
                 >
-                  {initials}
+                  <CreatorLogoMark
+                    name={creator.name}
+                    initials={creator.initials}
+                    logoUrl={creator.logoUrl}
+                    iconKey={creator.iconKey}
+                    size="sm"
+                  />
                 </div>
               ))}
               <div className="w-9 h-9 rounded-full border-2 border-[var(--bg)] bg-white text-black flex items-center justify-center text-[11px] font-black shadow-sm">

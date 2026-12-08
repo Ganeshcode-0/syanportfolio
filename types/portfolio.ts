@@ -20,9 +20,19 @@ export interface ProcessStepItem {
   desc: string;
 }
 
+export interface CreatorLogoItem {
+  id: string;
+  name: string;
+  initials: string;
+  logoUrl: string;
+  iconKey?: string;
+}
+
 export interface TestimonialItem {
   id: string;
   name: string;
+  initials?: string;
+  avatarUrl?: string;
   quote: string;
 }
 
@@ -123,14 +133,27 @@ export interface ProfileConfig {
   processHeading?: string;
   processSubheading?: string;
   processSteps?: ProcessStepItem[];
+  creatorsStripHeading?: string;
+  creatorLogos?: CreatorLogoItem[];
+  numbersHeading?: string;
+  testimonialsBadge?: string;
   testimonialsHeading?: string;
+  testimonialsSubheading?: string;
   testimonials?: TestimonialItem[];
+  faqBadge?: string;
+  faqHeading?: string;
+  faqHeadingAccent?: string;
+  faqSubheading?: string;
   faqs?: FaqItem[];
+  aboutSectionTitle?: string;
   aboutHeadline: string;
+  aboutBio?: string;
+  aboutCtaLabel?: string;
   aboutItems: AboutAccordionItem[];
   marqueeItems: string[];
   stats: HeroStat[];
   footerCopyright: string;
+  footerDescription?: string;
 }
 
 export interface PortfolioData {

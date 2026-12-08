@@ -88,7 +88,7 @@ export function PortfolioPageClient({ data }: { data: PortfolioData }) {
           />
 
           {/* 8. Frequently Asked Questions */}
-          <FaqSection faqs={data.profile.faqs} />
+          <FaqSection faqs={data.profile.faqs} profile={data.profile} />
 
           {/* 9. About Me (At Last) + Diagonal Emerald Footer */}
           <AboutSection

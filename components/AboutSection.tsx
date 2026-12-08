@@ -62,7 +62,7 @@ export function AboutSection({ profile, contact }: AboutSectionProps) {
           <ScrollReveal3D variant="tilt-right" delay={80} className="lg:col-span-7 space-y-5 text-left">
             <div>
               <h2 className="font-display font-bold tracking-tight text-3xl sm:text-5xl text-[var(--dark)]">
-                About Me
+                {profile.aboutSectionTitle || 'About Me'}
               </h2>
               <p className="font-display font-bold text-base sm:text-lg text-[#10b981] mt-1.5">
                 {profile.line1} {profile.line2}
@@ -74,7 +74,7 @@ export function AboutSection({ profile, contact }: AboutSectionProps) {
             </p>
 
             <p className="text-sm leading-relaxed text-[var(--muted)]">
-              {profile.bio}
+              {profile.aboutBio || profile.bio}
             </p>
 
             {/* Editable About Items from /admin */}
@@ -133,7 +133,7 @@ export function AboutSection({ profile, contact }: AboutSectionProps) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center whitespace-nowrap bg-gradient-to-r from-[#f97316] to-[#fb923c] hover:from-[#ea580c] hover:to-[#f97316] text-black font-extrabold text-xs sm:text-sm px-6 py-3 rounded-full shadow-[0_6px_20px_rgba(249,115,22,0.4)] hover:scale-[1.02] transition-all"
               >
-                Get In Touch
+                {profile.aboutCtaLabel || 'Get In Touch'}
               </a>
 
               <div className="flex items-center gap-2.5">
@@ -175,7 +175,8 @@ export function AboutSection({ profile, contact }: AboutSectionProps) {
                 </span>
               </div>
               <p className="text-xs text-[var(--muted)] leading-relaxed">
-                High-retention Head Talking reels, dynamic Motion Graphics, luxury Real Estate tours &amp; SaaS Animations.
+                {profile.footerDescription ||
+                  'High-retention Head Talking reels, dynamic Motion Graphics, luxury Real Estate tours & SaaS Animations.'}
               </p>
             </div>
 

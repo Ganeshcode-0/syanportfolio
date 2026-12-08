@@ -18,6 +18,9 @@ function normalizePortfolioData(parsed: Partial<PortfolioData>): PortfolioData {
       processSteps: Array.isArray(parsed.profile?.processSteps) && parsed.profile.processSteps.length > 0
         ? parsed.profile.processSteps
         : DEFAULT_PORTFOLIO_DATA.profile.processSteps,
+      creatorLogos: Array.isArray(parsed.profile?.creatorLogos)
+        ? parsed.profile.creatorLogos
+        : DEFAULT_PORTFOLIO_DATA.profile.creatorLogos,
       testimonials: Array.isArray(parsed.profile?.testimonials)
         ? parsed.profile.testimonials
         : DEFAULT_PORTFOLIO_DATA.profile.testimonials,

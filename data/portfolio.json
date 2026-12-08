@@ -65,29 +65,56 @@
         "desc": "High-resolution 4K files built for retention and ready to go viral."
       }
     ],
+    "testimonialsBadge": "Testimonials",
     "testimonialsHeading": "Trusted by Creators.",
+    "testimonialsSubheading": "Feedback from creators and brands who rely on consistent, high-quality editing and a smooth creative workflow.",
+    "creatorsStripHeading": "Creators Worked With",
+    "creatorLogos": [
+      { "id": "cr-1", "name": "Alex Mercer", "initials": "AM", "logoUrl": "", "iconKey": "aperture" },
+      { "id": "cr-2", "name": "Maya Rodriguez", "initials": "MR", "logoUrl": "", "iconKey": "waves" },
+      { "id": "cr-3", "name": "Rohan Kapoor", "initials": "RK", "logoUrl": "", "iconKey": "flame" },
+      { "id": "cr-4", "name": "Neha Sharma", "initials": "NS", "logoUrl": "", "iconKey": "prism" },
+      { "id": "cr-5", "name": "Vikram Nair", "initials": "VN", "logoUrl": "", "iconKey": "bolt" },
+      { "id": "cr-6", "name": "Karan Patel", "initials": "KP", "logoUrl": "", "iconKey": "orbit" },
+      { "id": "cr-7", "name": "Aarav Rao", "initials": "AR", "logoUrl": "", "iconKey": "crown" },
+      { "id": "cr-8", "name": "Daniel Jones", "initials": "DJ", "logoUrl": "", "iconKey": "spark" },
+      { "id": "cr-9", "name": "Siddharth Kumar", "initials": "SK", "logoUrl": "", "iconKey": "shield" }
+    ],
+    "numbersHeading": "Numbers That Speak Volumes",
     "testimonials": [
       {
         "id": "test-1",
         "name": "Daniel Brooks",
+        "initials": "DB",
+        "avatarUrl": "",
         "quote": "Working together has made content production much easier, with clean, well-paced edits always delivered on time."
       },
       {
         "id": "test-2",
         "name": "Maya Rodriguez",
+        "initials": "MR",
+        "avatarUrl": "",
         "quote": "The attention to detail — from sound to motion graphics — makes every video feel polished and professional."
       },
       {
         "id": "test-3",
         "name": "Sophie Turner",
+        "initials": "ST",
+        "avatarUrl": "",
         "quote": "The edits strike a great balance between creativity and professionalism while keeping the content refined."
       },
       {
         "id": "test-4",
         "name": "Olivia Bennett",
+        "initials": "OB",
+        "avatarUrl": "",
         "quote": "I appreciate how the edits balance creativity and consistency while keeping everything clean and high-retention."
       }
     ],
+    "faqBadge": "FAQ",
+    "faqHeading": "Frequently Asked",
+    "faqHeadingAccent": "Questions.",
+    "faqSubheading": "Common questions about turnaround time, revisions, and how we work together.",
     "faqs": [
       {
         "id": "faq-turnaround",
@@ -110,7 +137,10 @@
         "answer": "Just drop your raw footage via Google Drive, Dropbox, or iCloud along with your script/brief notes and any brand fonts/logos. We handle everything from cut to final 4K delivery."
       }
     ],
+    "aboutSectionTitle": "About Me",
     "aboutHeadline": "I CUT FOR RETENTION, ANIMATE WITH PRECISION, TURN FOOTAGE INTO IMPACT.",
+    "aboutBio": "Video editor crafting high-retention Head Talking reels, sharp Motion Graphics, cinematic Real Estate tours, and modern SaaS Animations that make brands stand out.",
+    "aboutCtaLabel": "Get In Touch",
     "aboutItems": [
       {
         "id": "about-1",
@@ -142,30 +172,31 @@
     "stats": [
       {
         "id": "st-1",
-        "value": "04",
-        "label": "Core Editing Niches",
+        "value": "500+",
+        "label": "Videos Delivered.",
         "icon": "film"
       },
       {
         "id": "st-2",
-        "value": "4K",
-        "label": "Color & Audio Master",
+        "value": "7+",
+        "label": "Years Editing Experience",
         "icon": "sparkles"
       },
       {
         "id": "st-3",
-        "value": "60fps",
-        "label": "Motion Precision",
+        "value": "99%",
+        "label": "Happy client",
         "icon": "layers"
       },
       {
         "id": "st-4",
-        "value": "48h",
-        "label": "Rapid Turnaround",
+        "value": "60+",
+        "label": "Creators Supported",
         "icon": "clock"
       }
     ],
-    "footerCopyright": "SAYN EDITS"
+    "footerCopyright": "SAYN EDITS",
+    "footerDescription": "High-retention Head Talking reels, dynamic Motion Graphics, luxury Real Estate tours & SaaS Animations."
   },
   "showreel": {
     "enabled": true,

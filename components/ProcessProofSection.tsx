@@ -4,6 +4,7 @@ import React from 'react';
 import { MessageCircle } from 'lucide-react';
 import { ContactSettings, HeroStat, ProfileConfig } from '@/types/portfolio';
 import { ScrollReveal3D } from './ScrollReveal3D';
+import { CreatorLogoMark } from './CreatorLogoMark';
 
 interface ProcessProofSectionProps {
   contact: ContactSettings;
@@ -92,8 +93,19 @@ export function ProcessProofSection({ contact, stats, profile }: ProcessProofSec
 
   const displayMetrics =
     Array.isArray(stats) && stats.length > 0
-      ? stats.slice(0, 4).map((s) => ({ value: s.value, label: s.label }))
-      : METRICS;
+      ? stats.map((s) => ({ id: s.id, value: s.value, label: s.label }))
+      : METRICS.map((m, idx) => ({ id: `m-${idx}`, ...m }));
+
+  const displayCreators =
+    Array.isArray(profile?.creatorLogos) && profile.creatorLogos.length > 0
+      ? profile.creatorLogos
+      : CREATOR_STRIP.map((code, idx) => ({
+          id: `cr-def-${idx}`,
+          name: code,
+          initials: code,
+          logoUrl: '',
+          iconKey: ['aperture', 'waves', 'flame', 'prism', 'bolt', 'orbit', 'crown', 'spark', 'shield'][idx % 9],
+        }));
 
   const displaySteps =
     profile?.processSteps && profile.processSteps.length > 0
@@ -108,7 +120,13 @@ export function ProcessProofSection({ contact, stats, profile }: ProcessProofSec
   const displayTestimonials =
     Array.isArray(profile?.testimonials) && profile.testimonials.length > 0
       ? profile.testimonials
-      : TESTIMONIALS;
+      : TESTIMONIALS.map((t, idx) => ({
+          id: `t-def-${idx}`,
+          name: t.name,
+          initials: t.name.split(' ').map((n) => n[0]).join(''),
+          avatarUrl: '',
+          quote: t.quote,
+        }));
 
   return (
     <>
@@ -186,20 +204,32 @@ export function ProcessProofSection({ contact, stats, profile }: ProcessProofSec
         </div>
       </section>
 
-      {/* CLIENTS WORKED WITH + NUMBERS THAT SPEAK VOLUMES (Minimalist CreatorCut style) */}
+      {/* CREATORS WORKED WITH + NUMBERS THAT SPEAK VOLUMES (Minimalist CreatorCut style) */}
       <section className="relative w-full max-w-[1060px] mx-auto px-4 sm:px-8 py-12 sm:py-16">
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 mb-14">
           <span className="text-xs font-medium text-[var(--muted)] whitespace-nowrap">
-            Clients Worked With
+            {profile?.creatorsStripHeading || 'Creators Worked With'}
           </span>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
-            {CREATOR_STRIP.map((code, i) => (
+            {displayCreators.map((creator, i) => (
               <div
-                key={code}
-                className="w-10 h-10 rounded-xl bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-xs font-bold text-[var(--muted)] grayscale"
-                style={{ opacity: i === 0 || i === CREATOR_STRIP.length - 1 ? 0.45 : 0.9 }}
+                key={creator.id}
+                title={creator.name || creator.initials}
+                className="w-11 h-11 rounded-xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/60 flex items-center justify-center text-[var(--dark)] transition-all overflow-hidden p-1.5"
+                style={{
+                  opacity:
+                    displayCreators.length > 4 && (i === 0 || i === displayCreators.length - 1)
+                      ? 0.55
+                      : 0.95,
+                }}
               >
-                {code}
+                <CreatorLogoMark
+                  name={creator.name}
+                  initials={creator.initials}
+                  logoUrl={creator.logoUrl}
+                  iconKey={creator.iconKey}
+                  size="md"
+                />
               </div>
             ))}
           </div>
@@ -207,13 +237,13 @@ export function ProcessProofSection({ contact, stats, profile }: ProcessProofSec
 
         <div className="text-center">
           <h2 className="font-display font-bold text-2xl sm:text-3xl text-[var(--dark)] mb-10">
-            Numbers That Speak Volumes
+            {profile?.numbersHeading || 'Numbers That Speak Volumes'}
           </h2>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 perspective-1200">
             {displayMetrics.map((m, idx) => (
               <ScrollReveal3D
-                key={m.label}
+                key={m.id}
                 delay={idx * 65}
                 variant="zoom-depth"
                 className="space-y-1.5"
@@ -234,30 +264,40 @@ export function ProcessProofSection({ contact, stats, profile }: ProcessProofSec
       <section className="relative w-full max-w-[1060px] mx-auto px-4 sm:px-8 py-12 sm:py-16">
         <ScrollReveal3D className="text-center max-w-xl mx-auto mb-12">
           <div className="inline-flex items-center px-3.5 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] text-xs font-medium text-[var(--muted)] mb-4">
-            Testimonials
+            {profile?.testimonialsBadge || 'Testimonials'}
           </div>
           <h2 className="font-display font-bold tracking-tight text-3xl sm:text-5xl text-[var(--dark)]">
             {profile?.testimonialsHeading || 'Trusted by Creators.'}
           </h2>
           <p className="text-sm sm:text-base text-[var(--muted)] mt-3">
-            Feedback from creators and brands who rely on consistent, high-quality editing and a smooth creative workflow.
+            {profile?.testimonialsSubheading ||
+              'Feedback from creators and brands who rely on consistent, high-quality editing and a smooth creative workflow.'}
           </p>
         </ScrollReveal3D>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 perspective-1200">
           {displayTestimonials.map((t, idx) => (
             <ScrollReveal3D
-              key={t.name}
+              key={t.id || t.name}
               delay={idx * 75}
               variant={idx % 2 === 0 ? 'tilt-left' : 'tilt-right'}
             >
               <div className="h-full rounded-3xl bg-[var(--surface)] border border-[var(--border)] hover:border-[#10b981]/45 card-3d-hover p-6 sm:p-7 space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#10b981]/15 border border-[#10b981]/40 text-[#10b981] font-display font-bold text-xs flex items-center justify-center shrink-0">
-                    {t.name
-                      .split(' ')
-                      .map((n) => n[0])
-                      .join('')}
+                  <div className="w-10 h-10 rounded-full bg-[#10b981]/15 border border-[#10b981]/40 text-[#10b981] font-display font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                    {t.avatarUrl ? (
+                      <img
+                        src={t.avatarUrl}
+                        alt={t.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      t.initials ||
+                      t.name
+                        .split(' ')
+                        .map((n) => n[0])
+                        .join('')
+                    )}
                   </div>
                   <div className="font-display font-bold text-base text-[var(--dark)]">
                     {t.name}

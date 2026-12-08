@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Sparkles, Plus, Minus, MessageCircle } from 'lucide-react';
-import { Category, ContactSettings, FaqItem } from '@/types/portfolio';
+import { Category, ContactSettings, FaqItem, ProfileConfig } from '@/types/portfolio';
 import { ScrollReveal3D } from './ScrollReveal3D';
 
 interface PackagesFaqSectionProps {
@@ -180,7 +180,13 @@ export function PackagesSection({
   );
 }
 
-export function FaqSection({ faqs }: { faqs?: FaqItem[] }) {
+export function FaqSection({
+  faqs,
+  profile,
+}: {
+  faqs?: FaqItem[];
+  profile?: ProfileConfig;
+}) {
   const faqList = Array.isArray(faqs) && faqs.length > 0 ? faqs : FAQS;
   const [openFaqId, setOpenFaqId] = useState<string | null>(faqList[0]?.id || null);
 
@@ -192,13 +198,17 @@ export function FaqSection({ faqs }: { faqs?: FaqItem[] }) {
         <div className="text-center max-w-2xl mx-auto mb-10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#10b981] mb-4">
             <span className="w-2 h-2 rounded-full bg-[#10b981]" />
-            <span>FAQ</span>
+            <span>{profile?.faqBadge || 'FAQ'}</span>
           </div>
           <h2 className="font-display font-black uppercase text-3xl sm:text-5xl tracking-tight text-[var(--dark)]">
-            Frequently Asked <span className="text-[#10b981]">Questions.</span>
+            {profile?.faqHeading || 'Frequently Asked'}{' '}
+            <span className="text-[#10b981]">
+              {profile?.faqHeadingAccent || 'Questions.'}
+            </span>
           </h2>
           <p className="text-sm sm:text-base text-[var(--muted)] mt-3">
-            Common questions about turnaround time, revisions, and how we work together.
+            {profile?.faqSubheading ||
+              'Common questions about turnaround time, revisions, and how we work together.'}
           </p>
         </div>
 

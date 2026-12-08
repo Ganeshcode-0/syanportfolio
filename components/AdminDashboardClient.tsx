@@ -30,6 +30,7 @@ import {
   VideoWork,
 } from '@/types/portfolio';
 import { VideoEmbed } from './VideoEmbed';
+import { CreatorLogoMark, CREATOR_ICON_OPTIONS } from './CreatorLogoMark';
 
 type TabKey = 'videos' | 'categories' | 'profile' | 'contact' | 'inquiries' | 'security';
 
@@ -202,6 +203,79 @@ export function AdminDashboardClient({
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Video upload failed.';
       setToast({ type: 'err', text: msg });
+    } finally {
+      setUploadingTarget(null);
+    }
+  }
+
+  async function uploadImageToCloudinary(
+    targetKey: string,
+    file: File,
+    buildNextData: (uploadedUrl: string) => PortfolioData
+  ) {
+    setUploadingTarget({ id: targetKey, progress: 0 });
+    setToast(null);
+    try {
+      const signRes = await fetch('/api/cloudinary/sign', { method: 'POST' });
+      const signJson = (await signRes.json()) as {
+        cloudName?: string;
+        apiKey?: string;
+        timestamp?: number;
+        signature?: string;
+        folder?: string;
+        error?: string;
+      };
+      if (!signRes.ok || !signJson.cloudName || !signJson.apiKey || !signJson.signature) {
+        setToast({
+          type: 'err',
+          text: signJson.error || 'Connect Cloudinary keys or paste an image URL instead.',
+        });
+        return;
+      }
+
+      const form = new FormData();
+      form.append('file', file);
+      form.append('api_key', signJson.apiKey);
+      form.append('timestamp', String(signJson.timestamp));
+      form.append('signature', signJson.signature);
+      form.append('folder', signJson.folder || 'sayn-edits-portfolio');
+
+      const uploadedUrl = await new Promise<string>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open(
+          'POST',
+          `https://api.cloudinary.com/v1_1/${signJson.cloudName}/image/upload`
+        );
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable) {
+            setUploadingTarget({
+              id: targetKey,
+              progress: Math.round((ev.loaded / ev.total) * 100),
+            });
+          }
+        };
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            const parsed = JSON.parse(xhr.responseText) as { secure_url?: string };
+            if (parsed.secure_url) resolve(parsed.secure_url);
+            else reject(new Error('Image URL missing in response.'));
+          } else {
+            reject(new Error('Image upload failed.'));
+          }
+        };
+        xhr.onerror = () => reject(new Error('Network error uploading image.'));
+        xhr.send(form);
+      });
+
+      const nextData = buildNextData(uploadedUrl);
+      setData(nextData);
+      await savePortfolio(nextData);
+      setToast({ type: 'ok', text: 'Image uploaded and saved live!' });
+    } catch (err) {
+      setToast({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Image upload failed.',
+      });
     } finally {
       setUploadingTarget(null);
     }
@@ -1372,28 +1446,87 @@ export function AdminDashboardClient({
             </div>
 
             <div className="rounded-2xl bg-[#111118] border border-white/10 p-6 space-y-4">
-              <h2 className="font-display font-bold text-lg text-[#4ade80]">
-                Numbers Section &amp; Service Taglines
-              </h2>
-              <p className="text-[11px] text-slate-400 -mt-2">
-                Updates &ldquo;Numbers That Speak Volumes&rdquo; metrics and Service cards.
-              </p>
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display font-bold text-lg text-[#4ade80]">
+                    Numbers Section &amp; Service Taglines
+                  </h2>
+                  <p className="text-[11px] text-slate-400">
+                    Customize &ldquo;Numbers That Speak Volumes&rdquo; metrics and Service cards.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const created = {
+                      id: `st-${Date.now()}`,
+                      value: '100+',
+                      label: 'New Metric',
+                      icon: 'sparkles' as const,
+                    };
+                    setData({
+                      ...data,
+                      profile: {
+                        ...data.profile,
+                        stats: [...data.profile.stats, created],
+                      },
+                    });
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#10b981] hover:bg-[#059669] text-black text-[11px] font-extrabold shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Metric</span>
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">
+                  Numbers Section Heading
+                </label>
+                <input
+                  type="text"
+                  value={data.profile.numbersHeading ?? 'Numbers That Speak Volumes'}
+                  onChange={(e) =>
+                    setData({
+                      ...data,
+                      profile: { ...data.profile, numbersHeading: e.target.value },
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-sm"
+                />
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 {data.profile.stats.map((st, idx) => (
                   <div
                     key={st.id}
-                    className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-2"
+                    className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-2 relative"
                   >
-                    <input
-                      type="text"
-                      value={st.value}
-                      onChange={(e) => {
-                        const stats = [...data.profile.stats];
-                        stats[idx] = { ...st, value: e.target.value };
-                        setData({ ...data, profile: { ...data.profile, stats } });
-                      }}
-                      className="w-full px-2.5 py-1.5 rounded bg-black/60 border border-white/15 text-sm font-bold"
-                    />
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        value={st.value}
+                        onChange={(e) => {
+                          const stats = [...data.profile.stats];
+                          stats[idx] = { ...st, value: e.target.value };
+                          setData({ ...data, profile: { ...data.profile, stats } });
+                        }}
+                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded bg-black/60 border border-white/15 text-sm font-bold"
+                      />
+                      {data.profile.stats.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const stats = data.profile.stats.filter((s) => s.id !== st.id);
+                            setData({ ...data, profile: { ...data.profile, stats } });
+                          }}
+                          className="p-1.5 rounded bg-rose-500/15 text-rose-300 hover:bg-rose-500/25"
+                          aria-label="Remove metric"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
                     <input
                       type="text"
                       value={st.label}
@@ -1565,6 +1698,189 @@ export function AdminDashboardClient({
               </div>
             </div>
 
+            {/* Creators Worked With & Brand Logos Editor */}
+            <div className="lg:col-span-2 rounded-2xl bg-[#111118] border border-white/10 p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-display font-bold text-lg text-[#4ade80]">
+                    Creators Worked With &amp; Logos
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Customize creator logos (used in the Creators Strip and Hero proof badges). Choose a built-in logo icon or paste/upload a custom logo URL.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const created = {
+                      id: `cr-${Date.now()}`,
+                      name: 'New Creator',
+                      initials: 'NC',
+                      logoUrl: '',
+                      iconKey: 'aperture',
+                    };
+                    setData({
+                      ...data,
+                      profile: {
+                        ...data.profile,
+                        creatorLogos: [...(data.profile.creatorLogos || []), created],
+                      },
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#10b981] hover:bg-[#059669] text-black text-xs font-extrabold self-start sm:self-auto"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Creator Logo</span>
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">
+                  Strip Label
+                </label>
+                <input
+                  type="text"
+                  value={data.profile.creatorsStripHeading ?? 'Creators Worked With'}
+                  onChange={(e) =>
+                    setData({
+                      ...data,
+                      profile: { ...data.profile, creatorsStripHeading: e.target.value },
+                    })
+                  }
+                  className="w-full max-w-sm px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                {(data.profile.creatorLogos || []).map((creator, idx) => (
+                  <div
+                    key={creator.id}
+                    className="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-2.5"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-10 h-10 rounded-xl bg-black border border-[#10b981]/40 flex items-center justify-center text-white shrink-0 overflow-hidden">
+                        <CreatorLogoMark
+                          name={creator.name}
+                          initials={creator.initials}
+                          logoUrl={creator.logoUrl}
+                          iconKey={creator.iconKey}
+                          size="md"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        value={creator.name}
+                        onChange={(e) => {
+                          const next = [...(data.profile.creatorLogos || [])];
+                          next[idx] = { ...creator, name: e.target.value };
+                          setData({
+                            ...data,
+                            profile: { ...data.profile, creatorLogos: next },
+                          });
+                        }}
+                        placeholder="Creator Name"
+                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded bg-black/60 border border-white/15 text-xs font-bold"
+                      />
+                      <input
+                        type="text"
+                        value={creator.initials}
+                        maxLength={4}
+                        onChange={(e) => {
+                          const next = [...(data.profile.creatorLogos || [])];
+                          next[idx] = { ...creator, initials: e.target.value.toUpperCase() };
+                          setData({
+                            ...data,
+                            profile: { ...data.profile, creatorLogos: next },
+                          });
+                        }}
+                        placeholder="AM"
+                        className="w-14 px-2 py-1.5 rounded bg-black/60 border border-white/15 text-xs font-extrabold text-center text-[#4ade80]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = (data.profile.creatorLogos || []).filter(
+                            (x) => x.id !== creator.id
+                          );
+                          setData({
+                            ...data,
+                            profile: { ...data.profile, creatorLogos: next },
+                          });
+                        }}
+                        aria-label="Remove creator"
+                        className="p-1.5 rounded-lg bg-rose-500/15 border border-rose-500/35 text-rose-300 hover:bg-rose-500/25"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <select
+                        value={creator.iconKey || 'aperture'}
+                        onChange={(e) => {
+                          const next = [...(data.profile.creatorLogos || [])];
+                          next[idx] = { ...creator, iconKey: e.target.value };
+                          setData({
+                            ...data,
+                            profile: { ...data.profile, creatorLogos: next },
+                          });
+                        }}
+                        className="px-2 py-1.5 rounded bg-black/60 border border-white/15 text-[11px] text-slate-200"
+                      >
+                        {CREATOR_ICON_OPTIONS.map((opt) => (
+                          <option key={opt.key} value={opt.key} className="bg-[#111]">
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+
+                      <label className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded bg-[#10b981]/20 hover:bg-[#10b981]/35 border border-[#10b981]/50 text-[#4ade80] text-[11px] font-bold cursor-pointer">
+                        <Upload className="w-3 h-3" />
+                        <span>
+                          {uploadingTarget?.id === creator.id
+                            ? `${uploadingTarget.progress}%`
+                            : 'Upload Logo'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            e.target.value = '';
+                            if (!f) return;
+                            uploadImageToCloudinary(creator.id, f, (url) => {
+                              const next = [...(data.profile.creatorLogos || [])];
+                              next[idx] = { ...creator, logoUrl: url };
+                              return {
+                                ...data,
+                                profile: { ...data.profile, creatorLogos: next },
+                              };
+                            });
+                          }}
+                        />
+                      </label>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={creator.logoUrl}
+                      onChange={(e) => {
+                        const next = [...(data.profile.creatorLogos || [])];
+                        next[idx] = { ...creator, logoUrl: e.target.value };
+                        setData({
+                          ...data,
+                          profile: { ...data.profile, creatorLogos: next },
+                        });
+                      }}
+                      placeholder="Custom Logo URL (/images/... or https://...)"
+                      className="w-full px-2.5 py-1.5 rounded bg-black/60 border border-white/15 text-[11px] text-slate-300"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {/* Testimonials Editor */}
             <div className="lg:col-span-2 rounded-2xl bg-[#111118] border border-white/10 p-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1573,7 +1889,7 @@ export function AdminDashboardClient({
                     Client Testimonials
                   </h2>
                   <p className="text-xs text-slate-400">
-                    Customize &ldquo;Trusted by Creators.&rdquo; reviews shown on homepage.
+                    Customize section badge, heading, subheading, and creator reviews.
                   </p>
                 </div>
                 <button
@@ -1582,6 +1898,8 @@ export function AdminDashboardClient({
                     const created = {
                       id: `test-${Date.now()}`,
                       name: 'New Client',
+                      initials: 'NC',
+                      avatarUrl: '',
                       quote: 'Clean editing, fast turnaround, and high retention.',
                     };
                     setData({
@@ -1599,6 +1917,60 @@ export function AdminDashboardClient({
                 </button>
               </div>
 
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">
+                    Badge
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.testimonialsBadge ?? 'Testimonials'}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, testimonialsBadge: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">
+                    Testimonials Heading
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.testimonialsHeading ?? 'Trusted by Creators.'}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, testimonialsHeading: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">
+                    Testimonials Subheading
+                  </label>
+                  <input
+                    type="text"
+                    value={
+                      data.profile.testimonialsSubheading ??
+                      'Feedback from creators and brands who rely on consistent, high-quality editing and a smooth creative workflow.'
+                    }
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, testimonialsSubheading: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs"
+                  />
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {(data.profile.testimonials || []).map((t, idx) => (
                   <div
@@ -1606,6 +1978,27 @@ export function AdminDashboardClient({
                     className="p-4 rounded-xl bg-black/40 border border-white/10 space-y-2.5"
                   >
                     <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        maxLength={4}
+                        value={
+                          t.initials ??
+                          t.name
+                            .split(' ')
+                            .map((n) => n[0])
+                            .join('')
+                        }
+                        onChange={(e) => {
+                          const next = [...(data.profile.testimonials || [])];
+                          next[idx] = { ...t, initials: e.target.value.toUpperCase() };
+                          setData({
+                            ...data,
+                            profile: { ...data.profile, testimonials: next },
+                          });
+                        }}
+                        placeholder="DB"
+                        className="w-12 px-2 py-1.5 rounded-lg bg-black/60 border border-white/15 text-xs font-extrabold text-center text-[#4ade80]"
+                      />
                       <input
                         type="text"
                         value={t.name}
@@ -1637,6 +2030,20 @@ export function AdminDashboardClient({
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
+                    <input
+                      type="text"
+                      value={t.avatarUrl || ''}
+                      onChange={(e) => {
+                        const next = [...(data.profile.testimonials || [])];
+                        next[idx] = { ...t, avatarUrl: e.target.value };
+                        setData({
+                          ...data,
+                          profile: { ...data.profile, testimonials: next },
+                        });
+                      }}
+                      placeholder="Optional Creator Logo / Photo URL (https://... or /images/...)"
+                      className="w-full px-3 py-1.5 rounded-lg bg-black/60 border border-white/15 text-[11px] text-slate-300"
+                    />
                     <textarea
                       rows={2}
                       value={t.quote}
@@ -1661,10 +2068,10 @@ export function AdminDashboardClient({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="font-display font-bold text-lg text-[#4ade80]">
-                    FAQ Questions &amp; Answers
+                    Frequently Asked Questions (FAQ)
                   </h2>
                   <p className="text-xs text-slate-400">
-                    Edit or add FAQ items shown above About Me.
+                    Customize FAQ heading, subheading, questions, and answers.
                   </p>
                 </div>
                 <button
@@ -1688,6 +2095,76 @@ export function AdminDashboardClient({
                   <Plus className="w-4 h-4" />
                   <span>Add FAQ</span>
                 </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">
+                    Badge
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.faqBadge ?? 'FAQ'}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, faqBadge: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">
+                    Heading (White)
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.faqHeading ?? 'Frequently Asked'}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, faqHeading: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-[#4ade80] mb-1">
+                    Heading (Green Accent)
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.faqHeadingAccent ?? 'Questions.'}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, faqHeadingAccent: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">
+                    Subheading
+                  </label>
+                  <input
+                    type="text"
+                    value={
+                      data.profile.faqSubheading ??
+                      'Common questions about turnaround time, revisions, and how we work together.'
+                    }
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, faqSubheading: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs"
+                  />
+                </div>
               </div>
 
               <div className="space-y-3">
@@ -1786,7 +2263,59 @@ export function AdminDashboardClient({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="md:col-span-2">
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">
+                    Section Heading
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.aboutSectionTitle ?? 'About Me'}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, aboutSectionTitle: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-white/15 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">
+                    CTA Button Label
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.aboutCtaLabel ?? 'Get In Touch'}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, aboutCtaLabel: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-white/15 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">
+                    Footer Brand Copyright
+                  </label>
+                  <input
+                    type="text"
+                    value={data.profile.footerCopyright}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        profile: { ...data.profile, footerCopyright: e.target.value },
+                      })
+                    }
+                    placeholder="SAYN EDITS"
+                    className="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-white/15 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
                   <label className="block text-[11px] font-bold text-[#86efac] mb-1">
                     About Me Headline
                   </label>
@@ -1806,21 +2335,40 @@ export function AdminDashboardClient({
 
                 <div>
                   <label className="block text-[11px] text-slate-400 mb-1">
-                    Footer Brand Copyright
+                    Footer Tagline Description
                   </label>
                   <input
                     type="text"
-                    value={data.profile.footerCopyright}
+                    value={
+                      data.profile.footerDescription ??
+                      'High-retention Head Talking reels, dynamic Motion Graphics, luxury Real Estate tours & SaaS Animations.'
+                    }
                     onChange={(e) =>
                       setData({
                         ...data,
-                        profile: { ...data.profile, footerCopyright: e.target.value },
+                        profile: { ...data.profile, footerDescription: e.target.value },
                       })
                     }
-                    placeholder="SAYN EDITS"
                     className="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-white/15 text-sm"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">
+                  About Me Bio Paragraph
+                </label>
+                <textarea
+                  rows={2}
+                  value={data.profile.aboutBio ?? data.profile.bio}
+                  onChange={(e) =>
+                    setData({
+                      ...data,
+                      profile: { ...data.profile, aboutBio: e.target.value },
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs"
+                />
               </div>
 
               <div className="space-y-3">
