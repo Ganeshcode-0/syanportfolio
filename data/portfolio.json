@@ -65,20 +65,74 @@
         "desc": "High-resolution 4K files built for retention and ready to go viral."
       }
     ],
-    "testimonialsBadge": "Testimonials",
     "testimonialsHeading": "Trusted by Creators.",
+    "testimonialsBadge": "Testimonials",
     "testimonialsSubheading": "Feedback from creators and brands who rely on consistent, high-quality editing and a smooth creative workflow.",
     "creatorsStripHeading": "Creators Worked With",
     "creatorLogos": [
-      { "id": "cr-1", "name": "Alex Mercer", "initials": "AM", "logoUrl": "", "iconKey": "aperture" },
-      { "id": "cr-2", "name": "Maya Rodriguez", "initials": "MR", "logoUrl": "", "iconKey": "waves" },
-      { "id": "cr-3", "name": "Rohan Kapoor", "initials": "RK", "logoUrl": "", "iconKey": "flame" },
-      { "id": "cr-4", "name": "Neha Sharma", "initials": "NS", "logoUrl": "", "iconKey": "prism" },
-      { "id": "cr-5", "name": "Vikram Nair", "initials": "VN", "logoUrl": "", "iconKey": "bolt" },
-      { "id": "cr-6", "name": "Karan Patel", "initials": "KP", "logoUrl": "", "iconKey": "orbit" },
-      { "id": "cr-7", "name": "Aarav Rao", "initials": "AR", "logoUrl": "", "iconKey": "crown" },
-      { "id": "cr-8", "name": "Daniel Jones", "initials": "DJ", "logoUrl": "", "iconKey": "spark" },
-      { "id": "cr-9", "name": "Siddharth Kumar", "initials": "SK", "logoUrl": "", "iconKey": "shield" }
+      {
+        "id": "cr-1",
+        "name": "Alex Mercer",
+        "initials": "AM",
+        "logoUrl": "",
+        "iconKey": "aperture"
+      },
+      {
+        "id": "cr-2",
+        "name": "Maya Rodriguez",
+        "initials": "MR",
+        "logoUrl": "",
+        "iconKey": "waves"
+      },
+      {
+        "id": "cr-3",
+        "name": "Rohan Kapoor",
+        "initials": "RK",
+        "logoUrl": "",
+        "iconKey": "flame"
+      },
+      {
+        "id": "cr-4",
+        "name": "Neha Sharma",
+        "initials": "NS",
+        "logoUrl": "",
+        "iconKey": "prism"
+      },
+      {
+        "id": "cr-5",
+        "name": "Vikram Nair",
+        "initials": "VN",
+        "logoUrl": "",
+        "iconKey": "bolt"
+      },
+      {
+        "id": "cr-6",
+        "name": "Karan Patel",
+        "initials": "KP",
+        "logoUrl": "",
+        "iconKey": "orbit"
+      },
+      {
+        "id": "cr-7",
+        "name": "Aarav Rao",
+        "initials": "AR",
+        "logoUrl": "",
+        "iconKey": "crown"
+      },
+      {
+        "id": "cr-8",
+        "name": "Daniel Jones",
+        "initials": "DJ",
+        "logoUrl": "",
+        "iconKey": "spark"
+      },
+      {
+        "id": "cr-9",
+        "name": "Siddharth Kumar",
+        "initials": "SK",
+        "logoUrl": "",
+        "iconKey": "shield"
+      }
     ],
     "numbersHeading": "Numbers That Speak Volumes",
     "testimonials": [
@@ -568,5 +622,5 @@
   },
   "showClientsSection": false,
   "clients": [],
-  "updatedAt": "2026-12-07T16:13:43.965Z"
+  "updatedAt": "2026-12-08T04:49:10.323Z"
 }
